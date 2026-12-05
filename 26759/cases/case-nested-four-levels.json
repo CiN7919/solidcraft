@@ -1,0 +1,1 @@
+{"commands": [{"command": "file.insert_mesh", "params": {"path": "meshes/input/nested-four-levels.stl"}}, {"command": "mesh.convert", "params": {"body": "nested-four-levels", "repair": false, "name": "Converted"}}, {"command": "inspect.measure", "params": {}}]}
