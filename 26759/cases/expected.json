@@ -1,0 +1,18 @@
+{
+ "lattice-64-spheres": {
+  "triangles": 14528,
+  "volume_mm3": 199916.6612
+ },
+ "block-torus-channel-bores": {
+  "triangles": 1984,
+  "volume_mm3": 226943.7538
+ },
+ "sphere-20-mixed-cavities": {
+  "triangles": 9704,
+  "volume_mm3": 264456.6762
+ },
+ "nested-four-levels": {
+  "triangles": 2248,
+  "volume_mm3": 357423.8552
+ }
+}
