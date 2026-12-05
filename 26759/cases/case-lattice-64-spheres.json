@@ -1,0 +1,1 @@
+{"commands": [{"command": "file.insert_mesh", "params": {"path": "meshes/input/lattice-64-spheres.stl"}}, {"command": "mesh.convert", "params": {"body": "lattice-64-spheres", "repair": false, "name": "Converted"}}, {"command": "inspect.measure", "params": {}}]}
