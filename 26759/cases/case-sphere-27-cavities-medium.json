@@ -1,0 +1,1 @@
+{"commands": [{"command": "file.insert_mesh", "params": {"path": "meshes/input/sphere-27-cavities-medium.stl"}}, {"command": "mesh.convert", "params": {"body": "sphere-27-cavities-medium", "repair": false, "name": "Converted"}}, {"command": "inspect.measure", "params": {}}]}
