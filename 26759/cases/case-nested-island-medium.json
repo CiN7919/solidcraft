@@ -1,0 +1,1 @@
+{"commands": [{"command": "file.insert_mesh", "params": {"path": "meshes/input/nested-island-medium.stl"}}, {"command": "mesh.convert", "params": {"body": "nested-island-medium", "repair": false, "name": "Converted"}}, {"command": "inspect.measure", "params": {}}]}
