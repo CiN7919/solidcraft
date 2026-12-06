@@ -1,0 +1,22 @@
+{
+ "commands": [
+  {
+   "command": "file.insert_mesh",
+   "params": {
+    "path": "../input/folded-plain.stl"
+   }
+  },
+  {
+   "command": "mesh.convert",
+   "params": {
+    "body": "folded-plain",
+    "repair": true,
+    "name": "Converted"
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  }
+ ]
+}
