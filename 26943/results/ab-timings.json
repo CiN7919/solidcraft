@@ -1,0 +1,464 @@
+[
+ {
+  "case": "folded-against",
+  "label": "main",
+  "run": 0,
+  "wall_s": 0.077,
+  "exit": 0
+ },
+ {
+  "case": "folded-against",
+  "label": "pr",
+  "run": 0,
+  "wall_s": 0.08,
+  "exit": 0
+ },
+ {
+  "case": "folded-plain",
+  "label": "main",
+  "run": 0,
+  "wall_s": 0.067,
+  "exit": 0
+ },
+ {
+  "case": "folded-plain",
+  "label": "pr",
+  "run": 0,
+  "wall_s": 0.059,
+  "exit": 0
+ },
+ {
+  "case": "folded-tie",
+  "label": "main",
+  "run": 0,
+  "wall_s": 0.086,
+  "exit": 0
+ },
+ {
+  "case": "folded-tie",
+  "label": "pr",
+  "run": 0,
+  "wall_s": 0.088,
+  "exit": 0
+ },
+ {
+  "case": "needle-two-solids",
+  "label": "main",
+  "run": 0,
+  "wall_s": 0.114,
+  "exit": 0
+ },
+ {
+  "case": "needle-two-solids",
+  "label": "pr",
+  "run": 0,
+  "wall_s": 0.108,
+  "exit": 0
+ },
+ {
+  "case": "needle-void",
+  "label": "main",
+  "run": 0,
+  "wall_s": 0.065,
+  "exit": 0
+ },
+ {
+  "case": "needle-void",
+  "label": "pr",
+  "run": 0,
+  "wall_s": 0.065,
+  "exit": 0
+ },
+ {
+  "case": "nested-four-levels",
+  "label": "main",
+  "run": 0,
+  "wall_s": 1.124,
+  "exit": 0
+ },
+ {
+  "case": "nested-four-levels",
+  "label": "pr",
+  "run": 0,
+  "wall_s": 1.117,
+  "exit": 0
+ },
+ {
+  "case": "rings-all-in",
+  "label": "main",
+  "run": 0,
+  "wall_s": 11.439,
+  "exit": 0
+ },
+ {
+  "case": "rings-all-in",
+  "label": "pr",
+  "run": 0,
+  "wall_s": 11.41,
+  "exit": 0
+ },
+ {
+  "case": "rings-all-out",
+  "label": "main",
+  "run": 0,
+  "wall_s": 11.323,
+  "exit": 0
+ },
+ {
+  "case": "rings-all-out",
+  "label": "pr",
+  "run": 0,
+  "wall_s": 11.347,
+  "exit": 0
+ },
+ {
+  "case": "rings-mixed",
+  "label": "main",
+  "run": 0,
+  "wall_s": 12.994,
+  "exit": 0
+ },
+ {
+  "case": "rings-mixed",
+  "label": "pr",
+  "run": 0,
+  "wall_s": 11.406,
+  "exit": 0
+ },
+ {
+  "case": "round-maze",
+  "label": "main",
+  "run": 0,
+  "wall_s": 7.945,
+  "exit": 0
+ },
+ {
+  "case": "round-maze",
+  "label": "pr",
+  "run": 0,
+  "wall_s": 8.111,
+  "exit": 0
+ },
+ {
+  "case": "sphere-27-cavities",
+  "label": "main",
+  "run": 0,
+  "wall_s": 10.655,
+  "exit": 0
+ },
+ {
+  "case": "sphere-27-cavities",
+  "label": "pr",
+  "run": 0,
+  "wall_s": 11.164,
+  "exit": 0
+ },
+ {
+  "case": "folded-against",
+  "label": "pr",
+  "run": 1,
+  "wall_s": 0.079,
+  "exit": 0
+ },
+ {
+  "case": "folded-against",
+  "label": "main",
+  "run": 1,
+  "wall_s": 0.078,
+  "exit": 0
+ },
+ {
+  "case": "folded-plain",
+  "label": "pr",
+  "run": 1,
+  "wall_s": 0.062,
+  "exit": 0
+ },
+ {
+  "case": "folded-plain",
+  "label": "main",
+  "run": 1,
+  "wall_s": 0.056,
+  "exit": 0
+ },
+ {
+  "case": "folded-tie",
+  "label": "pr",
+  "run": 1,
+  "wall_s": 0.084,
+  "exit": 0
+ },
+ {
+  "case": "folded-tie",
+  "label": "main",
+  "run": 1,
+  "wall_s": 0.089,
+  "exit": 0
+ },
+ {
+  "case": "needle-two-solids",
+  "label": "pr",
+  "run": 1,
+  "wall_s": 0.108,
+  "exit": 0
+ },
+ {
+  "case": "needle-two-solids",
+  "label": "main",
+  "run": 1,
+  "wall_s": 0.108,
+  "exit": 0
+ },
+ {
+  "case": "needle-void",
+  "label": "pr",
+  "run": 1,
+  "wall_s": 0.068,
+  "exit": 0
+ },
+ {
+  "case": "needle-void",
+  "label": "main",
+  "run": 1,
+  "wall_s": 0.07,
+  "exit": 0
+ },
+ {
+  "case": "nested-four-levels",
+  "label": "pr",
+  "run": 1,
+  "wall_s": 1.104,
+  "exit": 0
+ },
+ {
+  "case": "nested-four-levels",
+  "label": "main",
+  "run": 1,
+  "wall_s": 1.11,
+  "exit": 0
+ },
+ {
+  "case": "rings-all-in",
+  "label": "pr",
+  "run": 1,
+  "wall_s": 10.998,
+  "exit": 0
+ },
+ {
+  "case": "rings-all-in",
+  "label": "main",
+  "run": 1,
+  "wall_s": 12.503,
+  "exit": 0
+ },
+ {
+  "case": "rings-all-out",
+  "label": "pr",
+  "run": 1,
+  "wall_s": 11.011,
+  "exit": 0
+ },
+ {
+  "case": "rings-all-out",
+  "label": "main",
+  "run": 1,
+  "wall_s": 10.927,
+  "exit": 0
+ },
+ {
+  "case": "rings-mixed",
+  "label": "pr",
+  "run": 1,
+  "wall_s": 11.055,
+  "exit": 0
+ },
+ {
+  "case": "rings-mixed",
+  "label": "main",
+  "run": 1,
+  "wall_s": 12.551,
+  "exit": 0
+ },
+ {
+  "case": "round-maze",
+  "label": "pr",
+  "run": 1,
+  "wall_s": 7.716,
+  "exit": 0
+ },
+ {
+  "case": "round-maze",
+  "label": "main",
+  "run": 1,
+  "wall_s": 7.59,
+  "exit": 0
+ },
+ {
+  "case": "sphere-27-cavities",
+  "label": "pr",
+  "run": 1,
+  "wall_s": 9.234,
+  "exit": 0
+ },
+ {
+  "case": "sphere-27-cavities",
+  "label": "main",
+  "run": 1,
+  "wall_s": 8.859,
+  "exit": 0
+ },
+ {
+  "case": "folded-against",
+  "label": "main",
+  "run": 2,
+  "wall_s": 0.079,
+  "exit": 0
+ },
+ {
+  "case": "folded-against",
+  "label": "pr",
+  "run": 2,
+  "wall_s": 0.077,
+  "exit": 0
+ },
+ {
+  "case": "folded-plain",
+  "label": "main",
+  "run": 2,
+  "wall_s": 0.06,
+  "exit": 0
+ },
+ {
+  "case": "folded-plain",
+  "label": "pr",
+  "run": 2,
+  "wall_s": 0.054,
+  "exit": 0
+ },
+ {
+  "case": "folded-tie",
+  "label": "main",
+  "run": 2,
+  "wall_s": 0.074,
+  "exit": 0
+ },
+ {
+  "case": "folded-tie",
+  "label": "pr",
+  "run": 2,
+  "wall_s": 0.075,
+  "exit": 0
+ },
+ {
+  "case": "needle-two-solids",
+  "label": "main",
+  "run": 2,
+  "wall_s": 0.111,
+  "exit": 0
+ },
+ {
+  "case": "needle-two-solids",
+  "label": "pr",
+  "run": 2,
+  "wall_s": 0.112,
+  "exit": 0
+ },
+ {
+  "case": "needle-void",
+  "label": "main",
+  "run": 2,
+  "wall_s": 0.068,
+  "exit": 0
+ },
+ {
+  "case": "needle-void",
+  "label": "pr",
+  "run": 2,
+  "wall_s": 0.068,
+  "exit": 0
+ },
+ {
+  "case": "nested-four-levels",
+  "label": "main",
+  "run": 2,
+  "wall_s": 1.172,
+  "exit": 0
+ },
+ {
+  "case": "nested-four-levels",
+  "label": "pr",
+  "run": 2,
+  "wall_s": 1.214,
+  "exit": 0
+ },
+ {
+  "case": "rings-all-in",
+  "label": "main",
+  "run": 2,
+  "wall_s": 10.808,
+  "exit": 0
+ },
+ {
+  "case": "rings-all-in",
+  "label": "pr",
+  "run": 2,
+  "wall_s": 10.882,
+  "exit": 0
+ },
+ {
+  "case": "rings-all-out",
+  "label": "main",
+  "run": 2,
+  "wall_s": 10.718,
+  "exit": 0
+ },
+ {
+  "case": "rings-all-out",
+  "label": "pr",
+  "run": 2,
+  "wall_s": 10.893,
+  "exit": 0
+ },
+ {
+  "case": "rings-mixed",
+  "label": "main",
+  "run": 2,
+  "wall_s": 12.686,
+  "exit": 0
+ },
+ {
+  "case": "rings-mixed",
+  "label": "pr",
+  "run": 2,
+  "wall_s": 10.952,
+  "exit": 0
+ },
+ {
+  "case": "round-maze",
+  "label": "main",
+  "run": 2,
+  "wall_s": 75.226,
+  "exit": 0
+ },
+ {
+  "case": "round-maze",
+  "label": "pr",
+  "run": 2,
+  "wall_s": 75.461,
+  "exit": 0
+ },
+ {
+  "case": "sphere-27-cavities",
+  "label": "main",
+  "run": 2,
+  "wall_s": 9.99,
+  "exit": 0
+ },
+ {
+  "case": "sphere-27-cavities",
+  "label": "pr",
+  "run": 2,
+  "wall_s": 10.061,
+  "exit": 0
+ }
+]
