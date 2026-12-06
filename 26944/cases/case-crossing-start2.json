@@ -1,0 +1,1 @@
+{"commands": [{"command": "file.insert_mesh", "params": {"path": "crossing-start2.stl"}}, {"command": "mesh.convert", "params": {"body": "crossing-start2", "repair": true, "name": "Converted"}}, {"command": "inspect.measure", "params": {}}]}
