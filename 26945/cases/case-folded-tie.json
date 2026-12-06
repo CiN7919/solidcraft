@@ -1,0 +1,22 @@
+{
+ "commands": [
+  {
+   "command": "file.insert_mesh",
+   "params": {
+    "path": "../input/folded-tie.stl"
+   }
+  },
+  {
+   "command": "mesh.convert",
+   "params": {
+    "body": "folded-tie",
+    "repair": true,
+    "name": "Converted"
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  }
+ ]
+}
