@@ -1,0 +1,1 @@
+{"commands":[{"command":"file.insert_mesh","params":{"path":"rings-all-out.stl"}},{"command":"mesh.convert","params":{"body":"rings-all-out","repair":true,"name":"Converted"}},{"command":"inspect.measure","params":{}}]}
