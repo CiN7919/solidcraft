@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="470" viewBox="0 0 960 470">
+  <title>needle-winding</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <text transform="matrix(1 0 0 1 60 40)" x="0" y="0" xml:space="preserve" font-family="&apos;Source Sans 3&apos;, sans-serif" font-size="14" fill="#000000"><tspan x="0" y="0">A. Cube given looking in, inside a box&apos;s cavity (the void case)</tspan></text>
+    <rect x="60" y="90" width="220" height="220" fill="#f0f0f0" stroke="#000000" stroke-width="1.5" stroke-miterlimit="10"/>
+    <g>
+      <g>
+        <path d="M169.25 90 L169.25 86 L170.75 86 L170.75 90 Z M169.25 83 L169.25 79 L170.75 79 L170.75 83 Z" fill="#999999"/>
+        <path d="M170 73.9 L173 79.9 L170 78.1 L167 79.9 Z" fill="#999999"/>
+      </g>
+    </g>
+    <g>
+      <g>
+        <path d="M170.75 310 L170.75 314 L169.25 314 L169.25 310 Z M170.75 317 L170.75 321 L169.25 321 L169.25 317 Z" fill="#999999"/>
+        <path d="M170 326.1 L167 320.1 L170 321.9 L173 320.1 Z" fill="#999999"/>
+      </g>
+    </g>
+    <g>
+      <g>
+        <path d="M60 200.75 L56 200.75 L56 199.25 L60 199.25 Z M53 200.75 L49 200.75 L49 199.25 L53 199.25 Z" fill="#999999"/>
+        <path d="M43.9 200 L49.9 197 L48.1 200 L49.9 203 Z" fill="#999999"/>
+      </g>
+    </g>
+    <g>
+      <g>
+        <path d="M280 199.25 L284 199.25 L284 200.75 L280 200.75 Z M287 199.25 L291 199.25 L291 200.75 L287 200.75 Z" fill="#999999"/>
+        <path d="M296.1 200 L290.1 203 L291.9 200 L290.1 197 Z" fill="#999999"/>
+      </g>
+    </g>
+    <rect x="133.333" y="163.333" width="73.334" height="73.334" fill="#ffffff" stroke="#000000" stroke-width="1.5" stroke-miterlimit="10"/>
+    <g>
+      <g>
+        <path d="M170.75 163.333 L170.75 167.333 L169.25 167.333 L169.25 163.333 Z M170.75 170.333 L170.75 174.333 L169.25 174.333 L169.25 170.333 Z" fill="#999999"/>
+        <path d="M170 179.433 L167 173.433 L170 175.233 L173 173.433 Z" fill="#999999"/>
+      </g>
+    </g>
+    <g>
+      <g>
+        <path d="M169.25 236.667 L169.25 232.667 L170.75 232.667 L170.75 236.667 Z M169.25 229.667 L169.25 225.667 L170.75 225.667 L170.75 229.667 Z" fill="#999999"/>
+        <path d="M170 220.567 L173 226.567 L170 224.767 L167 226.567 Z" fill="#999999"/>
+      </g>
+    </g>
+    <g>
+      <g>
+        <path d="M133.333 199.25 L137.333 199.25 L137.333 200.75 L133.333 200.75 Z M140.333 199.25 L144.333 199.25 L144.333 200.75 L140.333 200.75 Z" fill="#999999"/>
+        <path d="M149.433 200 L143.433 203 L145.233 200 L143.433 197 Z" fill="#999999"/>
+      </g>
+    </g>
+    <g>
+      <g>
+        <path d="M206.667 200.75 L202.667 200.75 L202.667 199.25 L206.667 199.25 Z M199.667 200.75 L195.667 200.75 L195.667 199.25 L199.667 199.25 Z" fill="#999999"/>
+        <path d="M190.567 200 L196.567 197 L194.767 200 L196.567 203 Z" fill="#999999"/>
+      </g>
+    </g>
+    <rect x="148" y="178" width="44" height="44" fill="none" stroke="#1f6fb2" stroke-width="3" stroke-miterlimit="10"/>
+    <text transform="matrix(1 0 0 1 300 110)" x="0" y="0" xml:space="preserve" font-family="&apos;Source Sans 3&apos;, sans-serif" font-size="12" fill="#000000"><tspan x="0" y="0">box: looks out, +1</tspan></text>
+    <text transform="matrix(1 0 0 1 300 130)" x="0" y="0" xml:space="preserve" font-family="&apos;Source Sans 3&apos;, sans-serif" font-size="12" fill="#000000"><tspan x="0" y="0">cavity: looks in, -1</tspan></text>
+    <text transform="matrix(1 0 0 1 300 150)" x="0" y="0" xml:space="preserve" font-family="&apos;Source Sans 3&apos;, sans-serif" font-size="12" fill="#1f6fb2"><tspan x="0" y="0">cube: given looking in</tspan></text>
+    <text transform="matrix(1 0 0 1 300 190)" x="0" y="0" xml:space="preserve" font-family="&apos;Source Sans 3&apos;, sans-serif" font-size="12" fill="#000000"><tspan x="0" y="0">winding at the cube: +1 - 1 = 0</tspan></text>
+    <text transform="matrix(1 0 0 1 300 208)" x="0" y="0" xml:space="preserve" font-family="&apos;Source Sans 3&apos;, sans-serif" font-size="12" fill="#000000"><tspan x="0" y="0">→ space: the cube is a solid</tspan></text>
+    <text transform="matrix(1 0 0 1 300 240)" x="0" y="0" xml:space="preserve" font-family="&apos;Source Sans 3&apos;, sans-serif" font-size="12" fill="#000000"><tspan x="0" y="0">parity: inside 2 shells, even</tspan></text>
+    <text transform="matrix(1 0 0 1 300 258)" x="0" y="0" xml:space="preserve" font-family="&apos;Source Sans 3&apos;, sans-serif" font-size="12" fill="#000000"><tspan x="0" y="0">→ space: a solid (the same)</tspan></text>
+    <text transform="matrix(1 0 0 1 300 290)" x="0" y="0" xml:space="preserve" font-family="&apos;Source Sans 3&apos;, sans-serif" font-size="11" fill="#555555"><tspan x="0" y="0">volume: 27,000 - 1,000 + 216</tspan></text>
+    <text transform="matrix(1 0 0 1 300 306)" x="0" y="0" xml:space="preserve" font-family="&apos;Source Sans 3&apos;, sans-serif" font-size="11" fill="#555555"><tspan x="0" y="0">= 26,216 mm³</tspan></text>
+    <text transform="matrix(1 0 0 1 530 40)" x="0" y="0" xml:space="preserve" font-family="&apos;Source Sans 3&apos;, sans-serif" font-size="14" fill="#000000"><tspan x="0" y="0">B. Cube given looking in, inside two solids, one in the other</tspan></text>
+    <rect x="530" y="90" width="220" height="220" fill="#f0f0f0" stroke="#000000" stroke-width="1.5" stroke-miterlimit="10"/>
+    <g>
+      <g>
+        <path d="M639.25 90 L639.25 86 L640.75 86 L640.75 90 Z M639.25 83 L639.25 79 L640.75 79 L640.75 83 Z" fill="#999999"/>
+        <path d="M640 73.9 L643 79.9 L640 78.1 L637 79.9 Z" fill="#999999"/>
+      </g>
+    </g>
+    <g>
+      <g>
+        <path d="M640.75 310 L640.75 314 L639.25 314 L639.25 310 Z M640.75 317 L640.75 321 L639.25 321 L639.25 317 Z" fill="#999999"/>
+        <path d="M640 326.1 L637 320.1 L640 321.9 L643 320.1 Z" fill="#999999"/>
+      </g>
+    </g>
+    <g>
+      <g>
+        <path d="M530 200.75 L526 200.75 L526 199.25 L530 199.25 Z M523 200.75 L519 200.75 L519 199.25 L523 199.25 Z" fill="#999999"/>
+        <path d="M513.9 200 L519.9 197 L518.1 200 L519.9 203 Z" fill="#999999"/>
+      </g>
+    </g>
+    <g>
+      <g>
+        <path d="M750 199.25 L754 199.25 L754 200.75 L750 200.75 Z M757 199.25 L761 199.25 L761 200.75 L757 200.75 Z" fill="#999999"/>
+        <path d="M766.1 200 L760.1 203 L761.9 200 L760.1 197 Z" fill="#999999"/>
+      </g>
+    </g>
+    <rect x="566.667" y="126.667" width="146.666" height="146.666" fill="#dcdcdc" stroke="#000000" stroke-width="1.5" stroke-miterlimit="10"/>
+    <g>
+      <g>
+        <path d="M639.25 126.667 L639.25 122.667 L640.75 122.667 L640.75 126.667 Z M639.25 119.667 L639.25 115.667 L640.75 115.667 L640.75 119.667 Z" fill="#999999"/>
+        <path d="M640 110.567 L643 116.567 L640 114.767 L637 116.567 Z" fill="#999999"/>
+      </g>
+    </g>
+    <g>
+      <g>
+        <path d="M640.75 273.333 L640.75 277.333 L639.25 277.333 L639.25 273.333 Z M640.75 280.333 L640.75 284.333 L639.25 284.333 L639.25 280.333 Z" fill="#999999"/>
+        <path d="M640 289.433 L637 283.433 L640 285.233 L643 283.433 Z" fill="#999999"/>
+      </g>
+    </g>
+    <g>
+      <g>
+        <path d="M566.667 200.75 L562.667 200.75 L562.667 199.25 L566.667 199.25 Z M559.667 200.75 L555.667 200.75 L555.667 199.25 L559.667 199.25 Z" fill="#999999"/>
+        <path d="M550.567 200 L556.567 197 L554.767 200 L556.567 203 Z" fill="#999999"/>
+      </g>
+    </g>
+    <g>
+      <g>
+        <path d="M713.333 199.25 L717.333 199.25 L717.333 200.75 L713.333 200.75 Z M720.333 199.25 L724.333 199.25 L724.333 200.75 L720.333 200.75 Z" fill="#999999"/>
+        <path d="M729.433 200 L723.433 203 L725.233 200 L723.433 197 Z" fill="#999999"/>
+      </g>
+    </g>
+    <rect x="618" y="178" width="44" height="44" fill="none" stroke="#1f6fb2" stroke-width="3" stroke-miterlimit="10"/>
+    <text transform="matrix(1 0 0 1 574.667 144.667)" x="0" y="0" xml:space="preserve" font-family="&apos;Source Sans 3&apos;, sans-serif" font-size="11" fill="#000000"><tspan x="0" y="0">material of both solids</tspan></text>
+    <text transform="matrix(1 0 0 1 538 108)" x="0" y="0" xml:space="preserve" font-family="&apos;Source Sans 3&apos;, sans-serif" font-size="11" fill="#000000"><tspan x="0" y="0">material of the outer solid</tspan></text>
+    <text transform="matrix(1 0 0 1 530 340)" x="0" y="0" xml:space="preserve" font-family="&apos;Source Sans 3&apos;, sans-serif" font-size="12" fill="#000000"><tspan x="0" y="0">outer box: looks out, +1    inner box: looks out, +1</tspan></text>
+    <text transform="matrix(1 0 0 1 530 358)" x="0" y="0" xml:space="preserve" font-family="&apos;Source Sans 3&apos;, sans-serif" font-size="12" fill="#000000"><tspan x="0" y="0">winding at the cube: +1 + 1 = 2 → material: the cube is a cavity</tspan></text>
+    <text transform="matrix(1 0 0 1 530 376)" x="0" y="0" xml:space="preserve" font-family="&apos;Source Sans 3&apos;, sans-serif" font-size="12" fill="#000000"><tspan x="0" y="0">parity (7c1998cb42): inside 2 shells, even → space: a solid</tspan></text>
+    <text transform="matrix(1 0 0 1 530 394)" x="0" y="0" xml:space="preserve" font-family="&apos;Source Sans 3&apos;, sans-serif" font-size="11" fill="#555555"><tspan x="0" y="0">so it was turned out and its volume added: 35,216 mm³ instead of 34,784 mm³</tspan></text>
+    <text transform="matrix(1 0 0 1 60 440)" x="0" y="0" xml:space="preserve" font-family="&apos;Source Sans 3&apos;, sans-serif" font-size="11" fill="#555555"><tspan x="0" y="0">Dashed arrows: the way each shell looks (its normals). Shaded: material, darker where the two solids overlap. Thick outline: the cube given looking in.</tspan></text>
+  </g>
+</svg>
