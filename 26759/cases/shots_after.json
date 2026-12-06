@@ -1,0 +1,341 @@
+{
+ "sphere-27-cavities-medium": [
+  {
+   "command": "file.insert_mesh",
+   "params": {
+    "path": "C:/Users/asus/work/shots/ex/cavities-26758/sphere-27-cavities-medium.stl"
+   }
+  },
+  {
+   "command": "mesh.convert",
+   "params": {
+    "body": "sphere-27-cavities-medium",
+    "repair": false,
+    "name": "Converted"
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  },
+  {
+   "command": "inspect.section",
+   "params": {
+    "plane": "XZ",
+    "at": 0,
+    "hatch": true
+   }
+  },
+  {
+   "command": "view.apply",
+   "params": {
+    "camera": {
+     "target": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 3.6,
+     "pitch": 0.35,
+     "distance": 150
+    }
+   }
+  },
+  {
+   "command": "select.clear",
+   "params": {}
+  }
+ ],
+ "lattice-64-spheres": [
+  {
+   "command": "file.insert_mesh",
+   "params": {
+    "path": "C:/Users/asus/work/shots/ex/cavities-26758/lattice-64-spheres.stl"
+   }
+  },
+  {
+   "command": "mesh.convert",
+   "params": {
+    "body": "lattice-64-spheres",
+    "repair": false,
+    "name": "Converted"
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  },
+  {
+   "command": "inspect.section",
+   "params": {
+    "plane": "XZ",
+    "at": 37.5,
+    "hatch": true
+   }
+  },
+  {
+   "command": "view.apply",
+   "params": {
+    "camera": {
+     "target": [
+      30,
+      37.5,
+      30
+     ],
+     "yaw": 3.6,
+     "pitch": 0.4,
+     "distance": 220
+    }
+   }
+  },
+  {
+   "command": "select.clear",
+   "params": {}
+  }
+ ],
+ "nested-island-medium": [
+  {
+   "command": "file.insert_mesh",
+   "params": {
+    "path": "C:/Users/asus/work/shots/ex/cavities-26758/nested-island-medium.stl"
+   }
+  },
+  {
+   "command": "mesh.convert",
+   "params": {
+    "body": "nested-island-medium",
+    "repair": false,
+    "name": "Converted"
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  },
+  {
+   "command": "inspect.section",
+   "params": {
+    "plane": "XZ",
+    "at": 0,
+    "hatch": true
+   }
+  },
+  {
+   "command": "view.apply",
+   "params": {
+    "camera": {
+     "target": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 3.6,
+     "pitch": 0.35,
+     "distance": 150
+    }
+   }
+  },
+  {
+   "command": "select.clear",
+   "params": {}
+  }
+ ],
+ "sphere-20-mixed-cavities": [
+  {
+   "command": "file.insert_mesh",
+   "params": {
+    "path": "C:/Users/asus/work/shots/ex/cavities-26758/sphere-20-mixed-cavities.stl"
+   }
+  },
+  {
+   "command": "mesh.convert",
+   "params": {
+    "body": "sphere-20-mixed-cavities",
+    "repair": false,
+    "name": "Converted"
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  },
+  {
+   "command": "inspect.section",
+   "params": {
+    "plane": "YZ",
+    "at": 19,
+    "hatch": true
+   }
+  },
+  {
+   "command": "view.apply",
+   "params": {
+    "camera": {
+     "target": [
+      19,
+      0,
+      0
+     ],
+     "yaw": -1.15,
+     "pitch": 0.3,
+     "distance": 190
+    }
+   }
+  },
+  {
+   "command": "select.clear",
+   "params": {}
+  }
+ ],
+ "nested-four-levels": [
+  {
+   "command": "file.insert_mesh",
+   "params": {
+    "path": "C:/Users/asus/work/shots/ex/cavities-26758/nested-four-levels.stl"
+   }
+  },
+  {
+   "command": "mesh.convert",
+   "params": {
+    "body": "nested-four-levels",
+    "repair": false,
+    "name": "Converted"
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  },
+  {
+   "command": "inspect.section",
+   "params": {
+    "plane": "XZ",
+    "at": 13,
+    "hatch": true
+   }
+  },
+  {
+   "command": "view.apply",
+   "params": {
+    "camera": {
+     "target": [
+      0,
+      13,
+      0
+     ],
+     "yaw": 3.6,
+     "pitch": 0.35,
+     "distance": 260
+    }
+   }
+  },
+  {
+   "command": "select.clear",
+   "params": {}
+  }
+ ],
+ "block-torus-channel-bores": [
+  {
+   "command": "file.insert_mesh",
+   "params": {
+    "path": "C:/Users/asus/work/shots/ex/cavities-26758/block-torus-channel-bores.stl"
+   }
+  },
+  {
+   "command": "mesh.convert",
+   "params": {
+    "body": "block-torus-channel-bores",
+    "repair": false,
+    "name": "Converted"
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  },
+  {
+   "command": "inspect.section",
+   "params": {
+    "plane": "XY",
+    "at": 0,
+    "hatch": true
+   }
+  },
+  {
+   "command": "view.apply",
+   "params": {
+    "camera": {
+     "target": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0.5,
+     "pitch": 0.75,
+     "distance": 230
+    }
+   }
+  },
+  {
+   "command": "select.clear",
+   "params": {}
+  }
+ ],
+ "cut-sphere-20-mixed": [
+  {
+   "command": "file.insert_mesh",
+   "params": {
+    "path": "C:/Users/asus/work/shots/ex/cavities-26758/sphere-20-mixed-cavities.stl"
+   }
+  },
+  {
+   "command": "mesh.convert",
+   "params": {
+    "body": "sphere-20-mixed-cavities",
+    "repair": false,
+    "name": "Converted"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     19,
+     -60,
+     -60
+    ],
+    "length": 60,
+    "width": 120,
+    "height": 120,
+    "operation": "cut",
+    "targets": [
+     "sphere-20-mixed-cavities"
+    ],
+    "name": "Cut half"
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  },
+  {
+   "command": "view.apply",
+   "params": {
+    "camera": {
+     "target": [
+      10,
+      0,
+      0
+     ],
+     "yaw": -1.15,
+     "pitch": 0.3,
+     "distance": 190
+    }
+   }
+  },
+  {
+   "command": "select.clear",
+   "params": {}
+  }
+ ]
+}
