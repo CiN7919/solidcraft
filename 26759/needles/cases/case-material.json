@@ -1,0 +1,1 @@
+{"commands": [{"command": "file.insert_mesh", "params": {"path": "C:/Users/asus/work/shots/ex/needles-26759/material.stl"}}, {"command": "mesh.convert", "params": {"body": "material", "repair": true, "name": "Converted"}}, {"command": "inspect.measure", "params": {}}]}
