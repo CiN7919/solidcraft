@@ -1,0 +1,362 @@
+{
+ "commands": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 8,
+    "height": 80,
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "body_name": "Rod"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 1.5,
+    "height": 12,
+    "base": [
+     0,
+     0,
+     5.0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Rod"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 1.5,
+    "height": 12,
+    "base": [
+     0,
+     0,
+     9.5
+    ],
+    "axis": [
+     0.9238795325112867,
+     0.3826834323650898,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Rod"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 1.5,
+    "height": 12,
+    "base": [
+     0,
+     0,
+     14.0
+    ],
+    "axis": [
+     0.7071067811865476,
+     0.7071067811865476,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Rod"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 1.5,
+    "height": 12,
+    "base": [
+     0,
+     0,
+     18.5
+    ],
+    "axis": [
+     0.38268343236508984,
+     0.9238795325112867,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Rod"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 1.5,
+    "height": 12,
+    "base": [
+     0,
+     0,
+     23.0
+    ],
+    "axis": [
+     6.123233995736766e-17,
+     1.0,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Rod"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 1.5,
+    "height": 12,
+    "base": [
+     0,
+     0,
+     27.5
+    ],
+    "axis": [
+     -0.3826834323650897,
+     0.9238795325112867,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Rod"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 1.5,
+    "height": 12,
+    "base": [
+     0,
+     0,
+     32.0
+    ],
+    "axis": [
+     -0.7071067811865475,
+     0.7071067811865476,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Rod"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 1.5,
+    "height": 12,
+    "base": [
+     0,
+     0,
+     36.5
+    ],
+    "axis": [
+     -0.9238795325112867,
+     0.3826834323650899,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Rod"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 1.5,
+    "height": 12,
+    "base": [
+     0,
+     0,
+     41.0
+    ],
+    "axis": [
+     -1.0,
+     1.2246467991473532e-16,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Rod"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 1.5,
+    "height": 12,
+    "base": [
+     0,
+     0,
+     45.5
+    ],
+    "axis": [
+     -0.9238795325112868,
+     -0.38268343236508967,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Rod"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 1.5,
+    "height": 12,
+    "base": [
+     0,
+     0,
+     50.0
+    ],
+    "axis": [
+     -0.7071067811865477,
+     -0.7071067811865475,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Rod"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 1.5,
+    "height": 12,
+    "base": [
+     0,
+     0,
+     54.5
+    ],
+    "axis": [
+     -0.38268343236509034,
+     -0.9238795325112865,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Rod"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 1.5,
+    "height": 12,
+    "base": [
+     0,
+     0,
+     59.0
+    ],
+    "axis": [
+     -1.8369701987210297e-16,
+     -1.0,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Rod"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 1.5,
+    "height": 12,
+    "base": [
+     0,
+     0,
+     63.5
+    ],
+    "axis": [
+     0.38268343236509,
+     -0.9238795325112866,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Rod"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 1.5,
+    "height": 12,
+    "base": [
+     0,
+     0,
+     68.0
+    ],
+    "axis": [
+     0.7071067811865474,
+     -0.7071067811865477,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Rod"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 1.5,
+    "height": 12,
+    "base": [
+     0,
+     0,
+     72.5
+    ],
+    "axis": [
+     0.9238795325112865,
+     -0.3826834323650904,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Rod"
+    ]
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  }
+ ]
+}
