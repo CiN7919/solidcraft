@@ -1,0 +1,23 @@
+{
+ "commands": [
+  {
+   "command": "file.insert_mesh",
+   "params": {
+    "path": "$CASE/crossing-start0.stl"
+   }
+  },
+  {
+   "command": "component.activate",
+   "params": {
+    "component": "crossing-start0"
+   }
+  },
+  {
+   "command": "mesh.convert",
+   "params": {
+    "body": "crossing-start0",
+    "repair": true
+   }
+  }
+ ]
+}
