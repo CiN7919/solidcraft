@@ -1,0 +1,1053 @@
+[
+{
+"command": "file.new",
+"params": {
+"width": 960,
+"height": 470,
+"units": "Points",
+"name": "needle-winding"
+}
+},
+{
+"command": "text.create",
+"params": {
+"x": 60,
+"y": 40,
+"text": "A. Cube given looking in, inside a box's cavity (the void case)",
+"size": 14,
+"color": "#000000"
+}
+},
+{
+"command": "shape.rectangle",
+"params": {
+"x": 60,
+"y": 90,
+"width": 220.0,
+"height": 220.0
+}
+},
+{
+"command": "select.set",
+"params": {
+"ids": [
+"$2.id"
+]
+}
+},
+{
+"command": "paint.setFill",
+"params": {
+"color": "#f0f0f0"
+}
+},
+{
+"command": "paint.setStroke",
+"params": {
+"color": "#000000"
+}
+},
+{
+"command": "stroke.set",
+"params": {
+"weight": 1.5,
+"dash": null
+}
+},
+{
+"command": "shape.line",
+"params": {
+"x1": 170.0,
+"y1": 90,
+"x2": 170.0,
+"y2": 76
+}
+},
+{
+"command": "select.set",
+"params": {
+"ids": [
+"$7.id"
+]
+}
+},
+{
+"command": "paint.setFill",
+"params": {
+"none": true
+}
+},
+{
+"command": "paint.setStroke",
+"params": {
+"color": "#999999"
+}
+},
+{
+"command": "stroke.set",
+"params": {
+"weight": 1.5,
+"dash": [
+4,
+3
+],
+"endArrow": "Arrow"
+}
+},
+{
+"command": "shape.line",
+"params": {
+"x1": 170.0,
+"y1": 310.0,
+"x2": 170.0,
+"y2": 324.0
+}
+},
+{
+"command": "select.set",
+"params": {
+"ids": [
+"$12.id"
+]
+}
+},
+{
+"command": "paint.setFill",
+"params": {
+"none": true
+}
+},
+{
+"command": "paint.setStroke",
+"params": {
+"color": "#999999"
+}
+},
+{
+"command": "stroke.set",
+"params": {
+"weight": 1.5,
+"dash": [
+4,
+3
+],
+"endArrow": "Arrow"
+}
+},
+{
+"command": "shape.line",
+"params": {
+"x1": 60,
+"y1": 200.0,
+"x2": 46,
+"y2": 200.0
+}
+},
+{
+"command": "select.set",
+"params": {
+"ids": [
+"$17.id"
+]
+}
+},
+{
+"command": "paint.setFill",
+"params": {
+"none": true
+}
+},
+{
+"command": "paint.setStroke",
+"params": {
+"color": "#999999"
+}
+},
+{
+"command": "stroke.set",
+"params": {
+"weight": 1.5,
+"dash": [
+4,
+3
+],
+"endArrow": "Arrow"
+}
+},
+{
+"command": "shape.line",
+"params": {
+"x1": 280.0,
+"y1": 200.0,
+"x2": 294.0,
+"y2": 200.0
+}
+},
+{
+"command": "select.set",
+"params": {
+"ids": [
+"$22.id"
+]
+}
+},
+{
+"command": "paint.setFill",
+"params": {
+"none": true
+}
+},
+{
+"command": "paint.setStroke",
+"params": {
+"color": "#999999"
+}
+},
+{
+"command": "stroke.set",
+"params": {
+"weight": 1.5,
+"dash": [
+4,
+3
+],
+"endArrow": "Arrow"
+}
+},
+{
+"command": "shape.rectangle",
+"params": {
+"x": 133.33333333333331,
+"y": 163.33333333333331,
+"width": 73.33333333333333,
+"height": 73.33333333333333
+}
+},
+{
+"command": "select.set",
+"params": {
+"ids": [
+"$27.id"
+]
+}
+},
+{
+"command": "paint.setFill",
+"params": {
+"color": "#ffffff"
+}
+},
+{
+"command": "paint.setStroke",
+"params": {
+"color": "#000000"
+}
+},
+{
+"command": "stroke.set",
+"params": {
+"weight": 1.5,
+"dash": null
+}
+},
+{
+"command": "shape.line",
+"params": {
+"x1": 169.99999999999997,
+"y1": 163.33333333333331,
+"x2": 169.99999999999997,
+"y2": 177.33333333333331
+}
+},
+{
+"command": "select.set",
+"params": {
+"ids": [
+"$32.id"
+]
+}
+},
+{
+"command": "paint.setFill",
+"params": {
+"none": true
+}
+},
+{
+"command": "paint.setStroke",
+"params": {
+"color": "#999999"
+}
+},
+{
+"command": "stroke.set",
+"params": {
+"weight": 1.5,
+"dash": [
+4,
+3
+],
+"endArrow": "Arrow"
+}
+},
+{
+"command": "shape.line",
+"params": {
+"x1": 169.99999999999997,
+"y1": 236.66666666666663,
+"x2": 169.99999999999997,
+"y2": 222.66666666666663
+}
+},
+{
+"command": "select.set",
+"params": {
+"ids": [
+"$37.id"
+]
+}
+},
+{
+"command": "paint.setFill",
+"params": {
+"none": true
+}
+},
+{
+"command": "paint.setStroke",
+"params": {
+"color": "#999999"
+}
+},
+{
+"command": "stroke.set",
+"params": {
+"weight": 1.5,
+"dash": [
+4,
+3
+],
+"endArrow": "Arrow"
+}
+},
+{
+"command": "shape.line",
+"params": {
+"x1": 133.33333333333331,
+"y1": 199.99999999999997,
+"x2": 147.33333333333331,
+"y2": 199.99999999999997
+}
+},
+{
+"command": "select.set",
+"params": {
+"ids": [
+"$42.id"
+]
+}
+},
+{
+"command": "paint.setFill",
+"params": {
+"none": true
+}
+},
+{
+"command": "paint.setStroke",
+"params": {
+"color": "#999999"
+}
+},
+{
+"command": "stroke.set",
+"params": {
+"weight": 1.5,
+"dash": [
+4,
+3
+],
+"endArrow": "Arrow"
+}
+},
+{
+"command": "shape.line",
+"params": {
+"x1": 206.66666666666663,
+"y1": 199.99999999999997,
+"x2": 192.66666666666663,
+"y2": 199.99999999999997
+}
+},
+{
+"command": "select.set",
+"params": {
+"ids": [
+"$47.id"
+]
+}
+},
+{
+"command": "paint.setFill",
+"params": {
+"none": true
+}
+},
+{
+"command": "paint.setStroke",
+"params": {
+"color": "#999999"
+}
+},
+{
+"command": "stroke.set",
+"params": {
+"weight": 1.5,
+"dash": [
+4,
+3
+],
+"endArrow": "Arrow"
+}
+},
+{
+"command": "shape.rectangle",
+"params": {
+"x": 148.0,
+"y": 178.0,
+"width": 44.0,
+"height": 44.0
+}
+},
+{
+"command": "select.set",
+"params": {
+"ids": [
+"$52.id"
+]
+}
+},
+{
+"command": "paint.setFill",
+"params": {
+"none": true
+}
+},
+{
+"command": "paint.setStroke",
+"params": {
+"color": "#1f6fb2"
+}
+},
+{
+"command": "stroke.set",
+"params": {
+"weight": 3,
+"dash": null
+}
+},
+{
+"command": "text.create",
+"params": {
+"x": 300.0,
+"y": 110,
+"text": "box: looks out, +1",
+"size": 12,
+"color": "#000000"
+}
+},
+{
+"command": "text.create",
+"params": {
+"x": 300.0,
+"y": 130,
+"text": "cavity: looks in, -1",
+"size": 12,
+"color": "#000000"
+}
+},
+{
+"command": "text.create",
+"params": {
+"x": 300.0,
+"y": 150,
+"text": "cube: given looking in",
+"size": 12,
+"color": "#1f6fb2"
+}
+},
+{
+"command": "text.create",
+"params": {
+"x": 300.0,
+"y": 190,
+"text": "winding at the cube: +1 - 1 = 0",
+"size": 12,
+"color": "#000000"
+}
+},
+{
+"command": "text.create",
+"params": {
+"x": 300.0,
+"y": 208,
+"text": "\u2192 space: the cube is a solid",
+"size": 12,
+"color": "#000000"
+}
+},
+{
+"command": "text.create",
+"params": {
+"x": 300.0,
+"y": 240,
+"text": "parity: inside 2 shells, even",
+"size": 12,
+"color": "#000000"
+}
+},
+{
+"command": "text.create",
+"params": {
+"x": 300.0,
+"y": 258,
+"text": "\u2192 space: a solid (the same)",
+"size": 12,
+"color": "#000000"
+}
+},
+{
+"command": "text.create",
+"params": {
+"x": 300.0,
+"y": 290,
+"text": "volume: 27,000 - 1,000 + 216",
+"size": 11,
+"color": "#555555"
+}
+},
+{
+"command": "text.create",
+"params": {
+"x": 300.0,
+"y": 306,
+"text": "= 26,216 mm\u00b3",
+"size": 11,
+"color": "#555555"
+}
+},
+{
+"command": "text.create",
+"params": {
+"x": 530,
+"y": 40,
+"text": "B. Cube given looking in, inside two solids, one in the other",
+"size": 14,
+"color": "#000000"
+}
+},
+{
+"command": "shape.rectangle",
+"params": {
+"x": 530,
+"y": 90,
+"width": 220.0,
+"height": 220.0
+}
+},
+{
+"command": "select.set",
+"params": {
+"ids": [
+"$67.id"
+]
+}
+},
+{
+"command": "paint.setFill",
+"params": {
+"color": "#f0f0f0"
+}
+},
+{
+"command": "paint.setStroke",
+"params": {
+"color": "#000000"
+}
+},
+{
+"command": "stroke.set",
+"params": {
+"weight": 1.5,
+"dash": null
+}
+},
+{
+"command": "shape.line",
+"params": {
+"x1": 640.0,
+"y1": 90,
+"x2": 640.0,
+"y2": 76
+}
+},
+{
+"command": "select.set",
+"params": {
+"ids": [
+"$72.id"
+]
+}
+},
+{
+"command": "paint.setFill",
+"params": {
+"none": true
+}
+},
+{
+"command": "paint.setStroke",
+"params": {
+"color": "#999999"
+}
+},
+{
+"command": "stroke.set",
+"params": {
+"weight": 1.5,
+"dash": [
+4,
+3
+],
+"endArrow": "Arrow"
+}
+},
+{
+"command": "shape.line",
+"params": {
+"x1": 640.0,
+"y1": 310.0,
+"x2": 640.0,
+"y2": 324.0
+}
+},
+{
+"command": "select.set",
+"params": {
+"ids": [
+"$77.id"
+]
+}
+},
+{
+"command": "paint.setFill",
+"params": {
+"none": true
+}
+},
+{
+"command": "paint.setStroke",
+"params": {
+"color": "#999999"
+}
+},
+{
+"command": "stroke.set",
+"params": {
+"weight": 1.5,
+"dash": [
+4,
+3
+],
+"endArrow": "Arrow"
+}
+},
+{
+"command": "shape.line",
+"params": {
+"x1": 530,
+"y1": 200.0,
+"x2": 516,
+"y2": 200.0
+}
+},
+{
+"command": "select.set",
+"params": {
+"ids": [
+"$82.id"
+]
+}
+},
+{
+"command": "paint.setFill",
+"params": {
+"none": true
+}
+},
+{
+"command": "paint.setStroke",
+"params": {
+"color": "#999999"
+}
+},
+{
+"command": "stroke.set",
+"params": {
+"weight": 1.5,
+"dash": [
+4,
+3
+],
+"endArrow": "Arrow"
+}
+},
+{
+"command": "shape.line",
+"params": {
+"x1": 750.0,
+"y1": 200.0,
+"x2": 764.0,
+"y2": 200.0
+}
+},
+{
+"command": "select.set",
+"params": {
+"ids": [
+"$87.id"
+]
+}
+},
+{
+"command": "paint.setFill",
+"params": {
+"none": true
+}
+},
+{
+"command": "paint.setStroke",
+"params": {
+"color": "#999999"
+}
+},
+{
+"command": "stroke.set",
+"params": {
+"weight": 1.5,
+"dash": [
+4,
+3
+],
+"endArrow": "Arrow"
+}
+},
+{
+"command": "shape.rectangle",
+"params": {
+"x": 566.6666666666666,
+"y": 126.66666666666666,
+"width": 146.66666666666666,
+"height": 146.66666666666666
+}
+},
+{
+"command": "select.set",
+"params": {
+"ids": [
+"$92.id"
+]
+}
+},
+{
+"command": "paint.setFill",
+"params": {
+"color": "#dcdcdc"
+}
+},
+{
+"command": "paint.setStroke",
+"params": {
+"color": "#000000"
+}
+},
+{
+"command": "stroke.set",
+"params": {
+"weight": 1.5,
+"dash": null
+}
+},
+{
+"command": "shape.line",
+"params": {
+"x1": 640.0,
+"y1": 126.66666666666666,
+"x2": 640.0,
+"y2": 112.66666666666666
+}
+},
+{
+"command": "select.set",
+"params": {
+"ids": [
+"$97.id"
+]
+}
+},
+{
+"command": "paint.setFill",
+"params": {
+"none": true
+}
+},
+{
+"command": "paint.setStroke",
+"params": {
+"color": "#999999"
+}
+},
+{
+"command": "stroke.set",
+"params": {
+"weight": 1.5,
+"dash": [
+4,
+3
+],
+"endArrow": "Arrow"
+}
+},
+{
+"command": "shape.line",
+"params": {
+"x1": 640.0,
+"y1": 273.3333333333333,
+"x2": 640.0,
+"y2": 287.3333333333333
+}
+},
+{
+"command": "select.set",
+"params": {
+"ids": [
+"$102.id"
+]
+}
+},
+{
+"command": "paint.setFill",
+"params": {
+"none": true
+}
+},
+{
+"command": "paint.setStroke",
+"params": {
+"color": "#999999"
+}
+},
+{
+"command": "stroke.set",
+"params": {
+"weight": 1.5,
+"dash": [
+4,
+3
+],
+"endArrow": "Arrow"
+}
+},
+{
+"command": "shape.line",
+"params": {
+"x1": 566.6666666666666,
+"y1": 200.0,
+"x2": 552.6666666666666,
+"y2": 200.0
+}
+},
+{
+"command": "select.set",
+"params": {
+"ids": [
+"$107.id"
+]
+}
+},
+{
+"command": "paint.setFill",
+"params": {
+"none": true
+}
+},
+{
+"command": "paint.setStroke",
+"params": {
+"color": "#999999"
+}
+},
+{
+"command": "stroke.set",
+"params": {
+"weight": 1.5,
+"dash": [
+4,
+3
+],
+"endArrow": "Arrow"
+}
+},
+{
+"command": "shape.line",
+"params": {
+"x1": 713.3333333333333,
+"y1": 200.0,
+"x2": 727.3333333333333,
+"y2": 200.0
+}
+},
+{
+"command": "select.set",
+"params": {
+"ids": [
+"$112.id"
+]
+}
+},
+{
+"command": "paint.setFill",
+"params": {
+"none": true
+}
+},
+{
+"command": "paint.setStroke",
+"params": {
+"color": "#999999"
+}
+},
+{
+"command": "stroke.set",
+"params": {
+"weight": 1.5,
+"dash": [
+4,
+3
+],
+"endArrow": "Arrow"
+}
+},
+{
+"command": "shape.rectangle",
+"params": {
+"x": 618.0,
+"y": 178.0,
+"width": 44.0,
+"height": 44.0
+}
+},
+{
+"command": "select.set",
+"params": {
+"ids": [
+"$117.id"
+]
+}
+},
+{
+"command": "paint.setFill",
+"params": {
+"none": true
+}
+},
+{
+"command": "paint.setStroke",
+"params": {
+"color": "#1f6fb2"
+}
+},
+{
+"command": "stroke.set",
+"params": {
+"weight": 3,
+"dash": null
+}
+},
+{
+"command": "text.create",
+"params": {
+"x": 574.6666666666666,
+"y": 144.66666666666666,
+"text": "material of both solids",
+"size": 11,
+"color": "#000000"
+}
+},
+{
+"command": "text.create",
+"params": {
+"x": 538,
+"y": 108,
+"text": "material of the outer solid",
+"size": 11,
+"color": "#000000"
+}
+},
+{
+"command": "text.create",
+"params": {
+"x": 530,
+"y": 340.0,
+"text": "outer box: looks out, +1    inner box: looks out, +1",
+"size": 12,
+"color": "#000000"
+}
+},
+{
+"command": "text.create",
+"params": {
+"x": 530,
+"y": 358.0,
+"text": "winding at the cube: +1 + 1 = 2 \u2192 material: the cube is a cavity",
+"size": 12,
+"color": "#000000"
+}
+},
+{
+"command": "text.create",
+"params": {
+"x": 530,
+"y": 376.0,
+"text": "parity (7c1998cb42): inside 2 shells, even \u2192 space: a solid",
+"size": 12,
+"color": "#000000"
+}
+},
+{
+"command": "text.create",
+"params": {
+"x": 530,
+"y": 394.0,
+"text": "so it was turned out and its volume added: 35,216 mm\u00b3 instead of 34,784 mm\u00b3",
+"size": 11,
+"color": "#555555"
+}
+},
+{
+"command": "text.create",
+"params": {
+"x": 60,
+"y": 440,
+"text": "Dashed arrows: the way each shell looks (its normals). Shaded: material, darker where the two solids overlap. Thick outline: the cube given looking in.",
+"size": 11,
+"color": "#555555"
+}
+},
+{
+"command": "file.saveAs",
+"params": {
+"path": "C:/Users/asus/work/shots/ex/needles-26759/schematic/needle-winding.vectorcraft"
+}
+}
+]
