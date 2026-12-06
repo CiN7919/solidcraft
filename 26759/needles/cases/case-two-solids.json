@@ -1,0 +1,1 @@
+{"commands": [{"command": "file.insert_mesh", "params": {"path": "C:/Users/asus/work/shots/ex/needles-26759/two-solids.stl"}}, {"command": "mesh.convert", "params": {"body": "two-solids", "repair": true, "name": "Converted"}}, {"command": "inspect.measure", "params": {}}]}
