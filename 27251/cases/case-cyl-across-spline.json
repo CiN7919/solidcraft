@@ -1,0 +1,114 @@
+{
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      0
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    },
+    "name": "Profile"
+   }
+  },
+  {
+   "command": "sketch.spline.fit_point",
+   "params": {
+    "points": [
+     [
+      -20,
+      0
+     ],
+     [
+      -12,
+      7
+     ],
+     [
+      -3,
+      12
+     ],
+     [
+      6,
+      10
+     ],
+     [
+      14,
+      6
+     ],
+     [
+      20,
+      0
+     ]
+    ],
+    "ids": [
+     "s1"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      20,
+      0
+     ],
+     [
+      -20,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "Profile",
+    "distance": 30,
+    "operation": "new",
+    "body_name": "Wing"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 4,
+    "height": 40,
+    "base": [
+     0,
+     -10,
+     15
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Wing"
+    ]
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  }
+ ]
+}
