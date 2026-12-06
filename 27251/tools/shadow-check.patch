@@ -1,0 +1,34 @@
+diff --git a/solidcore/crates/solidcore-kernel/src/query/tangent_edge.rs b/solidcore/crates/solidcore-kernel/src/query/tangent_edge.rs
+index b035c1e661..45288ead68 100644
+--- a/solidcore/crates/solidcore-kernel/src/query/tangent_edge.rs
++++ b/solidcore/crates/solidcore-kernel/src/query/tangent_edge.rs
+@@ -3401,9 +3401,11 @@ pub fn crease_turns(
+         ));
+     }
+     let open = det::sin(smooth);
+-    if crease_keeps_its_side(k, b, e, &pair, &breaks, open)? {
+-        return Ok(Vec::new());
+-    }
++    // SHADOW (local check, never commit): run the pre-scan, but do not skip; time both stages
++    let shadow_t0 = std::time::Instant::now();
++    let shadow_skip = crease_keeps_its_side(k, b, e, &pair, &breaks, open)?;
++    let shadow_prescan = shadow_t0.elapsed();
++    let shadow_t1 = std::time::Instant::now();
+     let mut since_poll = POLL_POINTS;
+     // the crease's side at `t`, and whether the faces part by more than `smooth` there; `None`
+     // where a normal or the derivative is not enclosed
+@@ -3464,6 +3466,14 @@ pub fn crease_turns(
+             out.push((t, curve.evaluate_point(k, t)?));
+         }
+     }
++    // a MISS is an edge the pre-scan would skip although the sampler finds turns on it
++    eprintln!(
++        "SHADOW skip={shadow_skip} turns={} pieces={} prescan={shadow_prescan:?} sampler={:?}{}",
++        out.len(),
++        breaks.len().saturating_sub(1),
++        shadow_t1.elapsed(),
++        if shadow_skip && !out.is_empty() { " MISS" } else { "" }
++    );
+     Ok(out)
+ }
+ 
