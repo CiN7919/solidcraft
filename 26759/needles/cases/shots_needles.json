@@ -1,0 +1,263 @@
+{
+ "needle-void-main": [
+  {
+   "command": "file.insert_step",
+   "params": {
+    "path": "C:/Users/asus/work/shots/ex/needles-26759/main/void.step",
+    "link": false
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  },
+  {
+   "command": "inspect.section",
+   "params": {
+    "plane": "XZ",
+    "at": 15,
+    "hatch": true
+   }
+  },
+  {
+   "command": "view.apply",
+   "params": {
+    "camera": {
+     "target": [
+      15,
+      15,
+      15
+     ],
+     "yaw": 3.6,
+     "pitch": 0.35,
+     "distance": 110
+    }
+   }
+  },
+  {
+   "command": "select.clear",
+   "params": {}
+  }
+ ],
+ "needle-void-pr": [
+  {
+   "command": "file.insert_mesh",
+   "params": {
+    "path": "C:/Users/asus/work/shots/ex/needles-26759/void.stl"
+   }
+  },
+  {
+   "command": "mesh.convert",
+   "params": {
+    "body": "void",
+    "repair": true,
+    "name": "Converted"
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  },
+  {
+   "command": "inspect.section",
+   "params": {
+    "plane": "XZ",
+    "at": 15,
+    "hatch": true
+   }
+  },
+  {
+   "command": "view.apply",
+   "params": {
+    "camera": {
+     "target": [
+      15,
+      15,
+      15
+     ],
+     "yaw": 3.6,
+     "pitch": 0.35,
+     "distance": 110
+    }
+   }
+  },
+  {
+   "command": "select.clear",
+   "params": {}
+  }
+ ],
+ "needle-material-main": [
+  {
+   "command": "file.insert_step",
+   "params": {
+    "path": "C:/Users/asus/work/shots/ex/needles-26759/main/material.step",
+    "link": false
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  },
+  {
+   "command": "inspect.section",
+   "params": {
+    "plane": "XZ",
+    "at": 5,
+    "hatch": true
+   }
+  },
+  {
+   "command": "view.apply",
+   "params": {
+    "camera": {
+     "target": [
+      15,
+      15,
+      15
+     ],
+     "yaw": 3.6,
+     "pitch": 0.35,
+     "distance": 110
+    }
+   }
+  },
+  {
+   "command": "select.clear",
+   "params": {}
+  }
+ ],
+ "needle-material-pr": [
+  {
+   "command": "file.insert_mesh",
+   "params": {
+    "path": "C:/Users/asus/work/shots/ex/needles-26759/material.stl"
+   }
+  },
+  {
+   "command": "mesh.convert",
+   "params": {
+    "body": "material",
+    "repair": true,
+    "name": "Converted"
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  },
+  {
+   "command": "inspect.section",
+   "params": {
+    "plane": "XZ",
+    "at": 5,
+    "hatch": true
+   }
+  },
+  {
+   "command": "view.apply",
+   "params": {
+    "camera": {
+     "target": [
+      15,
+      15,
+      15
+     ],
+     "yaw": 3.6,
+     "pitch": 0.35,
+     "distance": 110
+    }
+   }
+  },
+  {
+   "command": "select.clear",
+   "params": {}
+  }
+ ],
+ "needle-two-solids-main": [
+  {
+   "command": "file.insert_step",
+   "params": {
+    "path": "C:/Users/asus/work/shots/ex/needles-26759/main/two-solids.step",
+    "link": false
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  },
+  {
+   "command": "inspect.section",
+   "params": {
+    "plane": "XZ",
+    "at": 15,
+    "hatch": true
+   }
+  },
+  {
+   "command": "view.apply",
+   "params": {
+    "camera": {
+     "target": [
+      15,
+      15,
+      15
+     ],
+     "yaw": 3.6,
+     "pitch": 0.35,
+     "distance": 110
+    }
+   }
+  },
+  {
+   "command": "select.clear",
+   "params": {}
+  }
+ ],
+ "needle-two-solids-pr": [
+  {
+   "command": "file.insert_mesh",
+   "params": {
+    "path": "C:/Users/asus/work/shots/ex/needles-26759/two-solids.stl"
+   }
+  },
+  {
+   "command": "mesh.convert",
+   "params": {
+    "body": "two-solids",
+    "repair": true,
+    "name": "Converted"
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  },
+  {
+   "command": "inspect.section",
+   "params": {
+    "plane": "XZ",
+    "at": 15,
+    "hatch": true
+   }
+  },
+  {
+   "command": "view.apply",
+   "params": {
+    "camera": {
+     "target": [
+      15,
+      15,
+      15
+     ],
+     "yaw": 3.6,
+     "pitch": 0.35,
+     "distance": 110
+    }
+   }
+  },
+  {
+   "command": "select.clear",
+   "params": {}
+  }
+ ]
+}
