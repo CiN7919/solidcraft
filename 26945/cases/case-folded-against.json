@@ -1,0 +1,22 @@
+{
+ "commands": [
+  {
+   "command": "file.insert_mesh",
+   "params": {
+    "path": "../input/folded-against.stl"
+   }
+  },
+  {
+   "command": "mesh.convert",
+   "params": {
+    "body": "folded-against",
+    "repair": true,
+    "name": "Converted"
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  }
+ ]
+}
