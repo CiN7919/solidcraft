@@ -1,0 +1,11 @@
+{
+ "sources": [
+  "tangency-labs/solidcraft#27351",
+  "tangency-labs/solidcraft#26939"
+ ],
+ "what": "Convert Mesh with repair of an L-shaped prism (10x10x10, a 6x6 notch) and a cuboid [1,1,4]-[7,7,6] given looking in, which crosses the notch's walls; the cuboid's facets start at facet 10 (crossing-start10.stl, gen_crossing.py on the media branch of #26944)",
+ "source": "analytic",
+ "method": "the cuboid's surface crosses the prism's: part of it lies in the prism's material and part in the notch, so as a cavity it is not inside its outer shell, and as a solid it overlaps the prism; the mesh has no valid solid, and the validation's refusal is the right answer for every facet order",
+ "outcome": "refused",
+ "refusal": "not geometrically inside"
+}
