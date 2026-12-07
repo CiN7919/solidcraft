@@ -1,0 +1,89 @@
+{
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "S1"
+   }
+  },
+  {
+   "command": "sketch.spline.fit_point",
+   "params": {
+    "points": [
+     [
+      -60,
+      0
+     ],
+     [
+      -30,
+      35
+     ],
+     [
+      20,
+      40
+     ],
+     [
+      60,
+      10
+     ]
+    ],
+    "ids": [
+     "top"
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.fit_point",
+   "params": {
+    "points": [
+     [
+      60,
+      10
+     ],
+     [
+      30,
+      -25
+     ],
+     [
+      -20,
+      -30
+     ],
+     [
+      -60,
+      0
+     ]
+    ],
+    "ids": [
+     "bottom"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S1",
+    "distance": 80,
+    "name": "Body"
+   }
+  },
+  {
+   "command": "solid.shell",
+   "params": {
+    "faces": [
+     [
+      0,
+      0,
+      80
+     ]
+    ],
+    "thickness": "2 mm",
+    "name": "Shell1"
+   }
+  }
+ ]
+}
