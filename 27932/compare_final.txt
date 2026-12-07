@@ -1,0 +1,16 @@
+## loft_shell
+C:/Users/asus/src/solidcraft-builds/cf3ec74a0f91cd8134f14f170a471ea34ecfc46d/solidcraft-cli.exe (10, [407921.17510079], 'fe666a218937', '17247183f28a')
+C:/Users/asus/src/solidcraft-builds/c99ff7236e712562b3fd20c1eb75085e35c2aba5/solidcraft-cli.exe (10, [407921.17510079], 'fe666a218937', '17247183f28a')
+IDENTICAL
+## three_sections
+C:/Users/asus/src/solidcraft-builds/cf3ec74a0f91cd8134f14f170a471ea34ecfc46d/solidcraft-cli.exe (5, [438409.36776647], '886c7c7f2baf', 'cff64523fc41')
+C:/Users/asus/src/solidcraft-builds/c99ff7236e712562b3fd20c1eb75085e35c2aba5/solidcraft-cli.exe (5, [438409.36776647], '886c7c7f2baf', 'cff64523fc41')
+IDENTICAL
+## shell_then_cut
+C:/Users/asus/src/solidcraft-builds/cf3ec74a0f91cd8134f14f170a471ea34ecfc46d/solidcraft-cli.exe (18, [402993.4352963686], '4739de4be73f', '756f6a82f8d8')
+C:/Users/asus/src/solidcraft-builds/c99ff7236e712562b3fd20c1eb75085e35c2aba5/solidcraft-cli.exe (18, [402993.4352963686], '4739de4be73f', '756f6a82f8d8')
+IDENTICAL
+## rounded_rect_open_ends
+C:/Users/asus/src/solidcraft-builds/cf3ec74a0f91cd8134f14f170a471ea34ecfc46d/solidcraft-cli.exe (18, [329561.9258969839], '62a9c919c7a1', 'f48d2a67ff59')
+C:/Users/asus/src/solidcraft-builds/c99ff7236e712562b3fd20c1eb75085e35c2aba5/solidcraft-cli.exe (18, [329561.9258969839], '62a9c919c7a1', 'f48d2a67ff59')
+IDENTICAL
