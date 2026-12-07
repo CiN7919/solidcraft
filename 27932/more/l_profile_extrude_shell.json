@@ -1,0 +1,69 @@
+{
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "S1"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      80,
+      0
+     ],
+     [
+      80,
+      20
+     ],
+     [
+      20,
+      20
+     ],
+     [
+      20,
+      60
+     ],
+     [
+      0,
+      60
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "S1",
+    "distance": 40,
+    "name": "Body"
+   }
+  },
+  {
+   "command": "solid.shell",
+   "params": {
+    "faces": [
+     [
+      50,
+      10,
+      40
+     ]
+    ],
+    "thickness": "2 mm",
+    "name": "Shell1"
+   }
+  }
+ ]
+}
