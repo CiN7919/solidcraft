@@ -1,0 +1,109 @@
+{
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "name": "P"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      40,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.fit_point",
+   "params": {
+    "points": [
+     [
+      40,
+      0
+     ],
+     [
+      60,
+      40
+     ],
+     [
+      30,
+      90
+     ],
+     [
+      45,
+      140
+     ]
+    ],
+    "ids": [
+     "wall"
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      45,
+      140
+     ],
+     [
+      0,
+      140
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      140
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "P",
+    "angle": "360 deg",
+    "axis": "Z",
+    "name": "Vase"
+   }
+  },
+  {
+   "command": "solid.shell",
+   "params": {
+    "faces": [
+     [
+      0,
+      0,
+      -140
+     ]
+    ],
+    "thickness": "2 mm",
+    "name": "Shell1"
+   }
+  }
+ ]
+}
