@@ -34,4 +34,4 @@ for i, exe in enumerate(clis):
                 hashlib.sha256(open(f"{name}/o.stl", "rb").read()).hexdigest()[:12],
                 hashlib.sha256(step.encode()).hexdigest()[:12])
     print(exe, out[exe])
-print("IDENTICAL" if len(set(out.values())) == 1 else "DIFFERENT")
+print("IDENTICAL" if len(set(map(repr, out.values()))) == 1 else "DIFFERENT")
