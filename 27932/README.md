@@ -1,14 +1,17 @@
-# #27932 / #27461: examples
+# #27932 media: shelling lofted bodies
 
-| File | What it is | Why |
+Everything used to measure and check PR #27932 (issue #27461), so anyone can rerun it.
+
+| File | What it is | Why it is here |
 |---|---|---|
-| `loft_shell.json` | The issue's design as a `solidcraft-cli run` script: a Ø180 mm circle lofted to a 520 × 64 mm slot 250 mm above it, then a 2 mm shell with the top and bottom open. | It is the case to speed up. `main` takes about 7.4 s for the shell, and 142342253b about 2.0 s (profiling build). |
-| `compare_builds.py` | Runs a script on two CLI builds and compares the face count, the volume and the STL and STEP bytes. | Every step of the PR was checked with it against a clean `main` build. The result must stay IDENTICAL. |
+| `loft_shell.json` | The issue's loft (circle to slot), shelled 2 mm with both ends open | the reported case |
+| `three_sections.json` | Ellipse, circle and circle, shelled 3 mm, top open | more sections: more surface-intersection work |
+| `shell_then_cut.json` | The issue's loft shelled, then a box cut through both walls | a boolean on the shelled result |
+| `rounded_rect_open_ends.json` | A rounded rectangle lofted to a circle, shelled 4 mm, both ends open | flat and curved faces mixed |
+| `compare_builds.py` | Runs a script on two CLI builds, exports STL (fine) and STEP, compares the hashes | proves the output is byte-identical |
+| `time_examples.py` | Median `solid.shell` time of each script, alternating builds | the timing table of the PR |
+| `bench_final.txt`, `times_final.txt`, `compare_final.txt` | The raw outputs behind the PR's tables | the numbers as measured |
+| `results/*.stl`, `results/*.step` | Each example's export from the PR build | identical byte for byte to main's (see `compare_final.txt`) |
+| `shots/*.png` | Screenshots of SolidCraft itself (PR build, Y section) | what each example looks like |
 
-Typical use: build `solidcraft-cli` for `main` and for the branch (`cargo build --release -p solidcraft-cli`, or `--profile profiling --features solidcore-profile` with `SOLIDCRAFT_KERNEL_PROFILE=<file>` for the kernel profile), then run
-
-    python compare_builds.py loft_shell.json <main-cli> <branch-cli>
-
-Run each build at least 3 times, alternating, and compare the medians of `solid.shell` from `--timings`.
-
-The surface-intersection reproducers are Rust tests in `solidcore-kernel`: `intersect/surface_intersector/p5.rs`, the two `#27461` tests at the end of its tests module. The defect found on the way, #27966, has its own reproducer in that issue.
+Builds: main cf3ec74a0f and the PR c99ff7236e (release `solidcraft-cli`), and the official 0.56.0 release. Same machine, 3 alternating runs each, nothing else running.
