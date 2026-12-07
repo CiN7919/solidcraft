@@ -1,0 +1,7 @@
+loft        main     runs=3 solid.loft=23.0ms (all [29, 23, 23]) total=849.1ms (all [886, 849, 840]) | faces=6 vol=7621132.682 closed=True tris=86816 open=0 nonman=0
+loft        pr       runs=3 solid.loft=24.4ms (all [30, 23, 24]) total=864.2ms (all [900, 864, 850]) | faces=6 vol=7621132.682 closed=True tris=86816 open=0 nonman=0
+loft        v0.56.0  runs=3 solid.loft=40.1ms (all [163, 40, 40]) total=844.5ms (all [1074, 845, 839]) | faces=6 vol=7621132.682 closed=True tris=86816 open=0 nonman=0
+loft+shell  main     runs=3 solid.loft=23.9ms (all [24, 25, 23]) solid.shell=7080.9ms (all [7120, 7081, 7060]) total=8723.9ms (all [8724, 8731, 8694]) | faces=10 vol=407921.175 closed=True tris=178632 open=0 nonman=0
+loft+shell  pr       runs=3 solid.loft=23.5ms (all [24, 24, 24]) solid.shell=2070.0ms (all [2070, 2064, 2080]) total=3697.8ms (all [3680, 3706, 3698]) | faces=10 vol=407921.175 closed=True tris=178632 open=0 nonman=0
+loft+shell  v0.56.0  runs=3 solid.loft=33.2ms (all [33, 33, 33]) solid.shell=7668.6ms (all [7639, 7669, 7676]) total=9462.6ms (all [9455, 9463, 9516]) | faces=10 vol=407921.175 closed=True tris=179182 open=0 nonman=0
+exit 0
