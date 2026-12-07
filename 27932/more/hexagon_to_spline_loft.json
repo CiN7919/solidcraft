@@ -1,0 +1,118 @@
+{
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "S1"
+   }
+  },
+  {
+   "command": "sketch.polygon.inscribed",
+   "params": {
+    "center": [
+     0,
+     0
+    ],
+    "radius": 60,
+    "sides": 6
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "S2",
+    "offset": 120
+   }
+  },
+  {
+   "command": "sketch.spline.fit_point",
+   "params": {
+    "points": [
+     [
+      -50,
+      0
+     ],
+     [
+      -20,
+      30
+     ],
+     [
+      30,
+      25
+     ],
+     [
+      50,
+      0
+     ]
+    ],
+    "ids": [
+     "a"
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.fit_point",
+   "params": {
+    "points": [
+     [
+      50,
+      0
+     ],
+     [
+      20,
+      -35
+     ],
+     [
+      -30,
+      -20
+     ],
+     [
+      -50,
+      0
+     ]
+    ],
+    "ids": [
+     "b"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "S1"
+     },
+     {
+      "sketch": "S2"
+     }
+    ],
+    "name": "Loft1"
+   }
+  },
+  {
+   "command": "solid.shell",
+   "params": {
+    "faces": [
+     [
+      0,
+      0,
+      120
+     ]
+    ],
+    "thickness": "2 mm",
+    "name": "Shell1"
+   }
+  }
+ ]
+}
