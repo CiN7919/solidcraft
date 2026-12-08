@@ -1,0 +1,86 @@
+{
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 100,
+    "width": 60,
+    "height": 20,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "operation": "new",
+    "name": "Block"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     10,
+     10,
+     20
+    ],
+    "diameter": 7,
+    "depth": 12,
+    "type": "simple",
+    "name": "Hole"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      13.5,
+      10,
+      8
+     ]
+    ],
+    "radius": 3,
+    "name": "Floor"
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "features": [
+     "Hole",
+     "Floor"
+    ],
+    "dir1": [
+     1,
+     0,
+     0
+    ],
+    "count1": 9,
+    "spacing1": 10,
+    "dir2": [
+     0,
+     1,
+     0
+    ],
+    "count2": 5,
+    "spacing2": 10,
+    "name": "Grid"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 110,
+    "width": 4,
+    "height": 30,
+    "corner": [
+     -5,
+     28,
+     -5
+    ],
+    "operation": "cut",
+    "name": "Slot"
+   }
+  }
+ ]
+}
