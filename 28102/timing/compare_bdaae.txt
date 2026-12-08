@@ -1,0 +1,20 @@
+## plate96_floor_round.json
+  main     pattern=37.31 s [37.66, 37.31, 37.17] | faces, volume, tris, closed, sorted-tris hash = (294, 94081.6745, 626282, True, '0602d609694f')
+  pr       pattern=3.61 s [3.62, 3.6, 3.61] | faces, volume, tris, closed, sorted-tris hash = (294, 94081.6745, 626282, True, 'c9d5a732ac3e')
+  OUTPUT DIFFERENT
+## plate96_rim_round.json
+  main     pattern=39.95 s [40.02, 39.95, 39.81] | faces, volume, tris, closed, sorted-tris hash = (294, 92342.3995, 625418, True, '0c4b2f95c8d3')
+  pr       pattern=40.49 s [40.68, 40.49, 40.42] | faces, volume, tris, closed, sorted-tris hash = (294, 92342.3995, 625418, True, '0c4b2f95c8d3')
+  OUTPUT IDENTICAL
+## plate96_rim_chamfer.json
+  main     pattern=15.23 s [15.23, 15.21, 15.24] | faces, volume, tris, closed, sorted-tris hash = (294, 92129.1174, 391946, True, '83fb8fab3916')
+  pr       pattern=15.75 s [15.67, 16.01, 15.75] | faces, volume, tris, closed, sorted-tris hash = (294, 92129.1174, 391946, True, '83fb8fab3916')
+  OUTPUT IDENTICAL
+## plate100_close_rims.json
+  main     pattern=43.89 s [43.89, 43.72, 44.12] | faces, volume, tris, closed, sorted-tris hash = (306, 70023.3328, 713144, True, '9f34f66f2726')
+  pr       pattern=44.73 s [44.51, 45.11, 44.73] | faces, volume, tris, closed, sorted-tris hash = (306, 70023.3328, 713144, True, '9f34f66f2726')
+  OUTPUT IDENTICAL
+## plate25_touching_holes.json
+  main     pattern=5.77 s [5.79, 5.72, 5.77] | faces, volume, tris, closed, sorted-tris hash = (129, 11271.7118, 196386, True, '0f18fb99f223')
+  pr       pattern=5.84 s [5.82, 5.84, 5.84] | faces, volume, tris, closed, sorted-tris hash = (129, 11271.7118, 196386, True, '0f18fb99f223')
+  OUTPUT IDENTICAL
