@@ -1,0 +1,76 @@
+{
+ "commands": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 50,
+    "height": 15,
+    "name": "Flange",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 20,
+    "height": 40,
+    "name": "Hub",
+    "operation": "join"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     38,
+     0,
+     15
+    ],
+    "diameter": 8,
+    "depth": 10,
+    "type": "simple",
+    "name": "Hole"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      42,
+      0,
+      5
+     ]
+    ],
+    "radius": 3,
+    "name": "Floor"
+   }
+  },
+  {
+   "command": "solid.pattern.circular",
+   "params": {
+    "features": [
+     "Hole",
+     "Floor"
+    ],
+    "axis": "Z",
+    "count": 12,
+    "name": "Bolts"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     0,
+     0,
+     40
+    ],
+    "diameter": 20,
+    "type": "simple",
+    "through_all": true,
+    "name": "Bore"
+   }
+  }
+ ]
+}
