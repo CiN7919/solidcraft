@@ -1,0 +1,86 @@
+{
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 90,
+    "width": 90,
+    "height": 25,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "operation": "new",
+    "name": "Base"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 70,
+    "width": 70,
+    "height": 10,
+    "corner": [
+     10,
+     10,
+     15
+    ],
+    "operation": "cut",
+    "name": "Pocket"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     20,
+     20,
+     15
+    ],
+    "diameter": 6,
+    "depth": 8,
+    "type": "simple",
+    "name": "Hole"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      23,
+      20,
+      7
+     ]
+    ],
+    "radius": 2,
+    "name": "Floor"
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "features": [
+     "Hole",
+     "Floor"
+    ],
+    "dir1": [
+     1,
+     0,
+     0
+    ],
+    "count1": 6,
+    "spacing1": 10,
+    "dir2": [
+     0,
+     1,
+     0
+    ],
+    "count2": 6,
+    "spacing2": 10,
+    "name": "Grid"
+   }
+  }
+ ]
+}
