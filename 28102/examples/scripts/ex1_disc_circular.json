@@ -1,0 +1,53 @@
+{
+ "commands": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 60,
+    "height": 12,
+    "name": "Disc",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     45,
+     0,
+     12
+    ],
+    "diameter": 8,
+    "depth": 8,
+    "type": "simple",
+    "name": "Hole"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      49,
+      0,
+      4
+     ]
+    ],
+    "radius": 2.5,
+    "name": "Floor"
+   }
+  },
+  {
+   "command": "solid.pattern.circular",
+   "params": {
+    "features": [
+     "Hole",
+     "Floor"
+    ],
+    "axis": "Z",
+    "count": 24,
+    "name": "Ring"
+   }
+  }
+ ]
+}
