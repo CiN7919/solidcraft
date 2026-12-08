@@ -1,0 +1,71 @@
+{
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 150,
+    "width": 150,
+    "height": 10,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "operation": "new",
+    "name": "Plate"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     45,
+     15,
+     10
+    ],
+    "diameter": 6,
+    "depth": 7,
+    "type": "simple",
+    "name": "Hole"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      48,
+      15,
+      3
+     ]
+    ],
+    "radius": 2,
+    "name": "Floor"
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "features": [
+     "Hole",
+     "Floor"
+    ],
+    "dir1": [
+     1,
+     0.5,
+     0
+    ],
+    "count1": 10,
+    "spacing1": 12,
+    "dir2": [
+     -0.4,
+     1,
+     0
+    ],
+    "count2": 8,
+    "spacing2": 12,
+    "name": "Grid"
+   }
+  }
+ ]
+}
