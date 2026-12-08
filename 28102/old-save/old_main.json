@@ -1,0 +1,115 @@
+{
+  "format": "solidcraft/84",
+  "format_pending": [
+    "curve-pick-sides-match-loops",
+    "occurrence-mirrors"
+  ],
+  "name": "old_main",
+  "units": "mm",
+  "params": [],
+  "features": [
+    {
+      "id": 1,
+      "name": "Plate",
+      "suppressed": false,
+      "body_names": [
+        "Body1"
+      ],
+      "param_names": [
+        "d1",
+        "d2",
+        "d3"
+      ],
+      "type": "box",
+      "corner": [0.0, 0.0, 0.0],
+      "length": "70",
+      "width": "20",
+      "height": "10",
+      "operation": "new_body"
+    },
+    {
+      "id": 2,
+      "name": "Hole",
+      "suppressed": false,
+      "param_names": [
+        "d4",
+        "d5"
+      ],
+      "face_names": [
+        "F1:+z"
+      ],
+      "type": "hole",
+      "position": [10.0, 10.0, 10.0],
+      "direction": [-0.0, 0.0, -1.0],
+      "diameter": "6",
+      "depth": "7",
+      "hole": {
+        "type": "simple"
+      }
+    },
+    {
+      "id": 3,
+      "name": "HoleFloor",
+      "suppressed": false,
+      "param_names": [
+        "d6"
+      ],
+      "edge_refs": [
+        {
+          "dir": [0.0, 0.0, 0.0],
+          "min": [0.0, 0.0, 0.0],
+          "max": [70.0, 20.0, 10.0]
+        }
+      ],
+      "edge_names": [
+        "F2:bore:base|F2:bore:side:0"
+      ],
+      "type": "fillet",
+      "edges": [
+        [13.0, 10.0, 3.0]
+      ],
+      "radius": "2",
+      "turn": "auto"
+    },
+    {
+      "id": 4,
+      "name": "Holes",
+      "suppressed": false,
+      "param_names": [
+        "d7",
+        "d8",
+        "d9",
+        "d10"
+      ],
+      "type": "pattern",
+      "features": [2, 3],
+      "pattern": {
+        "type": "rectangular",
+        "dir1": [1.0, 0.0, 0.0],
+        "count1": "5",
+        "spacing1": "12",
+        "dir2": [0.0, 1.0, 0.0],
+        "count2": "1",
+        "spacing2": "9"
+      }
+    },
+    {
+      "id": 5,
+      "name": "Unround",
+      "suppressed": false,
+      "face_names": [
+        "F4:face:6"
+      ],
+      "type": "delete_face",
+      "faces": [
+        [36.414, 10.0, 3.586]
+      ],
+      "grow": true
+    }
+  ],
+  "next_id": 6,
+  "reserved_body_names": [
+    "Body1"
+  ],
+  "next_component_color_index": 0
+}
