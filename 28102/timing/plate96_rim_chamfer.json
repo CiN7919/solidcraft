@@ -1,0 +1,71 @@
+{
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 127,
+    "width": 88,
+    "height": 10,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "operation": "new",
+    "name": "Plate"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     10,
+     10,
+     10
+    ],
+    "diameter": 6,
+    "depth": 7,
+    "type": "simple",
+    "name": "Hole"
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      13,
+      10,
+      10
+     ]
+    ],
+    "distance": 0.8,
+    "name": "HoleChamfer"
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "features": [
+     "Hole",
+     "HoleChamfer"
+    ],
+    "dir1": [
+     1,
+     0,
+     0
+    ],
+    "count1": 12,
+    "spacing1": 9,
+    "dir2": [
+     0,
+     1,
+     0
+    ],
+    "count2": 8,
+    "spacing2": 9,
+    "name": "Holes"
+   }
+  }
+ ]
+}
