@@ -1,0 +1,69 @@
+{
+ "commands": [
+  {
+   "command": "component.create",
+   "params": {
+    "name": "Shelf"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 10,
+    "width": 30,
+    "height": 50,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "name": "Wall",
+    "body_name": "Wall"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 40,
+    "width": 30,
+    "height": 4,
+    "corner": [
+     10,
+     0,
+     30
+    ],
+    "name": "Arm",
+    "body_name": "Arm",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "center": [
+     45,
+     15,
+     44
+    ],
+    "radius": 6,
+    "name": "Ball",
+    "body_name": "Ball",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "file.send_to_slicer",
+   "params": {
+    "slicer": "superslicer",
+    "bodies": [
+     "Wall",
+     "Arm",
+     "Ball"
+    ],
+    "name": "ex3_cantilever",
+    "single_instance": false,
+    "wait": "no"
+   }
+  }
+ ]
+}
