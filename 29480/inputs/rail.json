@@ -1,0 +1,6 @@
+{"commands":[
+ {"command":"component.create","params":{"name":"HGR20R","grounded":false}},
+ {"command":"solid.box","params":{"length":20,"width":18,"height":200,"corner":[-10,-9,0],"body_name":"HGR20R"}},
+ {"command":"component.activate","params":{"component":0}},
+ {"command":"occurrence.move","params":{"occurrence":2,"axis":[0,1,0],"angle":"90 deg","origin":[0,0,0]}}
+]}
