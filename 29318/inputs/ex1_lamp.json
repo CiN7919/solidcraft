@@ -1,0 +1,64 @@
+{
+ "commands": [
+  {
+   "command": "component.create",
+   "params": {
+    "name": "Lamp"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 20,
+    "height": 10,
+    "name": "Base",
+    "body_name": "Base"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "center": [
+     0,
+     0,
+     35
+    ],
+    "radius": 15,
+    "name": "Bulb",
+    "body_name": "Bulb",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Base"
+    ],
+    "color": "#606060"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Bulb"
+    ],
+    "color": "#F2D21B"
+   }
+  },
+  {
+   "command": "file.send_to_slicer",
+   "params": {
+    "slicer": "superslicer",
+    "bodies": [
+     "Base",
+     "Bulb"
+    ],
+    "name": "ex1_lamp",
+    "single_instance": false,
+    "wait": "no"
+   }
+  }
+ ]
+}
