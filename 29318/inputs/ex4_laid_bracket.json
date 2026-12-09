@@ -1,0 +1,81 @@
+{
+ "commands": [
+  {
+   "command": "component.create",
+   "params": {
+    "name": "Bracket"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 40,
+    "width": 10,
+    "height": 4,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "name": "Leg",
+    "body_name": "Leg"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 4,
+    "width": 10,
+    "height": 30,
+    "corner": [
+     36,
+     0,
+     4
+    ],
+    "name": "Upright",
+    "body_name": "Upright",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 2,
+    "height": 12,
+    "name": "Pin",
+    "body_name": "Pin",
+    "operation": "new",
+    "base": [
+     20,
+     5,
+     10
+    ]
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Upright",
+    "point": [
+     40,
+     5,
+     20
+    ]
+   }
+  },
+  {
+   "command": "file.send_to_slicer",
+   "params": {
+    "slicer": "superslicer",
+    "bodies": [
+     "Leg",
+     "Upright",
+     "Pin"
+    ],
+    "name": "ex4_laid_bracket",
+    "single_instance": false,
+    "wait": "no"
+   }
+  }
+ ]
+}
