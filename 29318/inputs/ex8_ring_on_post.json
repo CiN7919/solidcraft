@@ -1,0 +1,63 @@
+{
+ "commands": [
+  {
+   "command": "component.create",
+   "params": {
+    "name": "Toy"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 20,
+    "height": 4,
+    "name": "Disc",
+    "body_name": "Disc"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 4,
+    "height": 40,
+    "base": [
+     0,
+     0,
+     4
+    ],
+    "name": "Post",
+    "body_name": "Post",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "solid.torus",
+   "params": {
+    "center": [
+     0,
+     0,
+     25
+    ],
+    "name": "Ring",
+    "body_name": "Ring",
+    "operation": "new",
+    "major": 10,
+    "minor": 3
+   }
+  },
+  {
+   "command": "file.send_to_slicer",
+   "params": {
+    "slicer": "superslicer",
+    "bodies": [
+     "Disc",
+     "Post",
+     "Ring"
+    ],
+    "name": "ex8_ring_on_post",
+    "single_instance": false,
+    "wait": "no"
+   }
+  }
+ ]
+}
