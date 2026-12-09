@@ -1,0 +1,182 @@
+{
+ "commands": [
+  {
+   "command": "component.create",
+   "params": {
+    "name": "Rack"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 60,
+    "width": 60,
+    "height": 4,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "name": "Plate",
+    "body_name": "Plate",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 3,
+    "height": 10,
+    "base": [
+     10,
+     10,
+     8
+    ],
+    "name": "Pin0",
+    "body_name": "Pin0",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 3,
+    "height": 14,
+    "base": [
+     30,
+     10,
+     8
+    ],
+    "name": "Pin1",
+    "body_name": "Pin1",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 3,
+    "height": 18,
+    "base": [
+     50,
+     10,
+     8
+    ],
+    "name": "Pin2",
+    "body_name": "Pin2",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 3,
+    "height": 22,
+    "base": [
+     10,
+     30,
+     8
+    ],
+    "name": "Pin3",
+    "body_name": "Pin3",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 3,
+    "height": 26,
+    "base": [
+     30,
+     30,
+     8
+    ],
+    "name": "Pin4",
+    "body_name": "Pin4",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 3,
+    "height": 30,
+    "base": [
+     50,
+     30,
+     8
+    ],
+    "name": "Pin5",
+    "body_name": "Pin5",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 3,
+    "height": 34,
+    "base": [
+     10,
+     50,
+     8
+    ],
+    "name": "Pin6",
+    "body_name": "Pin6",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 3,
+    "height": 38,
+    "base": [
+     30,
+     50,
+     8
+    ],
+    "name": "Pin7",
+    "body_name": "Pin7",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 3,
+    "height": 42,
+    "base": [
+     50,
+     50,
+     8
+    ],
+    "name": "Pin8",
+    "body_name": "Pin8",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "file.send_to_slicer",
+   "params": {
+    "slicer": "superslicer",
+    "bodies": [
+     "Plate",
+     "Pin0",
+     "Pin1",
+     "Pin2",
+     "Pin3",
+     "Pin4",
+     "Pin5",
+     "Pin6",
+     "Pin7",
+     "Pin8"
+    ],
+    "name": "ex6_grid_of_pins",
+    "single_instance": false,
+    "wait": "no"
+   }
+  }
+ ]
+}
