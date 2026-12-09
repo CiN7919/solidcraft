@@ -1,0 +1,85 @@
+{
+ "commands": [
+  {
+   "command": "component.create",
+   "params": {
+    "name": "Cage"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 40,
+    "width": 40,
+    "height": 40,
+    "corner": [
+     -20,
+     -20,
+     0
+    ],
+    "name": "Cage",
+    "body_name": "Cage",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "solid.shell",
+   "params": {
+    "faces": [
+     [
+      0,
+      0,
+      40
+     ],
+     [
+      0,
+      -20,
+      20
+     ],
+     [
+      0,
+      20,
+      20
+     ]
+    ],
+    "thickness": 3
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "center": [
+     0,
+     0,
+     20
+    ],
+    "radius": 12,
+    "name": "Ball",
+    "body_name": "Ball",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Ball"
+    ],
+    "color": "#D03030"
+   }
+  },
+  {
+   "command": "file.send_to_slicer",
+   "params": {
+    "slicer": "superslicer",
+    "bodies": [
+     "Cage",
+     "Ball"
+    ],
+    "name": "ex5_caged_ball",
+    "single_instance": false,
+    "wait": "no"
+   }
+  }
+ ]
+}
