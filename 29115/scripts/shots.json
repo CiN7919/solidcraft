@@ -1,0 +1,186 @@
+{
+ "plate_shaped": [
+  {
+   "command": "file.insert_mesh",
+   "params": {
+    "path": "C:/Users/asus/work/c24520/ex/parts/plate_shaped.stl"
+   }
+  },
+  {
+   "command": "body.triangle_edges",
+   "params": {
+    "body": "plate_shaped",
+    "show": true
+   }
+  },
+  {
+   "command": "view.isometric",
+   "params": {}
+  },
+  {
+   "command": "view.fit",
+   "params": {}
+  }
+ ],
+ "plate_compact": [
+  {
+   "command": "file.insert_mesh",
+   "params": {
+    "path": "C:/Users/asus/work/c24520/ex/parts/plate_compact.stl"
+   }
+  },
+  {
+   "command": "body.triangle_edges",
+   "params": {
+    "body": "plate_compact",
+    "show": true
+   }
+  },
+  {
+   "command": "view.isometric",
+   "params": {}
+  },
+  {
+   "command": "view.fit",
+   "params": {}
+  }
+ ],
+ "bracket_shaped": [
+  {
+   "command": "file.insert_mesh",
+   "params": {
+    "path": "C:/Users/asus/work/c24520/ex/parts/bracket_shaped.stl"
+   }
+  },
+  {
+   "command": "body.triangle_edges",
+   "params": {
+    "body": "bracket_shaped",
+    "show": true
+   }
+  },
+  {
+   "command": "view.isometric",
+   "params": {}
+  },
+  {
+   "command": "view.fit",
+   "params": {}
+  }
+ ],
+ "bracket_compact": [
+  {
+   "command": "file.insert_mesh",
+   "params": {
+    "path": "C:/Users/asus/work/c24520/ex/parts/bracket_compact.stl"
+   }
+  },
+  {
+   "command": "body.triangle_edges",
+   "params": {
+    "body": "bracket_compact",
+    "show": true
+   }
+  },
+  {
+   "command": "view.isometric",
+   "params": {}
+  },
+  {
+   "command": "view.fit",
+   "params": {}
+  }
+ ],
+ "tray_shaped": [
+  {
+   "command": "file.insert_mesh",
+   "params": {
+    "path": "C:/Users/asus/work/c24520/ex/parts/tray_shaped.stl"
+   }
+  },
+  {
+   "command": "body.triangle_edges",
+   "params": {
+    "body": "tray_shaped",
+    "show": true
+   }
+  },
+  {
+   "command": "view.isometric",
+   "params": {}
+  },
+  {
+   "command": "view.fit",
+   "params": {}
+  }
+ ],
+ "tray_compact": [
+  {
+   "command": "file.insert_mesh",
+   "params": {
+    "path": "C:/Users/asus/work/c24520/ex/parts/tray_compact.stl"
+   }
+  },
+  {
+   "command": "body.triangle_edges",
+   "params": {
+    "body": "tray_compact",
+    "show": true
+   }
+  },
+  {
+   "command": "view.isometric",
+   "params": {}
+  },
+  {
+   "command": "view.fit",
+   "params": {}
+  }
+ ],
+ "stairs_shaped": [
+  {
+   "command": "file.insert_mesh",
+   "params": {
+    "path": "C:/Users/asus/work/c24520/ex/parts/stairs_shaped.stl"
+   }
+  },
+  {
+   "command": "body.triangle_edges",
+   "params": {
+    "body": "stairs_shaped",
+    "show": true
+   }
+  },
+  {
+   "command": "view.isometric",
+   "params": {}
+  },
+  {
+   "command": "view.fit",
+   "params": {}
+  }
+ ],
+ "stairs_compact": [
+  {
+   "command": "file.insert_mesh",
+   "params": {
+    "path": "C:/Users/asus/work/c24520/ex/parts/stairs_compact.stl"
+   }
+  },
+  {
+   "command": "body.triangle_edges",
+   "params": {
+    "body": "stairs_compact",
+    "show": true
+   }
+  },
+  {
+   "command": "view.isometric",
+   "params": {}
+  },
+  {
+   "command": "view.fit",
+   "params": {}
+  }
+ ]
+}
