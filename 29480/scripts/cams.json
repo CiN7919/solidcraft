@@ -1,0 +1,4 @@
+{"ex1_rail": {"target": [100, 0, 0], "distance": 330},
+ "ex2_bracket": {"target": [9, 49, 27], "distance": 400},
+ "ex3_nested": {"target": [1, 4, 40], "distance": 560},
+ "ex4_far": {"target": [420, 245, 103], "distance": 350}}
