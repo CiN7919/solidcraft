@@ -1,0 +1,808 @@
+{
+ "bolt_nut": {
+  "main": [
+   {
+    "command": "solid.box",
+    "params": {
+     "corner": [
+      -8,
+      -8,
+      0
+     ],
+     "length": 16,
+     "width": 16,
+     "height": 6,
+     "body_name": "Nut"
+    }
+   },
+   {
+    "command": "solid.cylinder",
+    "params": {
+     "base": [
+      0,
+      0,
+      0
+     ],
+     "radius": 2.5,
+     "height": 6,
+     "operation": "cut",
+     "targets": [
+      "Nut"
+     ]
+    }
+   },
+   {
+    "command": "solid.cylinder",
+    "params": {
+     "base": [
+      0,
+      0,
+      -6
+     ],
+     "radius": 3.0,
+     "height": 18,
+     "body_name": "Bolt"
+    }
+   },
+   {
+    "command": "solid.thread",
+    "params": {
+     "face": [
+      2.5,
+      0,
+      3
+     ],
+     "designation": "M6",
+     "modeled": true
+    }
+   },
+   {
+    "command": "solid.thread",
+    "params": {
+     "face": [
+      3.0,
+      0,
+      9
+     ],
+     "designation": "M6",
+     "modeled": true
+    }
+   },
+   {
+    "command": "solid.box",
+    "params": {
+     "corner": [
+      -10,
+      0,
+      -8
+     ],
+     "length": 20,
+     "width": 10,
+     "height": 22,
+     "operation": "cut",
+     "targets": [
+      "Nut",
+      "Bolt"
+     ]
+    }
+   }
+  ],
+  "pr": [
+   {
+    "command": "solid.box",
+    "params": {
+     "corner": [
+      -8,
+      -8,
+      0
+     ],
+     "length": 16,
+     "width": 16,
+     "height": 6,
+     "body_name": "Nut"
+    }
+   },
+   {
+    "command": "solid.cylinder",
+    "params": {
+     "base": [
+      0,
+      0,
+      0
+     ],
+     "radius": 2.5,
+     "height": 6,
+     "operation": "cut",
+     "targets": [
+      "Nut"
+     ]
+    }
+   },
+   {
+    "command": "solid.cylinder",
+    "params": {
+     "base": [
+      0,
+      0,
+      -6
+     ],
+     "radius": 3.0,
+     "height": 18,
+     "body_name": "Bolt"
+    }
+   },
+   {
+    "command": "solid.thread",
+    "params": {
+     "face": [
+      2.5,
+      0,
+      3
+     ],
+     "designation": "M6",
+     "modeled": true,
+     "clearance": "0.3 mm"
+    }
+   },
+   {
+    "command": "solid.thread",
+    "params": {
+     "face": [
+      3.0,
+      0,
+      9
+     ],
+     "designation": "M6",
+     "modeled": true,
+     "clearance": "0.3 mm"
+    }
+   },
+   {
+    "command": "solid.box",
+    "params": {
+     "corner": [
+      -10,
+      0,
+      -8
+     ],
+     "length": 20,
+     "width": 10,
+     "height": 22,
+     "operation": "cut",
+     "targets": [
+      "Nut",
+      "Bolt"
+     ]
+    }
+   }
+  ]
+ },
+ "plate": {
+  "main": [
+   {
+    "command": "solid.box",
+    "params": {
+     "corner": [
+      0,
+      -10,
+      0
+     ],
+     "length": 60,
+     "width": 20,
+     "height": 10,
+     "body_name": "Plate"
+    }
+   },
+   {
+    "command": "solid.cylinder",
+    "params": {
+     "base": [
+      12,
+      0,
+      0
+     ],
+     "radius": 3.3234,
+     "height": 10,
+     "operation": "cut",
+     "targets": [
+      "Plate"
+     ]
+    }
+   },
+   {
+    "command": "solid.cylinder",
+    "params": {
+     "base": [
+      30,
+      0,
+      0
+     ],
+     "radius": 3.3234,
+     "height": 10,
+     "operation": "cut",
+     "targets": [
+      "Plate"
+     ]
+    }
+   },
+   {
+    "command": "solid.cylinder",
+    "params": {
+     "base": [
+      48,
+      0,
+      0
+     ],
+     "radius": 3.3234,
+     "height": 10,
+     "operation": "cut",
+     "targets": [
+      "Plate"
+     ]
+    }
+   },
+   {
+    "command": "solid.thread",
+    "params": {
+     "face": [
+      15.3234,
+      0,
+      5
+     ],
+     "designation": "M8",
+     "modeled": true
+    }
+   },
+   {
+    "command": "solid.thread",
+    "params": {
+     "face": [
+      33.3234,
+      0,
+      5
+     ],
+     "designation": "M8",
+     "modeled": true
+    }
+   },
+   {
+    "command": "solid.thread",
+    "params": {
+     "face": [
+      51.3234,
+      0,
+      5
+     ],
+     "designation": "M8",
+     "modeled": true
+    }
+   },
+   {
+    "command": "solid.cylinder",
+    "params": {
+     "base": [
+      12,
+      0,
+      -4
+     ],
+     "radius": 4.0,
+     "height": 18,
+     "body_name": "Stud12"
+    }
+   },
+   {
+    "command": "solid.cylinder",
+    "params": {
+     "base": [
+      48,
+      0,
+      -4
+     ],
+     "radius": 4.0,
+     "height": 18,
+     "body_name": "Stud48"
+    }
+   },
+   {
+    "command": "solid.thread",
+    "params": {
+     "face": [
+      16,
+      0,
+      12
+     ],
+     "designation": "M8",
+     "modeled": true
+    }
+   },
+   {
+    "command": "solid.thread",
+    "params": {
+     "face": [
+      52,
+      0,
+      12
+     ],
+     "designation": "M8",
+     "modeled": true
+    }
+   },
+   {
+    "command": "solid.box",
+    "params": {
+     "corner": [
+      -2,
+      0,
+      -6
+     ],
+     "length": 64,
+     "width": 12,
+     "height": 22,
+     "operation": "cut",
+     "targets": [
+      "Plate",
+      "Stud12",
+      "Stud48"
+     ]
+    }
+   }
+  ],
+  "pr": [
+   {
+    "command": "solid.box",
+    "params": {
+     "corner": [
+      0,
+      -10,
+      0
+     ],
+     "length": 60,
+     "width": 20,
+     "height": 10,
+     "body_name": "Plate"
+    }
+   },
+   {
+    "command": "solid.cylinder",
+    "params": {
+     "base": [
+      12,
+      0,
+      0
+     ],
+     "radius": 3.3234,
+     "height": 10,
+     "operation": "cut",
+     "targets": [
+      "Plate"
+     ]
+    }
+   },
+   {
+    "command": "solid.cylinder",
+    "params": {
+     "base": [
+      30,
+      0,
+      0
+     ],
+     "radius": 3.3234,
+     "height": 10,
+     "operation": "cut",
+     "targets": [
+      "Plate"
+     ]
+    }
+   },
+   {
+    "command": "solid.cylinder",
+    "params": {
+     "base": [
+      48,
+      0,
+      0
+     ],
+     "radius": 3.3234,
+     "height": 10,
+     "operation": "cut",
+     "targets": [
+      "Plate"
+     ]
+    }
+   },
+   {
+    "command": "solid.thread",
+    "params": {
+     "face": [
+      15.3234,
+      0,
+      5
+     ],
+     "designation": "M8",
+     "modeled": true,
+     "clearance": "0.3 mm"
+    }
+   },
+   {
+    "command": "solid.thread",
+    "params": {
+     "face": [
+      33.3234,
+      0,
+      5
+     ],
+     "designation": "M8",
+     "modeled": true,
+     "clearance": "0.3 mm"
+    }
+   },
+   {
+    "command": "solid.thread",
+    "params": {
+     "face": [
+      51.3234,
+      0,
+      5
+     ],
+     "designation": "M8",
+     "modeled": true,
+     "clearance": "0.3 mm"
+    }
+   },
+   {
+    "command": "solid.cylinder",
+    "params": {
+     "base": [
+      12,
+      0,
+      -4
+     ],
+     "radius": 4.0,
+     "height": 18,
+     "body_name": "Stud12"
+    }
+   },
+   {
+    "command": "solid.cylinder",
+    "params": {
+     "base": [
+      48,
+      0,
+      -4
+     ],
+     "radius": 4.0,
+     "height": 18,
+     "body_name": "Stud48"
+    }
+   },
+   {
+    "command": "solid.thread",
+    "params": {
+     "face": [
+      16,
+      0,
+      12
+     ],
+     "designation": "M8",
+     "modeled": true,
+     "clearance": "0.3 mm"
+    }
+   },
+   {
+    "command": "solid.thread",
+    "params": {
+     "face": [
+      52,
+      0,
+      12
+     ],
+     "designation": "M8",
+     "modeled": true,
+     "clearance": "0.3 mm"
+    }
+   },
+   {
+    "command": "solid.box",
+    "params": {
+     "corner": [
+      -2,
+      0,
+      -6
+     ],
+     "length": 64,
+     "width": 12,
+     "height": 22,
+     "operation": "cut",
+     "targets": [
+      "Plate",
+      "Stud12",
+      "Stud48"
+     ]
+    }
+   }
+  ]
+ },
+ "shaft": {
+  "main": [
+   {
+    "command": "solid.cylinder",
+    "params": {
+     "base": [
+      0,
+      0,
+      0
+     ],
+     "radius": 5.0,
+     "height": 40,
+     "body_name": "Shaft"
+    }
+   },
+   {
+    "command": "solid.thread",
+    "params": {
+     "face": [
+      5,
+      0,
+      20
+     ],
+     "designation": "M10",
+     "modeled": true,
+     "tip": "both"
+    }
+   },
+   {
+    "command": "solid.box",
+    "params": {
+     "corner": [
+      -6,
+      0,
+      -1
+     ],
+     "length": 12,
+     "width": 6,
+     "height": 42,
+     "operation": "cut",
+     "targets": [
+      "Shaft"
+     ]
+    }
+   }
+  ],
+  "pr": [
+   {
+    "command": "solid.cylinder",
+    "params": {
+     "base": [
+      0,
+      0,
+      0
+     ],
+     "radius": 5.0,
+     "height": 40,
+     "body_name": "Shaft"
+    }
+   },
+   {
+    "command": "solid.thread",
+    "params": {
+     "face": [
+      5,
+      0,
+      20
+     ],
+     "designation": "M10",
+     "modeled": true,
+     "tip": "both",
+     "clearance": "0.3 mm"
+    }
+   },
+   {
+    "command": "solid.box",
+    "params": {
+     "corner": [
+      -6,
+      0,
+      -1
+     ],
+     "length": 12,
+     "width": 6,
+     "height": 42,
+     "operation": "cut",
+     "targets": [
+      "Shaft"
+     ]
+    }
+   }
+  ]
+ },
+ "inch": {
+  "main": [
+   {
+    "command": "document.units",
+    "params": {
+     "units": "in"
+    }
+   },
+   {
+    "command": "solid.box",
+    "params": {
+     "corner": [
+      "-0.3 in",
+      "-0.3 in",
+      0
+     ],
+     "length": "0.6 in",
+     "width": "0.6 in",
+     "height": "0.25 in",
+     "body_name": "Nut"
+    }
+   },
+   {
+    "command": "solid.cylinder",
+    "params": {
+     "base": [
+      0,
+      0,
+      0
+     ],
+     "radius": "0.1 in",
+     "height": "0.25 in",
+     "operation": "cut",
+     "targets": [
+      "Nut"
+     ]
+    }
+   },
+   {
+    "command": "solid.cylinder",
+    "params": {
+     "base": [
+      0,
+      0,
+      "-0.25 in"
+     ],
+     "radius": "0.125 in",
+     "height": "0.75 in",
+     "body_name": "Bolt"
+    }
+   },
+   {
+    "command": "solid.thread",
+    "params": {
+     "face": [
+      2.54,
+      0,
+      3
+     ],
+     "designation": "1/4-20 UNC",
+     "modeled": true
+    }
+   },
+   {
+    "command": "solid.thread",
+    "params": {
+     "face": [
+      3.175,
+      0,
+      9
+     ],
+     "designation": "1/4-20 UNC",
+     "modeled": true
+    }
+   },
+   {
+    "command": "solid.box",
+    "params": {
+     "corner": [
+      "-0.4 in",
+      0,
+      "-0.3 in"
+     ],
+     "length": "0.8 in",
+     "width": "0.4 in",
+     "height": "0.9 in",
+     "operation": "cut",
+     "targets": [
+      "Nut",
+      "Bolt"
+     ]
+    }
+   }
+  ],
+  "pr": [
+   {
+    "command": "document.units",
+    "params": {
+     "units": "in"
+    }
+   },
+   {
+    "command": "solid.box",
+    "params": {
+     "corner": [
+      "-0.3 in",
+      "-0.3 in",
+      0
+     ],
+     "length": "0.6 in",
+     "width": "0.6 in",
+     "height": "0.25 in",
+     "body_name": "Nut"
+    }
+   },
+   {
+    "command": "solid.cylinder",
+    "params": {
+     "base": [
+      0,
+      0,
+      0
+     ],
+     "radius": "0.1 in",
+     "height": "0.25 in",
+     "operation": "cut",
+     "targets": [
+      "Nut"
+     ]
+    }
+   },
+   {
+    "command": "solid.cylinder",
+    "params": {
+     "base": [
+      0,
+      0,
+      "-0.25 in"
+     ],
+     "radius": "0.125 in",
+     "height": "0.75 in",
+     "body_name": "Bolt"
+    }
+   },
+   {
+    "command": "solid.thread",
+    "params": {
+     "face": [
+      2.54,
+      0,
+      3
+     ],
+     "designation": "1/4-20 UNC",
+     "modeled": true,
+     "clearance": "0.3 mm"
+    }
+   },
+   {
+    "command": "solid.thread",
+    "params": {
+     "face": [
+      3.175,
+      0,
+      9
+     ],
+     "designation": "1/4-20 UNC",
+     "modeled": true,
+     "clearance": "0.3 mm"
+    }
+   },
+   {
+    "command": "solid.box",
+    "params": {
+     "corner": [
+      "-0.4 in",
+      0,
+      "-0.3 in"
+     ],
+     "length": "0.8 in",
+     "width": "0.4 in",
+     "height": "0.9 in",
+     "operation": "cut",
+     "targets": [
+      "Nut",
+      "Bolt"
+     ]
+    }
+   }
+  ]
+ }
+}
