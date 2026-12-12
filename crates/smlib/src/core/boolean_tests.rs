@@ -359,11 +359,14 @@ fn an_edge_still_where_it_lay_needs_no_closest_point_solve() {
         let with = solves(&|| super::history::moved_at(&body, &order, &adjacency, &pieces, tol, &lies));
         let without = solves(&|| super::history::moved(&body, &order, &adjacency, &pieces, tol));
         assert_eq!((with, without), ((false, 0), (false, 3)), "edge {e}");
-        let off: Vec<[f64; 3]> = at.iter().map(|p| [p[0] + 1.0, p[1] + 1.0, p[2] + 1.0]).collect();
+        // Only the interior samples move off the edge: the ends still span it, so `moved_at`
+        // reaches the samples, finds the first one away from where the edge lay, and solves for
+        // it, as the old path does (#31281 review).
+        let off: Vec<[f64; 3]> = at.iter().enumerate().map(|(i, p)| if i >= 2 { [p[0] + 1.0, p[1] + 1.0, p[2] + 1.0] } else { *p }).collect();
         let pieces = [(e, off.as_slice())];
         let with = solves(&|| super::history::moved_at(&body, &order, &adjacency, &pieces, tol, &lies));
         let without = solves(&|| super::history::moved(&body, &order, &adjacency, &pieces, tol));
-        assert!(with.0 && without.0, "edge {e} moved: {with:?} {without:?}");
+        assert_eq!((with, without), ((true, 1), (true, 1)), "edge {e} moved off its curve");
     }
 }
 
