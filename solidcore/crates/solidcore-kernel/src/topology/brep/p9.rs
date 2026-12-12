@@ -3612,6 +3612,95 @@ mod tests {
         }
     }
 
+    /// #29381 review: the split keeps every trim also where the two parts' parameter intervals
+    /// cannot tell them apart. The box edge's curve and trims are reparameterised onto an
+    /// interval of half the edge's tolerance, so both parts' intervals lie within the tolerance
+    /// of each piece's, while the parts lie half the edge apart in space. The split's proof
+    /// pairs each piece with the edge its use is attached to; a pairing that took the other
+    /// part fails the proof for that piece, and the split then drops the whole trim, so fewer
+    /// trims are left than the two pieces of each trim it had (CodeRabbit's suggestion: assert
+    /// the trims the split leaves, not the proof called by hand).
+    #[test]
+    fn an_edge_split_keeps_every_trim_where_intervals_cannot_tell_the_parts_apart() {
+        use crate::topology::edgeuse::p1 as eu1;
+        let (mut k, mut b, edge) = box_edge_with_uneven_trims(0.5);
+        let tolerance = edge::tolerance(&b, edge).unwrap();
+        let short = Extent1d::from_min_max(0.0, 0.5 * tolerance);
+        let mut curve = b.edge(edge).unwrap().curve.clone().unwrap();
+        curve.edit_parameterization(&k, &short).unwrap();
+        b.edge_mut(edge).unwrap().curve = Some(curve);
+        edge::set_interval(&mut b, edge, &short).unwrap();
+        for eu in b.edge(edge).unwrap().edgeuses.clone() {
+            let Some(mut trim) = eu1::uv_trim_curve(&b, eu).unwrap().0.cloned() else {
+                continue; // the mate's use shares its pair's curve
+            };
+            trim.edit_parameterization(&k, &short).unwrap();
+            eu1::set_uv_trim_curve(
+                &mut b,
+                eu,
+                eu1::UvTrimCurveArg::New(Box::new(trim)),
+                0.0,
+                false,
+                None,
+            )
+            .unwrap();
+        }
+        // the trims each use holds itself (one per mate pair) and the orientations of the uses
+        // that read one (a mate reads its pair's)
+        let trimmed = |b: &Brep, edges: &[EdgeId]| {
+            let uses: Vec<_> = edges
+                .iter()
+                .flat_map(|&e| b.edge(e).unwrap().edgeuses.clone())
+                .collect();
+            let held = uses
+                .iter()
+                .filter(|&&u| b.edgeuse(u).unwrap().uv_trim_curve.is_some())
+                .count();
+            let read: std::collections::BTreeSet<String> = uses
+                .iter()
+                .filter(|&&u| eu1::uv_trim_curve(b, u).unwrap().0.is_some())
+                .map(|&u| format!("{:?}", eu1::orientation(b, u).unwrap()))
+                .collect();
+            (held, read)
+        };
+        let before = trimmed(&b, &[edge]);
+        assert_eq!(before.0, 2, "one trim for each mate pair: {before:?}");
+        let (first, second, _) = crate::heal::stitch::p1::make_vertex_split_edge(
+            &mut k,
+            &mut b,
+            edge,
+            0.5 * (short.min() + short.max()),
+        )
+        .unwrap();
+        let new_edge = [first, second]
+            .into_iter()
+            .flatten()
+            .find(|&c| c != edge)
+            .unwrap();
+        for e in [edge, new_edge] {
+            let at = b.edge(e).unwrap().interval;
+            for other in [edge, new_edge] {
+                let to = b.edge(other).unwrap().interval;
+                assert!(
+                    (at.min() - to.min()).abs() <= tolerance
+                        && (at.max() - to.max()).abs() <= tolerance,
+                    "the parts' intervals cannot tell them apart: {at:?} {to:?}"
+                );
+            }
+        }
+        let after = trimmed(&b, &[edge, new_edge]);
+        assert_eq!(
+            after.0,
+            2 * before.0,
+            "a trim was dropped by the split: {after:?}"
+        );
+        assert_eq!(
+            after.1.len(),
+            2,
+            "pieces read by uses of both orientations: {after:?}"
+        );
+    }
+
     /// #29381 review: the split's proof pairs each trim piece with the edge it is attached to.
     /// After the split, every kept piece (on uses that run with their edge and against it, so
     /// both orientations of the split's assignment) is proved on its own edge over that edge's
