@@ -514,9 +514,13 @@ fn first_order(t: [f64; 3], g: [Vec3; 3], weight: f64) -> f64 {
     // `k = 1` (weight 1/2), so the weight's exponent goes into `t_1` instead of being lost
     // (#30695 review).
     if !(4.0 * weight * weight).is_normal() && weight.is_normal() {
-        let h = 2.0 * weight;
+        // Divided by `w` first and then halved: `2 w` itself overflows past about 9e307.
         let ([t0, t1, t2], [g0, g1, g2]) = (t, g);
-        return first_order([t0, t1 / h, t2], [g0, g1 / h, g2], 0.5);
+        return first_order(
+            [t0, t1 / weight / 2.0, t2],
+            [g0, g1 / weight / 2.0, g2],
+            0.5,
+        );
     }
     // `t` and `g` are each scaled by a power of two near their largest term, `a` and `b`,
     // exactly, so no product over- or underflows: forms of 1e250 against a query of 1e-170
@@ -527,10 +531,7 @@ fn first_order(t: [f64; 3], g: [Vec3; 3], weight: f64) -> f64 {
     let largest_g = g.iter().fold(0.0_f64, |m, v| {
         m.max(v.x.abs().max(v.y.abs()).max(v.z.abs()))
     });
-    let (a, b) = (
-        power_of_two_near(1.0 / largest_t),
-        power_of_two_near(1.0 / largest_g),
-    );
+    let (a, b) = (scale_for(largest_t), scale_for(largest_g));
     match first_order_at(t.map(|x| x * a), g.map(|v| v * b), weight) {
         Some((f, grad)) if grad > 0.0 => f / grad * (b / a),
         // no gradient: `F` itself, unscaled
@@ -806,6 +807,19 @@ fn level_with(points: &[&crate::nurbs::math::CPoint], origin: Vec3, axis: Vec3) 
     }
     let middle = low * 0.5 + high * 0.5;
     (middle.is_finite() && middle.abs() > 4.0 * (high - low)).then_some(middle)
+}
+
+/// A power of two that brings `largest` near 1: [`power_of_two_near`] of its reciprocal, or,
+/// where that reciprocal overflows (a subnormal `largest`, such as `1 / 2w` at a weight of
+/// 1e308), the reciprocal of the power of two near `largest` itself, which is exact (#30695
+/// review). 1 for zero or a value that is not finite, as before.
+fn scale_for(largest: f64) -> f64 {
+    let r = 1.0 / largest;
+    if r.is_finite() || !(largest.is_finite() && largest > 0.0) {
+        power_of_two_near(r)
+    } else {
+        1.0 / power_of_two_near(largest)
+    }
 }
 
 /// `2^e` nearest `x` from below for a positive finite `x`, else 1: a scale that rounds nothing.
@@ -5756,7 +5770,7 @@ mod tests {
     /// at any weight. At weight 1e170 the middle term, divided by `2 w`, was squared to zero.
     #[test]
     fn a_sweep_s_distance_holds_when_only_the_middle_form_is_active_at_a_huge_weight() {
-        for weight in [0.5, 1e170] {
+        for weight in [0.5, 1e170, 1e308] {
             let sweep = ConicSection::Sweep {
                 origin: Vec3::ZERO,
                 forms: [
