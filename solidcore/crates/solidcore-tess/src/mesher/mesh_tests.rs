@@ -1659,12 +1659,63 @@ fn a_sphere_s_pole_rings_to_the_chord_alone_take_fewer_segments() {
     };
     let (pc, ps) = (at_poles(&wc), at_poles(&ws));
     assert!(pc > 0 && pc < ps, "{pc} triangles at the poles to the chord against {ps} shaped");
+    // Each facet's deepest point inside the sphere is its point nearest the centre (the centroid
+    // need not be): within the chord of the sphere.
     for t in &wc.triangles {
-        let [a, b, c] = t.map(|i| wc.positions[i as usize]);
-        let centre = P::new((a.x + b.x + c.x) / 3.0, (a.y + b.y + c.y) / 3.0, (a.z + b.z + c.z) / 3.0);
-        let r = (centre.x * centre.x + centre.y * centre.y + centre.z * centre.z).sqrt();
+        let [a, b, c] = t.map(|i| {
+            let q = wc.positions[i as usize];
+            [q.x, q.y, q.z]
+        });
+        let r = norm(closest_on_triangle([0.0; 3], a, b, c));
         assert!(10.0 - r <= spec.chord * 1.0001, "a facet {} off the sphere", 10.0 - r);
     }
+}
+
+fn sub3([px, py, pz]: [f64; 3], [qx, qy, qz]: [f64; 3]) -> [f64; 3] {
+    [px - qx, py - qy, pz - qz]
+}
+
+fn dot3([px, py, pz]: [f64; 3], [qx, qy, qz]: [f64; 3]) -> f64 {
+    px * qx + py * qy + pz * qz
+}
+
+fn norm(p: [f64; 3]) -> f64 {
+    dot3(p, p).sqrt()
+}
+
+/// The point of triangle `abc` nearest `p`, by the Voronoi regions of its corners, edges and
+/// face (Ericson, Real-Time Collision Detection, 2005, section 5.1.5).
+fn closest_on_triangle(p: [f64; 3], a: [f64; 3], b: [f64; 3], c: [f64; 3]) -> [f64; 3] {
+    let at = |[ux, uy, uz]: [f64; 3], s: f64, [wx, wy, wz]: [f64; 3]| [ux + s * wx, uy + s * wy, uz + s * wz];
+    let (ab, ac, ap) = (sub3(b, a), sub3(c, a), sub3(p, a));
+    let (d1, d2) = (dot3(ab, ap), dot3(ac, ap));
+    if d1 <= 0.0 && d2 <= 0.0 {
+        return a;
+    }
+    let bp = sub3(p, b);
+    let (d3, d4) = (dot3(ab, bp), dot3(ac, bp));
+    if d3 >= 0.0 && d4 <= d3 {
+        return b;
+    }
+    let vc = d1 * d4 - d3 * d2;
+    if vc <= 0.0 && d1 >= 0.0 && d3 <= 0.0 {
+        return at(a, d1 / (d1 - d3), ab);
+    }
+    let cp = sub3(p, c);
+    let (d5, d6) = (dot3(ab, cp), dot3(ac, cp));
+    if d6 >= 0.0 && d5 <= d6 {
+        return c;
+    }
+    let vb = d5 * d2 - d1 * d6;
+    if vb <= 0.0 && d2 >= 0.0 && d6 <= 0.0 {
+        return at(a, d2 / (d2 - d6), ac);
+    }
+    let va = d3 * d6 - d5 * d4;
+    if va <= 0.0 && d4 - d3 >= 0.0 && d5 - d6 >= 0.0 {
+        return at(b, (d4 - d3) / ((d4 - d3) + (d5 - d6)), sub3(c, b));
+    }
+    let denom = 1.0 / (va + vb + vc);
+    at(at(a, vb * denom, ab), vc * denom, ac)
 }
 
 /// The same run into the face is a slit, so the mesh keeps two triangles along its tip.
