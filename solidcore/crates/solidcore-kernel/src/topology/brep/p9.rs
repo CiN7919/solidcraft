@@ -3618,7 +3618,7 @@ mod tests {
     /// of each piece's, while the parts lie half the edge apart in space. The split's proof
     /// pairs each piece with the edge its use is attached to; a pairing that took the other
     /// part fails the proof for that piece, and the split then drops the whole trim, so fewer
-    /// trims are left than the two pieces of each trim it had (CodeRabbit's suggestion: assert
+    /// trims are left than the two pieces of each trim it had (the review's suggestion: assert
     /// the trims the split leaves, not the proof called by hand).
     #[test]
     fn an_edge_split_keeps_every_trim_where_intervals_cannot_tell_the_parts_apart() {
