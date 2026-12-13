@@ -1,0 +1,6 @@
+{"commands":[
+ {"command":"solid.cylinder","params":{"radius":5,"height":60,"body_name":"Rod"}},
+ {"command":"solid.thread","params":{"face":[5,0,10],"designation":"M10","length":20,"from":[5,0,0],"name":"RodLow"}},
+ {"command":"solid.thread","params":{"face":[5,0,50],"designation":"M10","length":20,"from":[5,0,60],"name":"RodHigh"}},
+ {"command":"timeline.edit","params":{"feature":"RodLow","set":{"modeled":true}}}
+]}
