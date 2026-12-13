@@ -1,0 +1,64 @@
+{
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      30.0,
+      0
+     ],
+     [
+      19.283628,
+      22.981333
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "infer": false
+   }
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 10.0,
+    "body_name": "Wedge",
+    "name": "Wedge"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      0,
+      0,
+      5
+     ]
+    ],
+    "type": "two_distance",
+    "distance": 2,
+    "distance2": 1,
+    "name": "Fillet"
+   }
+  },
+  {
+   "command": "file.export",
+   "params": {
+    "path": "wedge50.stl"
+   }
+  }
+ ]
+}
