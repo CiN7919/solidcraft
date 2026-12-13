@@ -1,0 +1,71 @@
+{
+ "commands": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 6,
+    "height": 50,
+    "body_name": "Bolt"
+   }
+  },
+  {
+   "command": "solid.thread",
+   "params": {
+    "face": [
+     6,
+     0,
+     30
+    ],
+    "designation": "M12",
+    "length": 30,
+    "from": [
+     6,
+     0,
+     50
+    ],
+    "name": "BoltThread"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 19,
+    "width": 19,
+    "height": 10,
+    "corner": [
+     20,
+     -9.5,
+     0
+    ],
+    "body_name": "Nut"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     29.5,
+     0,
+     10
+    ],
+    "direction": [
+     0,
+     0,
+     -1
+    ],
+    "diameter": 10.2,
+    "depth": 10,
+    "thread": "M12",
+    "thread_depth": 10,
+    "name": "NutTap"
+   }
+  },
+  {
+   "command": "file.export",
+   "params": {
+    "path": "bolt_nut_threads.stl",
+    "model_threads": "all"
+   }
+  }
+ ]
+}
