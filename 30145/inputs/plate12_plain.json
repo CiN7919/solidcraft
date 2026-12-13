@@ -1,0 +1,264 @@
+{
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 140,
+    "width": 100,
+    "height": 12,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "body_name": "Plate"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     20,
+     20,
+     12
+    ],
+    "direction": [
+     0,
+     0,
+     -1
+    ],
+    "diameter": 5,
+    "depth": 12,
+    "thread": "M6",
+    "thread_depth": 10,
+    "name": "Tap00"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     20,
+     50,
+     12
+    ],
+    "direction": [
+     0,
+     0,
+     -1
+    ],
+    "diameter": 5,
+    "depth": 12,
+    "thread": "M6",
+    "thread_depth": 10,
+    "name": "Tap01"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     20,
+     80,
+     12
+    ],
+    "direction": [
+     0,
+     0,
+     -1
+    ],
+    "diameter": 5,
+    "depth": 12,
+    "thread": "M6",
+    "thread_depth": 10,
+    "name": "Tap02"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     53,
+     20,
+     12
+    ],
+    "direction": [
+     0,
+     0,
+     -1
+    ],
+    "diameter": 5,
+    "depth": 12,
+    "thread": "M6",
+    "thread_depth": 10,
+    "name": "Tap10"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     53,
+     50,
+     12
+    ],
+    "direction": [
+     0,
+     0,
+     -1
+    ],
+    "diameter": 5,
+    "depth": 12,
+    "thread": "M6",
+    "thread_depth": 10,
+    "name": "Tap11"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     53,
+     80,
+     12
+    ],
+    "direction": [
+     0,
+     0,
+     -1
+    ],
+    "diameter": 5,
+    "depth": 12,
+    "thread": "M6",
+    "thread_depth": 10,
+    "name": "Tap12"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     86,
+     20,
+     12
+    ],
+    "direction": [
+     0,
+     0,
+     -1
+    ],
+    "diameter": 5,
+    "depth": 12,
+    "thread": "M6",
+    "thread_depth": 10,
+    "name": "Tap20"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     86,
+     50,
+     12
+    ],
+    "direction": [
+     0,
+     0,
+     -1
+    ],
+    "diameter": 5,
+    "depth": 12,
+    "thread": "M6",
+    "thread_depth": 10,
+    "name": "Tap21"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     86,
+     80,
+     12
+    ],
+    "direction": [
+     0,
+     0,
+     -1
+    ],
+    "diameter": 5,
+    "depth": 12,
+    "thread": "M6",
+    "thread_depth": 10,
+    "name": "Tap22"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     119,
+     20,
+     12
+    ],
+    "direction": [
+     0,
+     0,
+     -1
+    ],
+    "diameter": 5,
+    "depth": 12,
+    "thread": "M6",
+    "thread_depth": 10,
+    "name": "Tap30"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     119,
+     50,
+     12
+    ],
+    "direction": [
+     0,
+     0,
+     -1
+    ],
+    "diameter": 5,
+    "depth": 12,
+    "thread": "M6",
+    "thread_depth": 10,
+    "name": "Tap31"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     119,
+     80,
+     12
+    ],
+    "direction": [
+     0,
+     0,
+     -1
+    ],
+    "diameter": 5,
+    "depth": 12,
+    "thread": "M6",
+    "thread_depth": 10,
+    "name": "Tap32"
+   }
+  },
+  {
+   "command": "file.export",
+   "params": {
+    "path": "plate12_plain.stl"
+   }
+  }
+ ]
+}
