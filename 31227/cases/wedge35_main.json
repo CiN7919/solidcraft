@@ -1,0 +1,48 @@
+{
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      30.0,
+      0
+     ],
+     [
+      24.574561,
+      17.207293
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "infer": false
+   }
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 10.0,
+    "body_name": "Wedge",
+    "name": "Wedge"
+   }
+  },
+  {
+   "command": "file.export",
+   "params": {
+    "path": "wedge35_main.stl"
+   }
+  }
+ ]
+}
