@@ -1,0 +1,180 @@
+{
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 40,
+    "width": 30,
+    "height": 20,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "body_name": "Block"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     12,
+     15,
+     20
+    ],
+    "direction": [
+     0,
+     0,
+     -1
+    ],
+    "diameter": 6.8,
+    "depth": 16,
+    "thread": "M8",
+    "thread_depth": 14,
+    "name": "BlockTap1"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     28,
+     15,
+     20
+    ],
+    "direction": [
+     0,
+     0,
+     -1
+    ],
+    "diameter": 6.8,
+    "depth": 16,
+    "thread": "M8",
+    "thread_depth": 14,
+    "name": "BlockTap2"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Block"
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "angle": 30,
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 4,
+    "height": 30,
+    "body_name": "Stud"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Stud"
+    ],
+    "translate": [
+     -20,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.thread",
+   "params": {
+    "face": [
+     -16,
+     0,
+     15
+    ],
+    "designation": "M8",
+    "length": 30,
+    "from": [
+     -16,
+     0,
+     0
+    ],
+    "name": "StudThread"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 5,
+    "height": 60,
+    "body_name": "Rod"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Rod"
+    ],
+    "translate": [
+     60,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.thread",
+   "params": {
+    "face": [
+     65,
+     0,
+     10
+    ],
+    "designation": "M10",
+    "length": 20,
+    "from": [
+     65,
+     0,
+     0
+    ],
+    "name": "RodLow"
+   }
+  },
+  {
+   "command": "solid.thread",
+   "params": {
+    "face": [
+     65,
+     0,
+     50
+    ],
+    "designation": "M10",
+    "length": 20,
+    "from": [
+     65,
+     0,
+     60
+    ],
+    "name": "RodHigh"
+   }
+  },
+  {
+   "command": "file.export",
+   "params": {
+    "path": "assembly_threads.stl",
+    "model_threads": "all"
+   }
+  }
+ ]
+}
