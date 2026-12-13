@@ -1,0 +1,108 @@
+{
+ "commands": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 25,
+    "height": 40,
+    "body_name": "Jar"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 18,
+    "height": 15,
+    "body_name": "Neck"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Neck"
+    ],
+    "translate": [
+     0,
+     0,
+     40
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Jar",
+    "tools": [
+     "Neck"
+    ],
+    "op": "join"
+   }
+  },
+  {
+   "command": "solid.thread",
+   "params": {
+    "face": [
+     18,
+     0,
+     48
+    ],
+    "designation": "M36",
+    "length": 12,
+    "from": [
+     18,
+     0,
+     55
+    ],
+    "name": "NeckThread"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 25,
+    "height": 16,
+    "body_name": "Lid"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Lid"
+    ],
+    "translate": [
+     70,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     70,
+     0,
+     16
+    ],
+    "direction": [
+     0,
+     0,
+     -1
+    ],
+    "diameter": 31.7,
+    "depth": 13,
+    "thread": "M36",
+    "thread_depth": 12,
+    "name": "LidTap"
+   }
+  },
+  {
+   "command": "file.export",
+   "params": {
+    "path": "jar_lid_plain.stl"
+   }
+  }
+ ]
+}
