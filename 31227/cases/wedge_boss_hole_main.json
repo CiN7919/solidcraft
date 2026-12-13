@@ -1,0 +1,97 @@
+{
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      40,
+      0
+     ],
+     [
+      30.641778,
+      25.711504
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "infer": false
+   }
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 12,
+    "body_name": "Wedge",
+    "name": "Wedge"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 4,
+    "height": 8,
+    "body_name": "Boss"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Boss"
+    ],
+    "translate": [
+     25,
+     8,
+     12
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Wedge",
+    "tools": [
+     "Boss"
+    ],
+    "op": "join"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     20,
+     5,
+     12
+    ],
+    "direction": [
+     0,
+     0,
+     -1
+    ],
+    "diameter": 4,
+    "depth": 12,
+    "name": "Hole"
+   }
+  },
+  {
+   "command": "file.export",
+   "params": {
+    "path": "wedge_boss_hole_main.stl"
+   }
+  }
+ ]
+}
