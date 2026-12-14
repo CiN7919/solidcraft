@@ -1,0 +1,64 @@
+{
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -50.0,
+     -50.0
+    ],
+    "p1": [
+     50.0,
+     50.0
+    ],
+    "radius": 15
+   }
+  },
+  {
+   "command": "sketch.finish"
+  },
+  {
+   "command": "solid.coil",
+   "params": {
+    "turns": 0.25,
+    "pitch": 400,
+    "clockwise": true,
+    "sketch": "Sketch1"
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      50.0,
+      0,
+      100.0
+     ]
+    ],
+    "distance": "2 mm",
+    "tangent_chain": true
+   }
+  },
+  {
+   "command": "solid.shell",
+   "params": {
+    "faces": [
+     [
+      47.0,
+      -3,
+      0
+     ]
+    ],
+    "thickness": "3 mm",
+    "tangent_chain": true
+   }
+  }
+ ]
+}
