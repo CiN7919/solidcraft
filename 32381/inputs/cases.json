@@ -1,0 +1,43 @@
+{
+  "flange_pattern_moved": {
+    "about": "A 160 x 80 flange with a 3 x 2 pattern of holes and a corner pocket, moved -60 along X, then the holes and pocket mirrored over YZ.",
+    "steps": [
+      {"command": "solid.box", "params": {"length": 160, "width": 80, "height": 12}},
+      {"command": "solid.hole", "params": {"position": [20, 20, 12], "direction": [0, 0, -1], "diameter": 8, "depth": 12}},
+      {"command": "solid.pattern.rectangular", "params": {"features": ["Hole1"], "dir1": [1, 0, 0], "count1": 3, "spacing1": 18, "dir2": [0, 1, 0], "count2": 2, "spacing2": 40}},
+      {"command": "solid.hole", "params": {"position": [130, 60, 12], "direction": [0, 0, -1], "diameter": 20, "depth": 6}},
+      {"command": "solid.move", "params": {"bodies": ["Body1"], "translate": [-60, 0, 0]}},
+      {"command": "solid.mirror", "params": {"features": ["RectangularPattern1", "Hole2"], "plane": "YZ"}}
+    ]
+  },
+  "turned_plate_fillet": {
+    "about": "A plate turned a quarter turn about Z with two holes and rounded corners, a fillet after the turn, then the holes mirrored over XZ.",
+    "steps": [
+      {"command": "solid.box", "params": {"corner": [-60, -25, 0], "length": 120, "width": 50, "height": 10}},
+      {"command": "solid.hole", "params": {"position": [35, 12, 10], "direction": [0, 0, -1], "diameter": 7, "depth": 10}},
+      {"command": "solid.hole", "params": {"position": [10, -12, 10], "direction": [0, 0, -1], "diameter": 12, "depth": 10}},
+      {"command": "solid.move", "params": {"bodies": ["Body1"], "axis": [0, 0, 1], "angle": "90 deg", "origin": [0, 0, 0]}},
+      {"command": "solid.fillet", "params": {"edges": [[25, 0, 10]], "radius": 3}},
+      {"command": "solid.mirror", "params": {"features": ["Hole1", "Hole2"], "plane": "XZ"}}
+    ]
+  },
+  "mirror_of_mirror_moved": {
+    "about": "A hole mirrored, the plate moved, then the first Mirror mirrored again over XZ: four holes in the moved plate.",
+    "steps": [
+      {"command": "solid.box", "params": {"corner": [-50, -30, 0], "length": 100, "width": 60, "height": 10}},
+      {"command": "solid.hole", "params": {"position": [25, 15, 10], "direction": [0, 0, -1], "diameter": 9, "depth": 10}},
+      {"command": "solid.mirror", "params": {"features": ["Hole1"], "plane": "YZ"}},
+      {"command": "solid.move", "params": {"bodies": ["Body1"], "translate": [8, 6, 0]}},
+      {"command": "solid.mirror", "params": {"features": ["Mirror1"], "plane": "XZ"}}
+    ]
+  },
+  "circular_pattern_after_turn": {
+    "about": "A disc with one hole, turned 30 degrees about Z and lifted, then the hole patterned 6 times about the disc's axis.",
+    "steps": [
+      {"command": "solid.cylinder", "params": {"center": [0, 0, 0], "radius": 50, "height": 12}},
+      {"command": "solid.hole", "params": {"position": [32, 0, 12], "direction": [0, 0, -1], "diameter": 10, "depth": 12}},
+      {"command": "solid.move", "params": {"bodies": ["Body1"], "axis": [0, 0, 1], "angle": "30 deg", "origin": [0, 0, 0]}},
+      {"command": "solid.pattern.circular", "params": {"features": ["Hole1"], "axis": "Z", "count": 6}}
+    ]
+  }
+}
