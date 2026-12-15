@@ -1,0 +1,1 @@
+{"commands": [{"command": "solid.cylinder", "params": {"diameter": "24 mm", "height": "300 mm", "name": "Rod", "body_name": "Rod"}}, {"command": "solid.thread", "params": {"faces": [{"body": "Rod", "point": [12, 0, 150]}], "designation": "M24", "modeled": true, "name": "Thread1"}}, {"command": "file.export_step", "params": {"path": "rod_m24.step"}}]}
