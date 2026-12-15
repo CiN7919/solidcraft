@@ -1,0 +1,34 @@
+{
+ "commands": [
+  {
+   "command": "file.insert_step",
+   "params": {
+    "path": "teste-SCR1605-Z_800mm.step"
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "SCR1605-Z_800mm"
+    ],
+    "axis": [
+     1,
+     0,
+     1
+    ],
+    "angle": "35 deg",
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "translate": [
+     1500,
+     -900,
+     600
+    ]
+   }
+  }
+ ]
+}
