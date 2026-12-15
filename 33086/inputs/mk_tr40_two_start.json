@@ -1,0 +1,1 @@
+{"commands": [{"command": "solid.cylinder", "params": {"diameter": "40 mm", "height": "200 mm", "name": "Screw", "body_name": "Screw"}}, {"command": "solid.thread", "params": {"faces": [{"body": "Screw", "point": [20, 0, 100]}], "designation": "Tr40x14(P7)", "modeled": true, "name": "Thread1"}}, {"command": "file.export_step", "params": {"path": "tr40_two_start.step"}}]}
