@@ -1,0 +1,1 @@
+{"commands": [{"command": "solid.coil", "params": {"diameter": "40 mm", "turns": 30, "pitch": "8 mm", "section_size": "4 mm", "name": "Spring"}}, {"command": "file.export_step", "params": {"path": "spring.step"}}]}
