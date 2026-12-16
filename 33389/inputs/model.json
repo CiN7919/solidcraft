@@ -1,0 +1,9 @@
+{"commands":[
+{"command":"solid.box","params":{"length":120,"width":80,"height":10,"corner":[0,0,0],"name":"Plate"}},
+{"command":"solid.cylinder","params":{"radius":5,"height":30,"base":[20,20,10],"axis":[0,0,1],"operation":"join"}},
+{"command":"solid.cylinder","params":{"radius":6,"height":25,"base":[50,20,10],"axis":[0,0,1],"operation":"join"}},
+{"command":"solid.cylinder","params":{"radius":8,"height":20,"base":[85,25,10],"axis":[0,0,1],"operation":"join"}},
+{"command":"solid.cylinder","params":{"radius":3.75,"height":35,"base":[25,60,10],"axis":[0,0,1],"operation":"join"}},
+{"command":"solid.hole","params":{"position":[70,60,10],"diameter":8.5,"name":"Tap hole"}},
+{"command":"solid.hole","params":{"position":[100,60,10],"diameter":10.5,"name":"Tap hole 2"}}
+]}
