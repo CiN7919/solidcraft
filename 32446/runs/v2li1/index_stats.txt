@@ -1,0 +1,3 @@
+n204.err: mismatches=0 | LOOPIDX queries 30000 used 3036 multi 0 none 26963 rebuilds 0 boxed 90696 mismatch 0 busy 0 face_builds 2348
+n408.err: mismatches=0 | LOOPIDX queries 60000 used 6284 multi 0 none 53715 rebuilds 0 boxed 354056 mismatch 0 busy 0 face_builds 4447
+n816.err: mismatches=0 | LOOPIDX queries 120000 used 12812 multi 0 none 107187 rebuilds 0 boxed 1392400 mismatch 0 busy 0 face_builds 9410

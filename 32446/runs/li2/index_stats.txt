@@ -1,0 +1,2 @@
+n102.err: mismatches=98 | LOOPIDX queries 10000 used 660 multi 0 none 9339 mismatch 98
+n204.err: mismatches=197 | LOOPIDX queries 25000 used 1452 multi 0 none 23547 mismatch 197

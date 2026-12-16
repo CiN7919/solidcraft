@@ -1,0 +1,424 @@
+diff --git a/solidcore/crates/solidcore-kernel/src/intersect/curve_class/p5.rs b/solidcore/crates/solidcore-kernel/src/intersect/curve_class/p5.rs
+index 769b70fcda..3da11d3083 100644
+--- a/solidcore/crates/solidcore-kernel/src/intersect/curve_class/p5.rs
++++ b/solidcore/crates/solidcore-kernel/src/intersect/curve_class/p5.rs
+@@ -936,6 +936,7 @@ impl<O: ClassObject> CurveClassification<O> {
+                 false
+             } else {
+                 k.work_counters.add_seam_test();
++                crate::topology::topology_traverser::probe_add(&crate::topology::topology_traverser::PROBE_S_POLE, 1);
+                 pole_of_face(geometry, vertex, self.face())?
+             };
+             let point = geometry
+diff --git a/solidcore/crates/solidcore-kernel/src/intersect/curve_class/p9.rs b/solidcore/crates/solidcore-kernel/src/intersect/curve_class/p9.rs
+index 99515e5fd0..11ad4f65b1 100644
+--- a/solidcore/crates/solidcore-kernel/src/intersect/curve_class/p9.rs
++++ b/solidcore/crates/solidcore-kernel/src/intersect/curve_class/p9.rs
+@@ -164,6 +164,18 @@ pub struct BoundaryFace<'a, O, C = O> {
+     pub cache_handle: &'a dyn Fn(C) -> Option<O>,
+ }
+ 
++/// The cache's handles of what the cached branch of `IntersectTSBound` visits
++/// ([`CurveClassification::ts_bound_cached_items`]; not upstream, #6478).
++#[derive(Debug, Clone)]
++pub struct CachedItems<C> {
++    /// No leaf node meets the source curve's UV box.
++    pub no_nodes: bool,
++    /// The vertex uses, each with the cache's UV point, in visit order (may repeat).
++    pub vertices: Vec<(C, Point2)>,
++    /// The edge uses, in visit order (may repeat).
++    pub edgeuses: Vec<C>,
++}
++
+ /// What the cached branch of `IntersectTSBound` visits
+ /// ([`CurveClassification::ts_bound_cached_visits`]).
+ #[derive(Debug, Clone)]
+@@ -1266,11 +1278,68 @@ impl<O: ClassObject> CurveClassification<O> {
+         geometry: &impl ClassGeometry<O>,
+         face: &BoundaryFace<'_, O, C>,
+     ) -> Result<Option<CachedVisits<O>>> {
++        let Some(items) = self.ts_bound_cached_items(k, geometry, face.cache)? else {
++            return Ok(None);
++        };
++        let mut visits = CachedVisits {
++            no_nodes: items.no_nodes,
++            vertices: Vec::new(),
++            edgeuses: Vec::new(),
++        };
++        for (vu, uv) in items.vertices {
++            let vu = (face.cache_handle)(vu).ok_or_else(not_on_boundary)?;
++            // skip vertices that have already been processed
++            if visits.vertices.iter().any(|v| v.vertexuse == vu) {
++                continue;
++            }
++            let mut vertex = face
++                .loops
++                .iter()
++                .flat_map(|lp| &lp.vertices)
++                .find(|v| v.vertexuse == vu)
++                .copied()
++                .ok_or_else(not_on_boundary)?;
++            vertex.uv = uv;
++            visits.vertices.push(vertex);
++        }
++        for eu in items.edgeuses {
++            let eu = (face.cache_handle)(eu).ok_or_else(not_on_boundary)?;
++            // skip edgeuses already processed
++            if visits.edgeuses.iter().any(|e| e.edgeuse == eu) {
++                continue;
++            }
++            let edgeuse = face
++                .loops
++                .iter()
++                .flat_map(|lp| &lp.edges)
++                .find(|e| e.edgeuse == eu)
++                .copied()
++                .ok_or_else(not_on_boundary)?;
++            visits.edgeuses.push(edgeuse);
++        }
++        Ok(Some(visits))
++    }
++
++    /// Not upstream (#6478): the cache's own handles of what [`Self::ts_bound_cached_visits`]
++    /// visits, in its order (a handle may repeat; the visits keep its first): the vertex uses of
++    /// the leaf nodes the source curve's UV box meets, each with the cache's UV point, then their
++    /// edge uses. `None` where the trimmed cache is not up to date. A caller reads only these from
++    /// the face's boundary, where reading every loop of a face with many holes, for each curve
++    /// classified on it, made a blend around the holes quadratic in them.
++    ///
++    /// # Errors
++    /// As [`Self::ts_bound_cached_visits`].
++    pub fn ts_bound_cached_items<C: Copy + PartialEq>(
++        &self,
++        k: &Kernel,
++        geometry: &impl ClassGeometry<O>,
++        cache: &TrimSrfCache<C>,
++    ) -> Result<Option<CachedItems<C>>> {
+         let source_handle = self
+             .curve()
+             .ok_or_else(|| SolidError::intersect(OP, IntersectFailure::NoSourceCurve))?;
+         let source = curve(geometry, source_handle)?;
+-        let base = face.cache.base();
++        let base = cache.base();
+         if base.face_was_modified
+             || !base.have_t_surface_cache
+             || base.face_containment_done == FaceContainment::NotDone
+@@ -1301,13 +1370,13 @@ impl<O: ClassObject> CurveClassification<O> {
+         let mut domain = Extent2d::from_extent3d(&tree.node(top)?.bbox);
+         domain.expand_absolute(EFF_ZERO_SQRT);
+         let nodes = base.find_uv_nodes_built(k, &domain, false)?;
+-        let mut visits = CachedVisits {
++        let mut items = CachedItems {
+             no_nodes: nodes.is_empty(),
+             vertices: Vec::new(),
+             edgeuses: Vec::new(),
+         };
+-        if visits.no_nodes {
+-            return Ok(Some(visits));
++        if items.no_nodes {
++            return Ok(Some(items));
+         }
+ 
+         let tree = base.tree().ok_or_else(|| {
+@@ -1330,20 +1399,7 @@ impl<O: ClassObject> CurveClassification<O> {
+                          the cache implants each vertex use as its item",
+                     )
+                 })?;
+-                let vu = (face.cache_handle)(vu).ok_or_else(not_on_boundary)?;
+-                // skip vertices that have already been processed
+-                if visits.vertices.iter().any(|v| v.vertexuse == vu) {
+-                    continue;
+-                }
+-                let mut vertex = face
+-                    .loops
+-                    .iter()
+-                    .flat_map(|lp| &lp.vertices)
+-                    .find(|v| v.vertexuse == vu)
+-                    .copied()
+-                    .ok_or_else(not_on_boundary)?;
+-                vertex.uv = item.uv_point;
+-                visits.vertices.push(vertex);
++                items.vertices.push((vu, item.uv_point));
+             }
+         }
+         for &id in &nodes {
+@@ -1351,22 +1407,10 @@ impl<O: ClassObject> CurveClassification<O> {
+                 continue;
+             }
+             for &eu in &base.aux(id)?.edgeuse_list {
+-                let eu = (face.cache_handle)(eu).ok_or_else(not_on_boundary)?;
+-                // skip edgeuses already processed
+-                if visits.edgeuses.iter().any(|e| e.edgeuse == eu) {
+-                    continue;
+-                }
+-                let edgeuse = face
+-                    .loops
+-                    .iter()
+-                    .flat_map(|lp| &lp.edges)
+-                    .find(|e| e.edgeuse == eu)
+-                    .copied()
+-                    .ok_or_else(not_on_boundary)?;
+-                visits.edgeuses.push(edgeuse);
++                items.edgeuses.push(eu);
+             }
+         }
+-        Ok(Some(visits))
++        Ok(Some(items))
+     }
+ 
+     /// One vertex use of the cached branch of `IntersectTSBound` (see
+diff --git a/solidcore/crates/solidcore-kernel/src/query/face/p2.rs b/solidcore/crates/solidcore-kernel/src/query/face/p2.rs
+index 7d88b3b2b9..94293da146 100644
+--- a/solidcore/crates/solidcore-kernel/src/query/face/p2.rs
++++ b/solidcore/crates/solidcore-kernel/src/query/face/p2.rs
+@@ -171,7 +171,7 @@ use crate::intersect::curve_class::p1::{src_zone_tol_3d_of, CurveClassification}
+ use crate::intersect::curve_class::p2::ResetOptions;
+ use crate::intersect::curve_class::p5::ClassGeometryMut;
+ use crate::intersect::curve_class::p9::{
+-    BoundaryEdge, BoundaryEdgeuse, BoundaryFace, BoundaryLoop, BoundaryVertex,
++    BoundaryEdge, BoundaryEdgeuse, BoundaryFace, BoundaryLoop, BoundaryVertex, CachedItems,
+     IntersectEdgesOptions, SeamEnds,
+ };
+ use crate::intersect::point_class::{
+@@ -195,7 +195,7 @@ use crate::topology::face::p2 as fp2;
+ use crate::topology::loopuse;
+ use crate::topology::loopuse::QueryTopology;
+ use crate::topology::proto_topology::{ProtoTopologyManager, ProtoVertex};
+-use crate::topology::{Brep, EdgeId, EdgeuseId, FaceId, LoopId, VertexId, VertexuseId};
++use crate::topology::{Brep, EdgeId, EdgeuseId, FaceId, LoopId, LoopuseId, VertexId, VertexuseId};
+ 
+ const OP_CLASSIFY: &str = "query::face::p2::point_classify";
+ const OP_CURVE: &str = "query::face::p2::curve_on_classify";
+@@ -2072,6 +2072,7 @@ fn boundary_edge<O: ClassObject>(
+ /// (docs/booleans.md, "Seams and poles"). `None` for an edge that is no seam.
+ fn seam_ends(k: &Kernel, b: &Brep, edge: EdgeId, face: FaceId) -> Result<Option<SeamEnds>> {
+     k.work_counters.add_seam_test();
++    crate::topology::topology_traverser::probe_add(&crate::topology::topology_traverser::PROBE_S_ENDS, 1);
+     if !crate::topology::edge::face_on_both_sides(b, edge, face)? {
+         return Ok(None);
+     }
+@@ -2413,64 +2414,137 @@ fn boundary_loops<O: ClassObject>(
+             let vu = vu.ok_or_else(|| {
+                 SolidError::query(OP_CURVE, QueryFailure::LoopuseWithoutVertexuse)
+             })?;
+-            let b = objects.brep();
+-            let vertex = b
+-                .vertexuse(vu)?
+-                .vertex
+-                .ok_or_else(|| SolidError::query(OP_CURVE, QueryFailure::VertexuseWithoutVertex))?;
+-            let record = b.vertex(vertex)?;
+-            let (point, zone_tol_3d) = (record.point, record.tolerance);
+-            // Cached traversal supplies its own UV only for visited vertices.
+-            let uv = if cached {
+-                Point2::UNDEF
+-            } else {
+-                ignored(crate::topology::vertexuse::compute_uv_point(
+-                    k,
+-                    objects.brep_mut(),
+-                    vu,
+-                    true,
+-                ))?
+-                .unwrap_or(Point2::UNDEF)
+-            };
+-            vertices.push(BoundaryVertex {
+-                vertexuse: objects.vertexuse(vu),
+-                vertex: objects.vertex(vertex),
+-                uv,
+-                point,
+-                zone_tol_3d,
+-            });
++            vertices.push(boundary_vertex(k, objects, vu, cached)?);
+         }
+         let mut edges = Vec::new();
+         for eu in loopuse::edgeuses(objects.brep(), lu, None, None)? {
+-            let edge = objects.brep().edgeuse(eu)?.edge.ok_or_else(|| {
+-                crate::error::Failure::new(OP_CURVE, QueryFailure::EdgeuseWithoutEdge)
+-                    .with_status(crate::error::SM_ERR_NULL_POINTER)
+-                    .into_error()
+-            })?;
+-            // the trim curve as of now: ComputeUVPoint above may have made it
+-            let (trim, owner) = eu1::uv_trim_curve(objects.brep(), eu)?;
+-            let trim_curve = match (trim, owner) {
+-                (Some(trim), Some(owner)) => {
+-                    let handle = objects.trim_curve(owner);
+-                    if objects.keeps_made_trim(eu)? && !made_trims.iter().any(|(h, _)| *h == handle)
+-                    {
+-                        made_trims.push((handle, trim.clone()));
+-                    }
+-                    Some(handle)
+-                }
+-                _ => None,
+-            };
+-            edges.push(BoundaryEdgeuse {
+-                edgeuse: objects.edgeuse(eu),
+-                edge: boundary_edge(k, objects, face, edge, false, false, None)?,
+-                trim_curve,
+-            });
++            edges.push(boundary_edgeuse(k, objects, made_trims, face, eu)?);
+         }
+         loops.push(BoundaryLoop { vertices, edges });
+     }
+     Ok(loops)
+ }
+ 
++/// One vertex use of a face's boundary view ([`boundary_loops`]).
++fn boundary_vertex<O: ClassObject>(
++    k: &Kernel,
++    objects: &mut impl CurveOnClassifyBrep<O>,
++    vu: VertexuseId,
++    cached: bool,
++) -> Result<BoundaryVertex<O>> {
++    let b = objects.brep();
++    let vertex = b
++        .vertexuse(vu)?
++        .vertex
++        .ok_or_else(|| SolidError::query(OP_CURVE, QueryFailure::VertexuseWithoutVertex))?;
++    let record = b.vertex(vertex)?;
++    let (point, zone_tol_3d) = (record.point, record.tolerance);
++    // Cached traversal supplies its own UV only for visited vertices.
++    let uv = if cached {
++        Point2::UNDEF
++    } else {
++        ignored(crate::topology::vertexuse::compute_uv_point(
++            k,
++            objects.brep_mut(),
++            vu,
++            true,
++        ))?
++        .unwrap_or(Point2::UNDEF)
++    };
++    Ok(BoundaryVertex {
++        vertexuse: objects.vertexuse(vu),
++        vertex: objects.vertex(vertex),
++        uv,
++        point,
++        zone_tol_3d,
++    })
++}
++
++/// One edge use of a face's boundary view ([`boundary_loops`]); the UV trim curve it makes that
++/// `objects` cannot resolve is added to `made_trims`.
++fn boundary_edgeuse<O: ClassObject>(
++    k: &Kernel,
++    objects: &mut impl CurveOnClassifyBrep<O>,
++    made_trims: &mut Vec<(O, Curve)>,
++    face: FaceId,
++    eu: EdgeuseId,
++) -> Result<BoundaryEdgeuse<O>> {
++    let edge = objects.brep().edgeuse(eu)?.edge.ok_or_else(|| {
++        crate::error::Failure::new(OP_CURVE, QueryFailure::EdgeuseWithoutEdge)
++            .with_status(crate::error::SM_ERR_NULL_POINTER)
++            .into_error()
++    })?;
++    // the trim curve as of now: ComputeUVPoint above may have made it
++    let (trim, owner) = eu1::uv_trim_curve(objects.brep(), eu)?;
++    let trim_curve = match (trim, owner) {
++        (Some(trim), Some(owner)) => {
++            let handle = objects.trim_curve(owner);
++            if objects.keeps_made_trim(eu)? && !made_trims.iter().any(|(h, _)| *h == handle) {
++                made_trims.push((handle, trim.clone()));
++            }
++            Some(handle)
++        }
++        _ => None,
++    };
++    Ok(BoundaryEdgeuse {
++        edgeuse: objects.edgeuse(eu),
++        edge: boundary_edge(k, objects, face, edge, false, false, None)?,
++        trim_curve,
++    })
++}
++
++/// Not upstream (#6478): the boundary view of the cached branch of `IntersectTSBound`, as one
++/// loop holding only the vertex uses and edge uses the face's trimmed cache names for the curve
++/// ([`CurveClassification::ts_bound_cached_items`]), each built as [`boundary_loops`] builds it
++/// with `cached` (no UV is computed: the branch takes the cache's). The branch reads nothing
++/// else of the view, and each of these is found in it as before; one the face does not hold is
++/// left out, and the branch refuses it as before. Building the whole view for each curve
++/// classified made a blend around many holes of one face quadratic in the holes.
++fn boundary_items<O: ClassObject>(
++    k: &Kernel,
++    objects: &mut impl CurveOnClassifyBrep<O>,
++    made_trims: &mut Vec<(O, Curve)>,
++    face: FaceId,
++    items: &CachedItems<EntityRef>,
++) -> Result<Vec<BoundaryLoop<O>>> {
++    let fu = fp2::upward_faceuse(objects.brep(), face)?
++        .ok_or_else(|| SolidError::query(OP_CURVE, QueryFailure::FaceWithoutFaceuse))?;
++    let on_face = |b: &Brep, lu: Option<LoopuseId>| -> Result<bool> {
++        Ok(match lu {
++            Some(lu) => b.loopuse(lu)?.faceuse == Some(fu),
++            None => false,
++        })
++    };
++    let mut vertices: Vec<BoundaryVertex<O>> = Vec::new();
++    let mut seen_v: Vec<VertexuseId> = Vec::new();
++    for &(h, _) in &items.vertices {
++        let EntityRef::Vertexuse(vu) = h else {
++            continue;
++        };
++        if seen_v.contains(&vu)
++            || !on_face(
++                objects.brep(),
++                crate::topology::vertexuse::loopuse(objects.brep(), vu)?,
++            )?
++        {
++            continue;
++        }
++        seen_v.push(vu);
++        vertices.push(boundary_vertex(k, objects, vu, true)?);
++    }
++    let mut edges: Vec<BoundaryEdgeuse<O>> = Vec::new();
++    let mut seen_e: Vec<EdgeuseId> = Vec::new();
++    for &h in &items.edgeuses {
++        let EntityRef::Edgeuse(eu) = h else { continue };
++        if seen_e.contains(&eu) || !on_face(objects.brep(), eu1::loopuse(objects.brep(), eu)?)? {
++            continue;
++        }
++        seen_e.push(eu);
++        edges.push(boundary_edgeuse(k, objects, made_trims, face, eu)?);
++    }
++    Ok(vec![BoundaryLoop { vertices, edges }])
++}
++
+ /// `SmFace::CurveOnClassify`: splits the curve of `cc` into intervals at its
+ /// intersections with the face boundary (the trim curves of a 2D curve, else the face's
+ /// vertices and edges, redone once when the intersection changed the curve) and
+@@ -2584,6 +2658,7 @@ pub(crate) fn face_has_seam(k: &Kernel, b: &Brep, f: FaceId) -> Option<bool> {
+     let mut seam = false;
+     for e in face_edges(b, f, false, None).ok()? {
+         k.work_counters.add_seam_test();
++        crate::topology::topology_traverser::probe_add(&crate::topology::topology_traverser::PROBE_S_FACE, 1);
+         seam = seam || crate::topology::edge::face_on_both_sides(b, e, f).ok()?;
+     }
+     Some(seam)
+@@ -2959,7 +3034,28 @@ fn intersect_ts_bound<O: ClassObject>(
+     let cached = !base.face_was_modified
+         && base.have_t_surface_cache
+         && base.face_containment_done != FaceContainment::NotDone;
+-    let result = boundary_loops(k, objects, made_trims, face, cached).and_then(|loops| {
++    // (#6478) with the cache up to date, only what its leaf nodes name for the curve is read
++    let loops = if cached {
++        let geometry = WithMadeTrimCurves {
++            inner: &*objects,
++            trims: made_trims.as_slice(),
++        };
++        match cc.ts_bound_cached_items(k, &geometry, &lease.cache) {
++            Ok(Some(items)) => {
++                crate::topology::topology_traverser::probe_add(&crate::topology::topology_traverser::PROBE_C_SOME, 1);
++                boundary_items(k, objects, made_trims, face, &items)
++            }
++            Ok(None) => {
++                crate::topology::topology_traverser::probe_add(&crate::topology::topology_traverser::PROBE_C_NONE, 1);
++                boundary_loops(k, objects, made_trims, face, cached)
++            }
++            Err(e) => Err(e),
++        }
++    } else {
++        crate::topology::topology_traverser::probe_add(&crate::topology::topology_traverser::PROBE_C_UNCACHED, 1);
++        boundary_loops(k, objects, made_trims, face, cached)
++    };
++    let result = loops.and_then(|loops| {
+         let visits = {
+             let surface = objects
+                 .classify_surface(face)?

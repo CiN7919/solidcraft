@@ -1,0 +1,555 @@
+       52655 100.0%  __scrt_common_main_seh
+       52654 100.0%  solidcraft_cli::run
+       52654 100.0%  main
+       52653 100.0%  solidcraft_cli::cmd_run
+       52588  99.9%  solidcraft_engine::Session::execute
+       52587  99.9%  solidcraft_engine::Session::run_copy_command,enum2$,solidcraft_engine::impl$27::execute_registered::closure_env$0>
+       52587  99.9%  solidcraft_engine::Session::execute_spec_inner
+       52104  99.0%  solidcraft_cli::open_overriding
+       52104  99.0%  solidcraft_cli::load_with
+       52101  98.9%  solidcraft_engine::Session::run_script_with
+       52101  98.9%  solidcraft_engine::Session::run_script_kept
+       52101  98.9%  solidcraft_engine::Session::run_script_each
+       52101  98.9%  solidcraft_cli::run_script_warning
+       52101  98.9%  solidcraft_cli::run_script_noting
+       51476  97.8%  solidcraft_engine::cmd::features::add_feature_in
+       49243  93.5%  solidcraft_engine::Session::refresh_with_joint_report
+       49228  93.5%  solidcraft_doc::eval::Model::evaluate_shared
+       49227  93.5%  solidcraft_kernel::rigor::with_rigor,solidcraft_doc::eval::impl$55::evaluate::closure_env$0>
+       49226  93.5%  solidcraft_doc::eval::Model::evaluate_at
+       49037  93.1%  solidcraft_engine::Session::refresh
+       36846  70.0%  solidcraft_engine::cmd::features::chamfer
+       29463  56.0%  solidcraft_kernel_solidcore::validation::validating_recorded,enum2$ > >,solidcraft_doc::eval::impl$55::evaluate_at::closure$61::closure$0::closure_en
+       29463  56.0%  solidcraft_kernel_solidcore::guard,solidcraft_doc::eval::impl$55::evaluate_at::closure$61::closure_env$0>
+       29463  56.0%  solidcraft_kernel_api::rigor::with_rigor_told,enum2$ > >,solidcraft_kernel_solidcore::rigor::with_rigor::closure_env$0,enum2$ > >,solidcraft_doc::eva
+       29463  56.0%  solidcraft_doc::eval::eval_feature_kind
+       29463  56.0%  solidcraft_doc::eval::eval_feature
+       19707  37.4%  solidcraft_kernel_solidcore::body::Body::nearest_edge
+       19643  37.3%  solidcraft_doc::eval::EvalKey::with_state_digest
+       19630  37.3%  solidcraft_doc::document::Feature::reads
+       19628  37.3%  solidcraft_doc::eval::blend_candidates
+       18985  36.1%  solidcraft_kernel_solidcore::body::edge_points
+       18941  36.0%  solidcraft_kernel_solidcore::body::Body::each_edge,solidcraft_kernel_solidcore::body::impl$20::edge_polylines::closure_env$0>
+       14914  28.3%  solidcraft_engine::cmd::features::hole_with
+       14841  28.2%  solidcore_kernel::geom::global_solver::solve_branch,solidcore_kernel::intersect::topology_solver::p1::TopologySolver > >
+       13482  25.6%  solidcraft_doc::eval::blend_body
+       13479  25.6%  solidcraft_kernel_solidcore::blend_smlib::imp::blend_dropping
+       13479  25.6%  solidcraft_kernel_solidcore::blend_smlib::chamfer
+       13479  25.6%  solidcraft_kernel_solidcore::blend::chamfer
+       13479  25.6%  solidcraft_kernel_solidcore::backend::modelling::impl$0::chamfer_carrying_face
+       13479  25.6%  solidcraft_kernel::modelling::chamfer_carrying_face
+       13479  25.6%  solidcraft_kernel::held_kernel::reran
+       13479  25.6%  solidcraft_doc::eval::chamfer_with
+       13479  25.6%  solidcraft_doc::eval::blend_raw
+       13325  25.3%  solidcraft_kernel_solidcore::guard,enum2$ > >,solidcraft_kernel_solidcore::blend_smlib::imp::run_with::closure_env$0,solidcraft_kernel_solidcore::ble
+       13159  25.0%  solidcraft_smlib::core::blend::blend_dropping_turns_edges
+       13159  25.0%  solidcraft_smlib::core::blend::blend_call
+       13159  25.0%  solidcraft_smlib::Brep::blend_dropping_edges
+       13119  24.9%  solidcraft_smlib::core::call::ops_as
+       13119  24.9%  solidcore_ops::blend::blend_with_turns
+       13119  24.9%  solidcore_ops::blend::blend_impl_in
+       13119  24.9%  solidcore_ops::blend::blend_impl
+       12987  24.7%  solidcore_ops::session::with_body > >,solidcore_ops::blend::blend_session::closure$0::closure_env$0>
+       12987  24.7%  solidcore_ops::blend::blend_session
+       12987  24.7%  solidcore_kernel::topology::Brep::with_rollback > >,solidcore_ops::session::with_body::closure$0::closure$0::closure_env$0 > >,solidcore_ops::blend::
+       12970  24.6%  solidcore_ops::blend::blend_session_on
+       12970  24.6%  solidcore_ops::blend::blend_on_body_inner
+       12759  24.2%  solidcore_ops::blend::pass
+       12748  24.2%  solidcore_ops::blend::pass_on
+       12601  23.9%  rayon_core::registry::WorkerThread::wait_until_cold
+       12587  23.9%  solidcore_step::kernel::CurveEval::point
+       12418  23.6%  solidcore_kernel::eval::curve::CurveEval::point
+       12318  23.4%  solidcraft_doc::eval::apply_traced_with
+       12220  23.2%  solidcore_kernel::surface::procedural_blend::NetScope::within_mut,enum2$ > >,solidcore_blend::blend::fillet_executive::session::finish::impl$3::do_fi
+       12220  23.2%  solidcore_blend::blend::fillet_executive::session::FilletSession::filleting_split_and_logged
+       12220  23.2%  solidcore_blend::blend::fillet_executive::session::FilletSession::do_filleting
+       12219  23.2%  solidcore_blend::blend::fillet_executive::session::FilletSession::with_filleting_context,solidcore_blend::blend::fillet_executive::session::finish::i
+       12116  23.0%  solidcraft_doc::eval::ModelBody::cut
+       12045  22.9%  solidcraft_kernel_solidcore::ops::boolean::closure$0
+       12045  22.9%  solidcraft_kernel_solidcore::ops::boolean
+       12045  22.9%  solidcraft_kernel::modelling::boolean
+       12045  22.9%  solidcraft_kernel::held_kernel::reran >,solidcraft_kernel::modelling::boolean::closure_env$0>
+       12016  22.8%  solidcraft_kernel_solidcore::smlib_boolean::smlib::boolean
+       12016  22.8%  solidcraft_kernel_solidcore::guard >,solidcraft_kernel_solidcore::ops::boolean::closure$0::closure_env$0>
+       11809  22.4%  rayon_core::registry::ThreadBuilder::run
+       11085  21.1%  solidcraft_kernel_solidcore::smlib_boolean::smlib::combine
+       10974  20.8%  solidcore_kernel::eval::curve::CurveEval::leader
+       10676  20.3%  solidcore_kernel::eval::spline::EvalCurve::derivs_from
+       10246  19.5%  solidcore_kernel::nurbs::crv_basic::Curve::derivs_on
+        9463  18.0%  solidcraft_smlib::Brep::boolean_tagged_owned
+        9343  17.7%  solidcraft_smlib::core::call::ops_on >,solidcraft_smlib::core::boolean::boolean_tagged::closure_env$0>
+        9343  17.7%  solidcore_ops::session::run_taking,solidcore_ops::boolean::boolean_with::closure_env$0>
+        9343  17.7%  solidcore_ops::boolean::boolean_with
+        9343  17.7%  solidcore_ops::boolean::boolean
+        8328  15.8%  solidcore_kernel::boolean::api_brep::merge_boolean_with_driver_in
+        8328  15.8%  solidcore_kernel::boolean::api_brep::merge_boolean_with_driver
+        8328  15.8%  solidcore_kernel::boolean::api_brep::boolean
+        8240  15.6%  solidcore_kernel::boolean::merge::p3::impl$2::manifold_boolean
+        8187  15.5%  solidcore_kernel::boolean::merge::p4::kernel_adapter::ManifoldKernelAdapter::manifold_boolean
+        8136  15.5%  solidcore_kernel::boolean::merge::p4::manifold_boolean
+        8109  15.4%  solidcore_kernel::boolean::merge::p4::manifold_boolean_translated
+        8109  15.4%  solidcore_kernel::boolean::merge::p1::TemporaryBrepTransform::run,ref_mut$,ref_mut$,array$ >,solidcore_kernel::boolean::merge::p4::manifold_boolean_t
+        6151  11.7%  solidcore_kernel::boolean::merge::p4::kernel_adapter::impl$9::intersect_insert_relate
+        6149  11.7%  solidcore_kernel::boolean::topology_intersector::p1::Relations::with_intersector,solidcore_kernel::boolean::merge::p4::arena_pair::H (*)(enum2$,bool)
+        5919  11.2%  solidcore_blend::blend::fillet_executive::session::FilletSession::merge_fillet
+        5683  10.8%  solidcore_blend::blend::fillet_executive::p3::FilletExecutive::create_fillet_brep,solidcore_blend::blend::fillet_executive::session::SessionObjects>
+        5060   9.6%  solidcore_blend::blend::fillet_executive::session::FilletSession::insert_fillet_intersection_topology
+        4923   9.3%  solidcore_blend::blend::fillet_geom::p1::FilletBrep::insert_intersection_topology_with_context
+        4923   9.3%  solidcore_blend::blend::fillet_executive::session::insertion::live::LiveInsertionAccess::with_context,solidcore_blend::blend::fillet_executive::sessi
+        4923   9.3%  solidcore_blend::blend::fillet_executive::p3::FilletExecutive::insert_intersection_topology,solidcore_blend::blend::fillet_executive::session::insert
+        4918   9.3%  solidcore_blend::blend::fillet_geom::p4::impl$2::insert_intersection_topology_with_context::closure$1
+        4918   9.3%  solidcore_blend::blend::fillet_executive::session::insertion::live::impl$2::with_rail_base,solidcore_blend::blend::fillet_geom::p4::impl$2::insert_in
+        4818   9.2%  solidcore_kernel::beside::take_items,alloc::alloc::Global> > >,solidcore_kernel::mass::integrator::properties::summands_beside::closure_env$1>
+        4817   9.1%  solidcore_kernel::mass::integrator::properties::face_summands
+        4816   9.1%  rayon_core::scope::ScopeBase::execute_job_closure,alloc::alloc::Global> > >,solidcore_kernel::mass::integrator::properties::summands_beside::closure_
+        4816   9.1%  rayon_core::job::impl$6::execute,alloc::alloc::Global> > >,solidcore_kernel::mass::integrator::properties::summands_beside::closure_env$1> > >
+        3828   7.3%  solidcraft_smlib::Brep::check_owned
+        3816   7.2%  solidcraft_smlib::core::call::ops_as
+        3816   7.2%  solidcore_ops::session::measure_body_mapped > >,solidcore_ops::check::impl$4::check_scoped::closure_env$0>
+        3816   7.2%  solidcore_ops::body::Body::check_scoped
+        3814   7.2%  solidcore_kernel::topology::brep::validation::assert_valid::check_brep_scoped
+        3809   7.2%  solidcore_kernel::topology::brep::validation::assert_valid::check_with_keys_counted
+        3670   7.0%  solidcore_ops::check::answer
+        3489   6.6%  solidcore_kernel::surface::surface::p2::Surface::evaluate
+        3420   6.5%  solidcore_kernel::boolean::topology_intersector::p1::TopologyIntersector::intersect_topology
+        3284   6.2%  solidcore_kernel::surface::cone::p1::Cone::evaluate_rows
+        3169   6.0%  cad_geom::vec_geom::impl$1::dist
+        3073   5.8%  solidcore_kernel::query::face::p2::point_classify_with_topology
+        3001   5.7%  solidcore_kernel::query::face::p1::point_3d_classify_edit
+        2984   5.7%  rayon_core::registry::WorkerThread::find_work
+        2901   5.5%  solidcore_kernel::intersect::topology_solver::p1::TopologySolver::solve_trees >
+        2857   5.4%  crossbeam_deque::deque::Stealer::steal
+        2800   5.3%  solidcore_kernel::topology::brep::p9::make_edge_in_face_with_vu_with_curve_identity
+        2753   5.2%  solidcore_blend::blend::fillet_executive::p3::impl$23::create_fillet_brep::closure$0,solidcore_blend::blend::fillet_executive::session::SessionObject
+        2752   5.2%  solidcore_kernel::beside::take_items > >,solidcore_kernel::mass::integrator::properties::pieces_beside::closure_env$1>
+        2738   5.2%  solidcore_kernel::mass::integrator::properties::integrate_piece
+        2730   5.2%  solidcore_kernel::mass::integrator::properties::kronrod_integrate >
+        2730   5.2%  cad_geom::vec_geom::impl$1::dist_to_segment
+        2703   5.1%  solidcore_kernel::boolean::topology_intersector::p1::TopologyIntersector::imprint_intersections_reporting_edits
+        2703   5.1%  solidcore_kernel::boolean::topology_intersector::p1::TopologyIntersector::imprint_body
+        2632   5.0%  solidcore_kernel::intersect::topology_solver::p1::impl$1::local_solve >
+        2628   5.0%  solidcore_kernel::query::brep::ray::live::solve_mutable_brep_point_kept
+        2628   5.0%  solidcore_kernel::mass::integrator::properties::trim_integrand
+        2581   4.9%  solidcore_kernel::topology::brep::validation::assert_valid::assert_valid_with
+        2579   4.9%  solidcore_blend::blend::fillet_executive::topology_changes::update_topology_changes,solidcore_blend::blend::fillet_executive::session::insertion::Tar
+        2579   4.9%  solidcore_blend::blend::fillet_executive::session::insertion::live::LiveGeometryInsertion::update_changes
+        2541   4.8%  crossbeam_epoch::default::with_handle
+        2477   4.7%  solidcore_kernel::topology::proto_topology::p1::proto::ProtoTopologyManager::imprint_edge_definition_reporting_edits
+        2424   4.6%  solidcraft_doc::eval::hole_feature_tools
+        2380   4.5%  solidcore_kernel::boolean::topology_intersector::p1::face_face_intersect_curves
+        2380   4.5%  solidcore_kernel::boolean::merge::p4::arena_pair::impl$17::face_intersect
+        2369   4.5%  solidcore_kernel::topology::face::p3::face_intersect_breps_cached
+        2347   4.5%  solidcore_kernel::mass::integrator::properties::strip_pieces,solidcore_kernel::mass::integrator::properties::gap_closure::closure_env$21>
+        2341   4.4%  solidcraft_kernel_solidcore::build::extrude_with
+        2338   4.4%  solidcraft_doc::eval::hole_tools_reaching::closure$3
+        2338   4.4%  solidcraft_doc::eval::hole_tools_reaching::closure$2
+        2338   4.4%  solidcraft_doc::eval::hole_tools_reaching
+        2336   4.4%  solidcraft_kernel_solidcore::smlib_sweeps::imp::extrude
+        2336   4.4%  solidcore_blend::blend::fillet_executive::session::insertion::live::impl$2::merge_curve
+        2336   4.4%  solidcore_blend::blend::fillet_executive::session::insertion::live::LiveGeometryInsertion::with_geometry,solidcore_blend::blend::fillet_executive::se
+        2335   4.4%  solidcraft_kernel::modelling::extruded
+        2335   4.4%  solidcraft_kernel::modelling::extrude
+        2334   4.4%  solidcraft_kernel_solidcore::backend::modelling::impl$0::extrude
+        2334   4.4%  solidcraft_kernel::held_kernel::reran,solidcraft_kernel::modelling::extruded::closure_env$2>
+        2298   4.4%  solidcore_kernel::beside::work_beside_within > >,solidcore_kernel::mass::integrator::properties::strip_pieces::closure_env$1,solidcore_kernel::mass::
+        2274   4.3%  solidcraft_smlib::core::blend::judged_as_kept
+        2274   4.3%  solidcore_ops::session::with_thread_fixes >,solidcore_ops::body::judged::closure$0::closure$0::closure$0::closure_env$0>
+        2268   4.3%  solidcore_kernel::intersect::topology_solver::p1::TopologySolver::brep_point_solve >
+        2256   4.3%  solidcore_blend::blend::fillet_executive::session::impl$29::creation_band_cuts_the_part
+        2256   4.3%  solidcore_blend::blend::fillet_executive::p3::FilletExecutive::refuse_blends_cutting_the_part,solidcore_blend::blend::fillet_executive::session::Sess
+        2250   4.3%  solidcore_kernel::query::brep::BrepQuery::classify
+        2243   4.3%  solidcore_blend::blend::fillet_executive::session::band_cuts::band_sections
+        2239   4.3%  solidcore_kernel::curve::curve::p2::Curve::evaluate
+        2196   4.2%  solidcore_kernel::beside::take_items > >,solidcore_kernel::mass::integrator::properties::strip_pieces::closure_env$1,solidcore_kernel::mass::integrat
+        2180   4.1%  solidcore_blend::blend::fillet_executive::session::band_cuts::keeps_material_behind
+        2177   4.1%  solidcore_kernel::query::brep::BrepQuery::point_3d_classify
+        2174   4.1%  solidcore_kernel::query::brep::impl$12::classify::closure$1
+        2170   4.1%  solidcore_kernel::topology::brep::p2::ray_fire_with_bbox_and_solver,solidcore_kernel::query::brep::impl$12::classify::closure$1::closure$0::closure_e
+        2145   4.1%  solidcore_kernel::topology::brep::p5::make_edge_with_backend
+        2125   4.0%  solidcore_kernel::topology::brep::validation::assert_valid::brep::sub_topology
+        2117   4.0%  solidcore_kernel::nurbs::b_spline_surface::p1::BSplineSurface::evaluate_impl
+        2115   4.0%  solidcore_kernel::intersect::topology_solver::p1::LocalSolver::solve_point_face >
+        2093   4.0%  solidcore_kernel::mass::integrator::properties::kronrod_parts
+        2057   3.9%  solidcore_blend::blend::fillet_executive::session::insertion::impl$3::change_geometry
+        2025   3.8%  rayon_core::scope::do_in_place_scope > >,solidcore_kernel::mass::integrator::properties::strip_pieces::closure_env$1,solidcore_kernel::mass::integrat
+        2009   3.8%  solidcore_kernel::query::face::p2::curve_on_classify_body,solidcore_blend::blend::fillet_executive::session::classification::ObjectsMut>
+        1987   3.8%  solidcraft_smlib::stop::scoped,enum2$ > >,solidcraft_kernel_solidcore::validation::impl$7::run::closure_env$0>
+        1987   3.8%  solidcraft_smlib::stop::Stop::within,enum2$ > >,solidcraft_doc::eval::overlap::impl$5::start::closure$0::closure$0::closure_env$0 >
+        1987   3.8%  solidcraft_kernel_solidcore::validation::KeptCheck::run
+        1987   3.8%  solidcraft_kernel_solidcore::validation::Kept::run
+        1987   3.8%  solidcraft_kernel_solidcore::guard,solidcraft_doc::eval::impl$55::evaluate_at::closure$64::closure_env$0>
+        1987   3.8%  solidcraft_kernel::rigor::with_rigor,enum2$ > >,solidcraft_doc::eval::overlap::impl$5::start::closure$0::closure_env$0 >
+        1987   3.8%  solidcraft_doc::eval::run_kept
+        1985   3.8%  solidcraft_kernel_solidcore::validation::check_imported
+        1953   3.7%  solidcore_kernel::nurbs::srf_basic::Surface::derivs
+        1916   3.6%  solidcraft_smlib::core::sweep::extrude
+        1916   3.6%  solidcraft_smlib::Brep::extrude
+        1908   3.6%  solidcore_blend::blend::fillet_geom::p1::FilletBrep::update_geom_split_face_apart_from
+        1905   3.6%  solidcraft_smlib::core::call::ops_as
+        1904   3.6%  solidcore_ops::sweep::extrude
+        1904   3.6%  solidcore_ops::session::run > >,solidcore_ops::sweep::extrude::closure_env$0>
+        1902   3.6%  solidcore_kernel::query::face::p1::point_3d_classify
+        1900   3.6%  solidcore_kernel::boolean::merge::p4::arena_pair::impl$15::brep_make_edge_in_face
+        1898   3.6%  solidcore_sweep::sweep::extrude::extrude
+        1898   3.6%  solidcore_sweep::sweep::api_brep::create_linear_sweep
+        1897   3.6%  solidcore_sweep::sweep::api_brep::build
+        1897   3.6%  solidcore_kernel::primitive::primitive_creation::model::PrimitiveModel::build_new,solidcore_sweep::sweep::api_brep::create_linear_sweep::closure_env$
+        1892   3.6%  solidcore_kernel::primitive::primitive_creation::p1::PrimitiveCreation::create_repeated_linear_sweep
+        1891   3.6%  solidcore_kernel::primitive::primitive_creation::p3::sweeps::impl$1::create_repeated_linear_sweep::closure$0
+        1888   3.6%  solidcore_kernel::primitive::primitive_creation::p1::PrimitiveCreation::create_linear_sweep
+        1888   3.6%  solidcore_kernel::primitive::primitive_creation::model::impl$2::with_primitive_brep,solidcore_kernel::primitive::primitive_creation::p3::sweeps::impl
+        1865   3.5%  solidcore_kernel::topology::brep::p5::impl$3::insert
+        1836   3.5%  solidcraft_doc::eval::edge_refs
+        1818   3.5%  solidcore_kernel::heal::stitch::p1::Stitch::do_stitching
+        1805   3.4%  solidcore_kernel::heal::stitch::p1::Stitch::do_stitching_body
+        1782   3.4%  solidcraft_smlib::Brep::to_native_ordered_report
+        1772   3.4%  solidcore_ops::cancel::within > >,solidcraft_smlib::core::measure::check_scoped::closure$0::closure_env$0>
+        1767   3.4%  solidcore_kernel::nurbs::b_spline_curve::p1::BSplineCurve::evaluate
+        1765   3.4%  solidcore_kernel::mass::integrator::properties::gap_closure::closure$21::closure$0
+        1757   3.3%  solidcore_kernel::surface::surface::p2::Surface::evaluate_simple_first_into
+        1755   3.3%  solidcraft_kernel_solidcore::native::body_from_smlib_ordered
+        1740   3.3%  solidcore_kernel::surface::surface::p1::evaluate_1st_derivatives
+        1701   3.2%  solidcore_blend::blend::fillet_geom::p1::FilletBrep::update_edge_split_face_apart_from
+        1681   3.2%  solidcraft_smlib::Brep::to_native_ordered
+        1673   3.2%  rayon_core::registry::in_worker,rayon::iter::map::MapConsumer,solidcore_tess::stats::PlanStats>,enum2$ > > >,solidcore_tess::par::map::closure_env$0,
+        1673   3.2%  rayon_core::join::join_context::closure$0,rayon::iter::map::MapConsumer,solidcore_tess::stats::PlanStats>,enum2$ > > >,solidcore_tess::par::map::clos
+        1652   3.1%  solidcore_kernel::mass::integrator::properties::face_properties_in
+        1630   3.1%  solidcore_kernel::topology::face::p4::vertices
+        1548   2.9%  solidcore_kernel::query::loop::WalkExclusion::excludes
+        1525   2.9%  solidcore_kernel::nurbs::srf_basic::Surface::first_derivs_net_into
+        1524   2.9%  solidcore_kernel::topology::brep::p9::find_infinite_region
+        1518   2.9%  solidcore_kernel::mass::integrator::properties::boundary_properties
+        1494   2.8%  solidcraft_smlib::Brep::from_record_unchecked
+        1474   2.8%  solidcore_kernel::nurbs::srf_basic::Surface::first_derivs_span
+        1452   2.8%  solidcore_kernel::surface::surface::p7::base_is_closed
+        1413   2.7%  solidcore_blend::blend::fillet_geom::p1::FilletBrep::should_swap_faces_apart_from
+        1412   2.7%  solidcore_kernel::beside::work_beside_within > >,solidcore_kernel::mass::integrator::properties::pieces_beside::closure_env$1>
+        1399   2.7%  solidcore_kernel::topology::loopuse::vertices
+        1391   2.6%  solidcore_kernel::boolean::merge::p4::make_other_faces
+        1382   2.6%  solidcraft_smlib::stop::unstoppable > >,solidcraft_kernel_solidcore::body::impl$20::smlib_to_consume::closure_env$0>
+        1382   2.6%  solidcraft_kernel_solidcore::body::Body::smlib_import
+        1370   2.6%  rayon_core::scope::ScopeBase::execute_job_closure > >,solidcore_kernel::mass::integrator::properties::pieces_beside::closure_env$1> >,tuple$<> >
+        1370   2.6%  rayon_core::job::impl$6::execute > >,solidcore_kernel::mass::integrator::properties::pieces_beside::closure_env$1> > >
+        1365   2.6%  solidcore_kernel::topology::brep::p6::test_closure_split_region_attempt_with_state
+        1364   2.6%  solidcore_kernel::boolean::merge::p4::kernel_adapter::impl$9::make_faceuse
+        1363   2.6%  solidcore_kernel::boolean::merge::p2::make_faceuse_attempt_with
+        1357   2.6%  solidcore_kernel::query::face::p3::check_face_coordinates
+        1356   2.6%  solidcore_kernel::topology::brep::p5::find_and_set_infinite_region
+        1355   2.6%  solidcore_kernel::geom::global_solver::solve_branch,solidcore_kernel::surface::surface::p10::CertifiedLsi > >
+        1349   2.6%  solidcore_blend::blend::fillet_geom::p1::classify_face_point_in
+        1335   2.5%  solidcore_kernel::topology::face::p2::OdeIsoCurveLength::evaluate
+        1332   2.5%  solidcore_kernel::topology::brep::p5::stitch_and_orient_exact_sweep
+        1330   2.5%  solidcraft_smlib::core::convert::from_arrays_with_shell_order
+        1324   2.5%  solidcore_kernel::boolean::topology_intersector::p1::TopologyIntersector::capture_curve_classes,solidcore_blend::blend::fillet_executive::session::in
+        1315   2.5%  solidcraft_smlib::core::run,enum2$ > >,solidcraft_smlib::core::convert::from_arrays_with_shell_order::closure_env$0>
+        1315   2.5%  rayon_core::scope::do_in_place_scope > >,solidcore_kernel::mass::integrator::properties::pieces_beside::closure_env$1>,tuple$<> >
+        1313   2.5%  solidcraft_smlib::core::convert::brep_from_flat
+        1313   2.5%  solidcore_kernel::topology::brep::p6::split_closed
+        1312   2.5%  solidcore_kernel::intersect::curve_class::p1::CurveClassification::merge_classifications_in,solidcore_kernel::intersect::curve_class::p6::Mutable >
+        1310   2.5%  solidcore_kernel::intersect::curve_class::p1::CurveClassification::p5_merge_interval_in,solidcore_kernel::intersect::curve_class::p6::Mutable >
+        1303   2.5%  solidcore_kernel::topology::face::p4::has_seam_problem_mut,solidcore_kernel::topology::face::p4::BrepSeamObjects,ref_mut$ > >
+        1290   2.4%  solidcore_kernel::topology::brep::p4::stitch_faces_exact_sweep
+        1283   2.4%  solidcore_kernel::topology::loopuse::edges
+        1276   2.4%  solidcore_kernel::topology::face::p4::edges
+        1253   2.4%  solidcore_kernel::mass::integrator::properties::gauss3_integrate >
+        1237   2.3%  solidcore_kernel::nurbs::b_spline_curve::p1::BSplineCurve::evaluate_into
+        1225   2.3%  solidcore_kernel::topology::loopuse::edgeuses
+        1219   2.3%  solidcore_kernel::topology::loopuse::ccw_walk
+        1212   2.3%  solidcore_kernel::topology::brep::validation::assert_valid::brep::validate_and_update_body
+        1197   2.3%  solidcore_kernel::topology::face::p3::intersection_curve_reach
+        1197   2.3%  solidcore_kernel::surface::normal_cone::reach_of
+        1177   2.2%  solidcraft_kernel_solidcore::blend_smlib::imp::resolve
+        1175   2.2%  solidcore_kernel::nurbs::knots::KnotVector::find_span
+        1174   2.2%  solidcore_kernel::topology::brep::p9::redistribute_inner_loops
+        1132   2.1%  solidcore_kernel::topology::face::p3::compute_loop_orientation
+        1126   2.1%  solidcore_kernel::nurbs::nurbs_crv::crv_derivs_into
+        1124   2.1%  solidcore_kernel::topology::edgeuse::p3::get_or_create_uv_trim_curve
+        1102   2.1%  solidcore_kernel::curve::curve::p2::Curve::piece_ball
+        1093   2.1%  solidcore_kernel::query::face::p2::curve_on_classify_mut_with_seams_and_own_edge,solidcore_kernel::topology::face::p3::IntersectObjectsMut>
+        1093   2.1%  solidcore_kernel::query::face::p2::curve_on_classify_body,solidcore_kernel::topology::face::p3::IntersectObjectsMut>
+        1091   2.1%  solidcore_kernel::intersect::curve_class::p1::CurveClassification::merge_face_interval,solidcore_kernel::intersect::curve_class::p6::Mutable >
+        1086   2.1%  solidcore_kernel::curve::proximity::Form::tube_observed
+        1074   2.0%  solidcore_kernel::surface::surface::p1::evaluate_directional_derivs
+        1046   2.0%  solidcore_kernel::nurbs::curve_enclosure::derivs_over
+        1039   2.0%  solidcore_blend::blend::fillet_solver::p1::FilletSolver::rails_fit_their_faces_judged_with_ops
+        1039   2.0%  solidcore_blend::blend::fillet_executive::session::impl$41::geometry_rails_fit_judged
+        1028   2.0%  cad_geom::interval::rounded::impl$4::mul
+        1019   1.9%  solidcore_kernel::topology::edgeuse::p3::create_uv_trim_curve_fitted
+        1015   1.9%  solidcore_kernel::geom::global_solver::solve_branch >
+        1007   1.9%  solidcore_kernel::topology::brep::validation::assert_valid::face::face
+        1003   1.9%  solidcore_kernel::heal::stitch::p1::Stitch::edit_glue_edges
+        1001   1.9%  solidcore_kernel::topology::vertexuse::uv_sector_in
+         993   1.9%  solidcore_kernel::topology::brep::p7::glue_edges_general_searching
+         979   1.9%  solidcore_kernel::nurbs::srf_basic::Surface::derivs_general
+         978   1.9%  solidcore_kernel::topology::face::p4::find_vertex_sector
+         978   1.9%  solidcore_blend::blend::fillet_executive::p3::FilletExecutive::classify_solver_rails_with_adjusted,solidcore_blend::blend::fillet_executive::session:
+         978   1.9%  solidcore_blend::blend::fillet_executive::p3::FilletExecutive::classify_solver_rails,solidcore_blend::blend::fillet_executive::session::SessionObject
+         977   1.9%  solidcore_kernel::geom::context::Context::with_notification_context,enum2$ > >,solidcore_blend::blend::fillet_solver::p1::rails::impl$0::with_context
+         977   1.9%  solidcore_blend::blend::fillet_solver::p1::rails::RetainedRailOwnership::with_context,solidcore_blend::blend::fillet_executive::session::impl$39::rai
+         977   1.9%  solidcore_blend::blend::fillet_solver::p1::FilletSolver::test_roll_over_with_ops
+         977   1.9%  solidcore_blend::blend::fillet_executive::session::impl$39::rails_classify
+         976   1.9%  solidcraft_smlib::export::native_ordered
+         973   1.8%  solidcraft_kernel_solidcore::body::Body::exact_bounds
+         957   1.8%  solidcore_ops::boolean::finish_or_refute_empty
+         955   1.8%  solidcore_kernel::topology::brep::p6::test_closure_split_region_attempt_telling
+         951   1.8%  solidcore_kernel::surface::surface::p2::Surface::global_line_intersect_under >
+         949   1.8%  solidcore_kernel::surface::surface::p2::Surface::base_global_line_intersect_from >
+         943   1.8%  solidcore_kernel::topology::face::p1::calculate_uv_domain_from_uv_trim_curves_into
+         943   1.8%  solidcore_kernel::topology::brep::validation::wide_vertices::update_tolerances_after_boolean
+         938   1.8%  solidcore_kernel::intersect::curve_class::p6::impl$4::make_edge_in_face_with_vu,solidcore_blend::blend::fillet_executive::session::insertion::geometr
+         936   1.8%  solidcore_kernel::topology::brep::p3::seed_records
+         930   1.8%  solidcraft_kernel_solidcore::native::smlib_operand_to_consume
+         930   1.8%  solidcraft_kernel_solidcore::body::Body::smlib_to_consume
+         928   1.8%  solidcore_kernel::nurbs::b_spline_surface::p1::BSplineSurface::evaluate_simple_first_into
+         911   1.7%  solidcore_kernel::topology::brep::validation::pointers::validate_pointers_traced
+         890   1.7%  solidcore_kernel::topology::face::p3::create_uv_trim_curves_notified
+         890   1.7%  solidcore_kernel::surface::cone::p1::Cone::evaluate_step_point
+         887   1.7%  solidcore_kernel::nurbs::b_spline_curve::p1::BSplineCurve::evaluate_point
+         878   1.7%  solidcore_kernel::mass::integrator::properties::kronrod15_integrate >
+         874   1.7%  solidcore_kernel::surface::surface::p2::Surface::is_closed
+         861   1.6%  solidcore_kernel::boolean::merge::p2::copy_uv_trim_curves_of_other_face
+         858   1.6%  solidcore_blend::blend::fillet_executive::session::FilletSession::with_original_trim_marks,solidcore_blend::blend::fillet_executive::session::finish:
+         853   1.6%  solidcore_kernel::query::loop::WindingHull::of
+         849   1.6%  solidcore_kernel::surface::surface::p2::Surface::get_singularities_at
+         845   1.6%  solidcore_kernel::query::curve_surface_gap::trim_gap_bound_with
+         836   1.6%  solidcore_kernel::topology::topology::NotifyRecords::or_default
+         836   1.6%  solidcore_kernel::topology::edgeuse::p3::evaluate_binormal_in
+         835   1.6%  solidcore_kernel::topology::edgeuse::p3::trim_same_parameter_deviation_bound
+         835   1.6%  solidcore_kernel::topology::edgeuse::p3::evaluate_binormal
+         832   1.6%  solidcore_blend::blend::fillet_executive::session::insertion::geometry::InsertionGeometry::face_curve_on_classify_mut
+         831   1.6%  solidcore_kernel::query::face::p2::curve_on_classify_body,solidcore_blend::blend::fillet_executive::session::insertion::geometry::query::FaceObjectsM
+         830   1.6%  solidcore_kernel::intersect::curve_class::p7::classify_face_interval_on,solidcore_kernel::intersect::curve_class::p7::Mutable,ref_mut$ > > >
+         830   1.6%  solidcore_kernel::intersect::curve_class::p1::CurveClassification::classify_face_interval_mut,solidcore_kernel::query::face::p2::WithMadeTrimCurves,r
+         819   1.6%  solidcore_kernel::topology::face::p3::create_uv_trim_curves_body
+         813   1.5%  solidcore_kernel::query::curve_surface_gap::bound_trim_pair
+         804   1.5%  solidcore_kernel::intersect::curve_class::p7::impl$5::point_3d_classify,solidcore_kernel::query::face::p2::WithMadeTrimCurves,ref_mut$ > >
+         800   1.5%  solidcore_kernel::topology::edgeuse::p3::create_uv_trim_curve_fitted::closure$7
+         799   1.5%  solidcraft_smlib::core::with_body > >,solidcraft_smlib::core::convert::to_arrays::closure_env$0>
+         797   1.5%  solidcraft_smlib::core::convert::flat_from_brep
+         791   1.5%  solidcore_kernel::intersect::curve_class::p7::classify_face_interval_on,solidcore_kernel::intersect::curve_class::p7::Mutable,ref_mut$ > > >
+         791   1.5%  solidcore_kernel::intersect::curve_class::p1::CurveClassification::classify_face_interval_mut,solidcore_kernel::query::face::p2::WithMadeTrimCurves,r
+         788   1.5%  solidcore_kernel::query::curve_surface_gap::cone_residual::cone_net_residual_within
+         776   1.5%  rayon_core::sleep::Sleep::wake_any_threads
+         774   1.5%  rayon_core::sleep::Sleep::wake_specific_thread
+         772   1.5%  solidcraft_kernel_api::rigor::within_retry,enum2$ > > > > > >,solidcraft_kernel_solidcore::par::map_on_threads::closure$0::closure_env$0,enum2$ > > >
+         772   1.5%  solidcraft_kernel_api::rigor::with_rigor_told,enum2$ > > > > > >,solidcraft_kernel_solidcore::rigor::with_rigor::closure_env$0,enum2$ > > > > > >,sol
+         772   1.5%  solidcraft_kernel_api::heal_preference::within_held,enum2$ > > > > > >,solidcraft_kernel_solidcore::par::map_on_threads::closure$0::closure$0::closur
+         772   1.5%  solidcore_par::map::closure$2,enum2$ > > > > > >,solidcraft_kernel_solidcore::par::map_on_threads::closure_env$0,enum2$ > > > >,solidcraft_kernel_sol
+         770   1.5%  solidcore_kernel::surface::surface::p2::Surface::global_point_solve_in
+         770   1.5%  solidcore_kernel::surface::surface::p2::Surface::global_point_solve_face_tested
+         769   1.5%  solidcraft_smlib::stop::scoped,enum2$ > > > > > >,solidcraft_kernel_solidcore::par::map_on_threads::closure$0::closure$0::closure$0::closure$0::closu
+         769   1.5%  solidcraft_kernel_solidcore::validation::within,enum2$ > > > > > >,solidcraft_kernel_solidcore::par::map_on_threads::closure$0::closure$0::closure$0:
+         769   1.5%  solidcraft_kernel_solidcore::body::Body::conservative_bounds
+         768   1.5%  solidcore_kernel::mass::loop_area::area_sign
+         759   1.4%  solidcraft_smlib::core::convert::flat_to_brep_data
+         746   1.4%  solidcore_kernel::query::curve_surface_gap::cone_residual::bisect
+         746   1.4%  solidcore_kernel::query::curve_surface_gap::cone_residual::Setup::piece
+         746   1.4%  solidcore_kernel::intersect::curve_class::p7::impl$5::point_3d_classify,solidcore_kernel::query::face::p2::WithMadeTrimCurves,ref_mut$ > >
+         745   1.4%  solidcore_kernel::surface::surface::p7::approx_derivative_lengths
+         745   1.4%  solidcore_kernel::surface::cone::p1::cone_convert_uv_from_nurbs_to_step_exact
+         736   1.4%  solidcore_kernel::intersect::point_class::PointClassification::compute_point_parameters_mut
+         736   1.4%  solidcore_kernel::intersect::curve_class::p1::CurveClassification::set_point_class_parameters_mut
+         733   1.4%  solidcore_kernel::intersect::point_class::live_surface_global_point_solve
+         732   1.4%  solidcore_kernel::intersect::point_class::face_tested_point_solve
+         730   1.4%  solidcore_kernel::intersect::point_class::live_surface_global_point_solve::closure$1
+         730   1.4%  solidcore_kernel::intersect::point_class::live_face_fast_drop_test
+         730   1.4%  rayon_core::job::impl$6::execute > >,solidcore_kernel::mass::integrator::properties::strip_pieces::closure_env$1,solidcore_kernel::mass::integrator::
+         714   1.4%  rayon_core::scope::ScopeBase::execute_job_closure > >,solidcore_kernel::mass::integrator::properties::strip_pieces::closure_env$1,solidcore_kernel::m
+         697   1.3%  solidcore_kernel::topology::face::p4::has_seam_problem_in_brep_mut >
+         697   1.3%  solidcore_kernel::topology::brep::validation::assert_valid::face::face_seams
+         696   1.3%  solidcore_ops::eval_curve::ExactCurve::read
+         692   1.3%  solidcore_kernel::mass::loop_area::loop_area_sign
+         692   1.3%  solidcore_kernel::curve::curve::p2::Curve::evaluate_point
+         680   1.3%  solidcore_kernel::mass::loop_area::area_sign::closure$2
+         680   1.3%  solidcore_kernel::heal::face_props::FaceProps::set_props_stage2_with,solidcore_kernel::topology::face::p4::BrepSeamObjects,ref_mut$ > >
+         676   1.3%  solidcore_kernel::curve::ellipse::p2::PolarConversion::convert_to_polar_parameter
+         675   1.3%  solidcore_kernel::nurbs::srf_basic::Surface::basis_derivs
+         673   1.3%  solidcore_kernel::surface::surface::p2::Surface::is_on_seam
+         670   1.3%  solidcore_kernel::nurbs::srf_basic::Surface::basis_derivs_n
+         669   1.3%  solidcore_kernel::topology::edgeuse::p1::calc_max_edge_face_gap
+         666   1.3%  solidcore_blend::blend::fillet_geom::p1::point_3d_classify
+         662   1.3%  solidcore_kernel::intersect::topology_solver::p1::cylinder_ray_solutions >
+         661   1.3%  solidcore_kernel::nurbs::nurbs_crv::crv_eval
+         659   1.3%  solidcore_kernel::topology::shell::ray_fire_inner,solidcore_kernel::query::brep::BrepQuery>
+         649   1.2%  solidcore_kernel::query::edge::calculate_tight_bounding_box
+         648   1.2%  solidcore_kernel::topology::edgeuse::p3::normalized_evaluate
+         648   1.2%  solidcore_kernel::geom::content::Digest::u64
+         645   1.2%  solidcore_kernel::curve::curve::p2::Curve::calculate_tight_bounding_box
+         645   1.2%  rayon_core::registry::in_worker,rayon::iter::map::MapConsumer >,enum2$ > > >,solidcore_tess::par::map::closure_env$0 >,solidcore_tess::mesher::prepar
+         645   1.2%  rayon_core::join::join_context::closure$0,rayon::iter::map::MapConsumer >,enum2$ > > >,solidcore_tess::par::map::closure_env$0 >,solidcore_tess::mesh
+         642   1.2%  solidcore_kernel::intersect::topology_solver::p1::TopologySolver::shape_point_solve >
+         635   1.2%  solidcraft_smlib::core::call::ops_as,array$ >,solidcraft_smlib::core::measure::bounds::closure_env$1>
+         635   1.2%  solidcraft_smlib::Brep::bounds
+         635   1.2%  solidcore_ops::session::read_body
+         635   1.2%  solidcore_ops::body::Body::bounds
+         634   1.2%  solidcore_kernel::query::brep::ray::live::solve_mutable_ray
+         632   1.2%  solidcore_kernel::query::brep::calculate_tight_bounding_box >
+         632   1.2%  solidcore_kernel::query::api_queries::brep_bounding_box
+         631   1.2%  solidcore_kernel::surface::surface::p2::Surface::drop_curve
+         622   1.2%  solidcore_kernel::surface::surface::p2::Surface::drop_curve_base_in
+         612   1.2%  solidcraft_feature_weld::weld_seam::sub
+         609   1.2%  solidcore_kernel::topology::face::p4::has_seam_problem_mut::closure$1,solidcore_kernel::topology::face::p4::BrepSeamObjects,ref_mut$ > >
+         605   1.1%  solidcore_kernel::topology::face::p4::classify_seam,solidcore_kernel::topology::face::p4::BrepSeamObjects,ref_mut$ > >
+         602   1.1%  solidcore_kernel::mass::integrator::properties::nearest_on_edge
+         601   1.1%  solidcore_kernel::heal::stitch::p2::find_and_set_infinite_region_with_identity
+         600   1.1%  solidcore_kernel::surface::surface::p2::Surface::evaluate_point
+         598   1.1%  solidcore_kernel::query::face::p2::curve_on_classify_body,solidcore_kernel::topology::face::p4::WithSeam,ref_mut$ > >,enum2$ > >
+         595   1.1%  solidcore_kernel::nurbs::math::float_op_is_bad
+         593   1.1%  solidcore_kernel::topology::brep::p3::brep_copy_into
+         587   1.1%  solidcore_blend::blend::fillet_executive::session::FilletSession::finish_merge
+         587   1.1%  solidcore_blend::blend::fillet_executive::p3::FilletExecutive::finish_merged_fillet,solidcore_blend::blend::fillet_executive::session::finish::Finish
+         583   1.1%  solidcore_kernel::surface::surface::p2::Surface::is_singularity_with_poles
+         583   1.1%  solidcore_kernel::nurbs::nurbs_crv::basis_derivs_into
+         582   1.1%  solidcore_kernel::topology::brep::validation::assert_valid::edge::edge
+         578   1.1%  solidcore_kernel::query::brep::ray::live::BrepFaceServices::classify
+         574   1.1%  solidcore_kernel::topology::face::p3::loop_orientation_3d
+         573   1.1%  solidcore_blend::blend::fillet_executive::session::impl$30::shrink_actual_face
+         573   1.1%  solidcore_blend::blend::fillet_executive::p3::FilletExecutive::shrink_fillet_faces,solidcore_blend::blend::fillet_executive::session::SessionObjects>
+         569   1.1%  solidcore_kernel::topology::edgeuse::p1::max_gap_sample_at
+         569   1.1%  solidcore_kernel::topology::brep::p3::api_brep_copy_mapped
+         569   1.1%  solidcore_kernel::heal::gap::GapFunction::build_sample_set
+         567   1.1%  rayon_core::registry::in_worker >,rayon::iter::map::MapConsumer > > >,solidcore_tess::par::map::closure_env$0,solidcore_tess::mesher::edges::Nodes,so
+         567   1.1%  rayon_core::join::join_context::closure$0 >,rayon::iter::map::MapConsumer > > >,solidcore_tess::par::map::closure_env$0,solidcore_tess::mesher::edges
+         565   1.1%  solidcore_kernel::query::brep::ray::live::impl$8::lend_surface_cache
+         565   1.1%  solidcore_kernel::query::brep::ray::live::BrepFaceServices::lend
+         563   1.1%  solidcore_kernel::topology::trimming_tools::check_face
+         562   1.1%  solidcore_kernel::topology::proto_topology::p1::proto::ProtoTopologyManager::update_faces
+         552   1.0%  solidcore_kernel::heal::gap::GapFunction::evaluate
+         547   1.0%  solidcore_kernel::topology::brep::p10::make_topology_from_data
+         547   1.0%  solidcore_kernel::topology::brep::p10::make_topology
+         542   1.0%  solidcore_kernel::topology::edgeuse::p1::max_edge_face_gap
+         539   1.0%  solidcore_kernel::query::loop::contains_uv_point_with_topology
+         533   1.0%  solidcore_blend::blend::fillet_geom::p1::FaceDomains::get
+         532   1.0%  solidcore_kernel::topology::face::p1::calculate_uv_domain_from_uv_trim_curves
+         532   1.0%  solidcore_blend::blend::fillet_geom::p1::face_trim_domain
+         530   1.0%  solidcore_kernel::geom::check_memo::update_pair_digest
+         528   1.0%  solidcore_kernel::surface::cone::p1::Cone::evaluate_step_into
+         525   1.0%  solidcore_kernel::mass::loop_moments::projected_area_sign
+         525   1.0%  solidcore_kernel::intersect::curve_class::p1::CurveClassification::intersect_vertices_in,solidcore_kernel::intersect::curve_class::p5::Mutable > > >
+         523   1.0%  solidcraft_kernel_solidcore::blend::blend_edges
+         523   1.0%  solidcore_kernel::surface::surface::p2::Surface::drop_point
+         521   1.0%  solidcore_kernel::surface::cone::p1::Cone::evaluate_point
+         518   1.0%  crossbeam_epoch::internal::Global::collect
+         517   1.0%  solidcore_kernel::heal::gap::GapFunction::evaluate_to_surface
+         517   1.0%  solidcore_blend::blend::fillet_executive::session::impl$29::creation_ball_is_regular
+         517   1.0%  solidcore_blend::blend::fillet_executive::session::ball_regular::ball_is_regular
+         517   1.0%  solidcore_blend::blend::fillet_executive::p3::FilletExecutive::refuse_irregular_balls,solidcore_blend::blend::fillet_executive::session::SessionObjec
+         517   1.0%  crossbeam_epoch::internal::Global::try_advance
+         515   1.0%  solidcore_kernel::topology::brep::p9::brep_ray_fire >
+         515   1.0%  solidcore_kernel::query::brep::BrepQuery::ray_fire_live
+         512   1.0%  solidcore_kernel::query::brep::ray::live::BrepFaceServices::cache
+         511   1.0%  solidcore_kernel::topology::vertexuse::is_on_seam
+         509   1.0%  solidcore_kernel::query::loop::edge_use_hull
+         508   1.0%  solidcore_kernel::surface::plane::p1::Plane::evaluate
+         502   1.0%  solidcore_kernel::surface::surface::p2::Surface::evaluate_simple
+         501   1.0%  solidcore_kernel::nurbs::nurbs_crv::get_knots
+         499   0.9%  rayon_core::job::impl$4::execute,solidcore_tess::stats::PlanStats>,enum2$ > > >,rayon::iter::plumbing::bridge_producer_consumer::helper::closure_env$
+         497   0.9%  solidcore_kernel::surface::surface::p2::Surface::clone_for_evaluation_depth
+         493   0.9%  solidcore_kernel::topology::brep::p9::drop_edge_curve_in_face
+         493   0.9%  solidcore_kernel::surface::surface::p2::Surface::drop_point_fast
+         493   0.9%  solidcore_kernel::surface::surface::p2::Surface::drop_curve_face_tested
+         489   0.9%  solidcraft_smlib::trace::scoped >,solidcraft_kernel_solidcore::par::map_on_threads::closure$0::closure$0::closure$0::closure$0::closure$0::closure_en
+         489   0.9%  solidcraft_smlib::stop::scoped >,solidcraft_kernel_solidcore::par::map_on_threads::closure$0::closure$0::closure$0::closure$0::closure$0::closure$0::
+         489   0.9%  solidcraft_kernel_solidcore::validation::within >,solidcraft_kernel_solidcore::par::map_on_threads::closure$0::closure$0::closure$0::closure$0::closu
+         489   0.9%  solidcraft_kernel_solidcore::par::map_on_threads,solidcraft_engine::schema::inspect::BodyMeasurement,solidcraft_engine::cmd::inspect::measure::closur
+         489   0.9%  solidcraft_kernel_solidcore::measure::measure
+         489   0.9%  solidcraft_kernel_solidcore::guard,solidcraft_engine::schema::inspect::BodyMeasurement,solidcraft_engine::step_delta::impl$0::take::closure_env$5> >
+         489   0.9%  solidcraft_kernel_api::watch::scoped >,solidcraft_kernel_solidcore::par::map_on_threads::closure$0::closure$0::closure$0::closure$0::closure_env$0,so
+         489   0.9%  solidcraft_kernel_api::rigor::within_retry >,solidcraft_kernel_solidcore::par::map_on_threads::closure$0::closure_env$0,solidcraft_engine::schema::in
+         489   0.9%  solidcraft_kernel_api::rigor::with_rigor_told >,solidcraft_kernel_solidcore::rigor::with_rigor::closure_env$0 >,solidcraft_kernel_solidcore::par::map
+         489   0.9%  solidcraft_engine::cmd::inspect::measure_sheet
+         489   0.9%  solidcraft_engine::cmd::inspect::measure_body
+         489   0.9%  solidcraft_engine::cmd::inspect::measure
+         489   0.9%  solidcraft_doc::eval::ModelBody::measure
+         489   0.9%  solidcore_par::map,enum2$ >,solidcraft_kernel_solidcore::par::map_on_threads::closure_env$0,solidcraft_engine::schema::inspect::BodyMeasurement,solid
+         488   0.9%  solidcore_kernel::topology::vertexuse::uv_point_in
+         484   0.9%  solidcore_kernel::topology::face::p3::uv_loop_orientation
+         480   0.9%  solidcore_kernel::geom::context::Context::with_notification_context > >,solidcore_blend::blend::fillet_executive::session::finish::impl$2::finish_do_
+         480   0.9%  solidcore_blend::blend::fillet_executive::session::finish::impl$2::finish_do_stitching
+         476   0.9%  solidcore_kernel::surface::surface::p2::Surface::drop_curve_base_in
+         476   0.9%  solidcore_blend::blend::fillet_solver::p1::FilletSolver::setup_offset_extension
+         473   0.9%  solidcore_blend::blend::fillet_executive::session::ball_regular::wedge_at
+         468   0.9%  solidcore_kernel::topology::brep::p2::ray_fire_with_bbox_and_solver,solidcore_kernel::query::brep::impl$12::ray_fire_live::closure_env$0>
+         466   0.9%  solidcore_kernel::mass::loop_moments::enclose_loop_moments::closure$3
+         465   0.9%  solidcore_kernel::topology::brep::validation::assert_valid::edge::edgeuse
+         457   0.9%  solidcore_kernel::topology::brep::p7::make_face_transfer_attempt_with_state
+         456   0.9%  solidcore_kernel::query::brep::ray::face_surface_cache
+         456   0.9%  solidcore_blend::blend::fillet_executive::session::insertion::impl$3::change_corner
+         455   0.9%  solidcraft_kernel_solidcore::body::Body::smlib
+         454   0.9%  solidcore_kernel::mass::loop_moments::cell_integrals
+         451   0.9%  solidcore_kernel::curve::ellipse::p2::Ellipse::step_inversion
+         449   0.9%  solidcore_kernel::intersect::curve_class::p7::classify_face_interval_on,solidcore_kernel::intersect::curve_class::p7::Mutable,ref_mut$ > > >
+         449   0.9%  solidcore_kernel::intersect::curve_class::p1::CurveClassification::classify_face_interval_mut,solidcore_kernel::query::face::p2::WithMadeTrimCurves,r
+         447   0.8%  solidcore_kernel::topology::brep::p6::make_face_topology_transfer_attempt_with_state
+         445   0.8%  solidcore_kernel::primitive::primitive_creation::p1::primitives::with_face_env,solidcore_kernel::primitive::primitive_creation::p1::primitives::plana
+         445   0.8%  solidcore_kernel::nurbs::srf_nurb::univariate_first
+         440   0.8%  solidcore_kernel::nurbs::b_spline_curve::p1::BSplineCurve::calculate_bounding_box_onto
+         439   0.8%  solidcore_kernel::surface::trim_srf_cache::TrimSrfCache::build_tree_with_face >
+         439   0.8%  solidcore_kernel::surface::trim_srf_cache::TrimSrfCache::build_tree_in >
+         438   0.8%  solidcore_kernel::topology::loopuse::is_missing_seam_at_vertices
+         438   0.8%  solidcore_kernel::curve::length_bound::Span::of
+         436   0.8%  solidcore_kernel::topology::brep::p3::copy_brep
+         435   0.8%  solidcore_kernel::topology::brep::p3::with_caller_identities,solidcore_kernel::topology::brep::p3::copy_brep::closure_env$0>
+         435   0.8%  solidcore_convert::curve
+         433   0.8%  solidcore_kernel::surface::surface::p2::Surface::local_curve_intersect
+         432   0.8%  solidcore_kernel::intersect::curve_class::p7::impl$5::point_3d_classify,solidcore_kernel::query::face::p2::WithMadeTrimCurves,ref_mut$ > >
+         431   0.8%  solidcore_kernel::topology::brep::p8::create_planar_faces_with_3d_curves_and_edges
+         431   0.8%  solidcore_convert::curve_inner
+         430   0.8%  solidcore_kernel::surface::surf_of_revolution::p1::SurfOfRevolution::drop_point_fast_using >
+         428   0.8%  solidcore_kernel::topology::brep::p7::make_face_attempt_with_state
+         422   0.8%  solidcore_kernel::nurbs::srf_basic::Surface::rational_basis_derivs >
+         422   0.8%  solidcore_kernel::nurbs::b_spline_curve::p1::impl$6::content
+         413   0.8%  solidcore_kernel::surface::trim_srf_cache::TrimSrfCache::get_tree_with_face >
+         407   0.8%  solidcore_kernel::boolean::merge::p4::arena_pair::impl$15::face_trim_uv_domain
+         402   0.8%  solidcraft_kernel_solidcore::blend::smooth_picks
+         402   0.8%  solidcraft_doc::eval::without_smooth
+         402   0.8%  solidcore_kernel::nurbs::b_spline_curve::p1::BSplineCurve::knots
+         401   0.8%  solidcore_kernel::nurbs::nurbs_crv::basis_eval_into
+         397   0.8%  solidcore_kernel::topology::brep::p3::merge_brep_in
+         394   0.7%  solidcore_kernel::topology::brep::p3::brep_copy
+         390   0.7%  solidcore_kernel::topology::vertexuse::compute_uv_sector
+         390   0.7%  solidcore_kernel::intersect::surface_drop_lib::p3::uv_curve_gap
+         384   0.7%  solidcore_kernel::surface::surface::p2::SurfaceEval::eval
+         384   0.7%  solidcore_kernel::boolean::merge::p1::boolean_post_process_with_notifications
+         383   0.7%  solidcore_kernel::topology::edge::is_topological_with
+         383   0.7%  solidcore_kernel::curve::crv_on_surf::CrvOnSurf::surface_curve_max_distance_between
+         378   0.7%  solidcore_kernel::curve::crv_on_surf::CrvOnSurf::eval_dist_and_dev
+         378   0.7%  cad_geom::vector::unit
+         373   0.7%  solidcore_kernel::curve::ellipse::p2::set_up_polar_conversion
+         373   0.7%  solidcore_kernel::curve::curve::p2::Curve::calculate_bounding_box
+         372   0.7%  solidcraft_kernel_solidcore::smlib_sweeps::imp::body_of
+         371   0.7%  solidcraft_smlib::export::outer_is_clockwise
+         369   0.7%  solidcore_kernel::nurbs::crv_basic::impl$7::content
+         364   0.7%  solidcore_kernel::topology::brep::p8::with_editing
+         361   0.7%  solidcraft_kernel_solidcore::native::body_from_smlib
+         361   0.7%  solidcore_kernel::surface::surface_point_solve::p1::eval_value
+         354   0.7%  solidcraft_kernel_solidcore::body::Body::each_edge
+         354   0.7%  solidcraft_doc::eval::impl$1::blend_edge_lines::closure$0
+         354   0.7%  solidcraft_doc::eval::ModelBody::blend_edge_lines
+         353   0.7%  solidcore_kernel::topology::vertex::inside_face
+         353   0.7%  solidcore_kernel::topology::face::p2::normalized_evaluate_uv
+         350   0.7%  solidcore_kernel::topology::brep::validation::assert_valid::vertex::vertex
+         349   0.7%  solidcore_kernel::topology::brep::p9::classify_with_retries
+         345   0.7%  solidcore_blend::blend::fillet_executive::p3::FilletExecutive::build_fillet_faces,solidcore_blend::blend::fillet_executive::session::SessionObjects>
+         344   0.7%  solidcore_kernel::surface::surface::p2::Surface::evaluate_normal
+         344   0.7%  solidcore_kernel::geom::check_memo::update_pair_digest::closure$0
+         344   0.7%  solidcore_kernel::boolean::merge::p4::kernel_adapter::impl$9::post_process
+         342   0.6%  solidcore_kernel::surface::surface::p2::Surface::local_point_solve
+         341   0.6%  solidcore_kernel::topology::vertexuse::is_sector_missing_seam
+         341   0.6%  solidcore_kernel::topology::brep::p9::sync_face_cache
+         340   0.6%  solidcore_kernel::surface::surface::p7::base_evaluate_normal
+         340   0.6%  solidcore_kernel::intersect::curve_class::p7::classify_face_interval_on,solidcore_kernel::intersect::curve_class::p7::Mutable,ref_mut$,ref_mut$ > >,e
+         340   0.6%  solidcore_kernel::intersect::curve_class::p1::CurveClassification::classify_face_interval_mut,solidcore_kernel::query::face::p2::WithMadeTrimCurves,r
+         339   0.6%  solidcore_kernel::surface::surface_point_solve::p1::SurfPtSolveStepper::eval
+         338   0.6%  solidcore_kernel::curve::ellipse::p2::impl$5::content
+         337   0.6%  solidcore_kernel::intersect::curve_class::p7::impl$5::find_vertex_sector,solidcore_kernel::query::face::p2::WithMadeTrimCurves,ref_mut$,ref_mut$ > >,
+         333   0.6%  solidcore_kernel::topology::vertexuse::local_point_solve
+         333   0.6%  solidcore_kernel::surface::surface_point_solve::p3::impl$2::local_point_solve_1::closure$0
+         331   0.6%  solidcraft_smlib::core::convert::analytic_of_nurbs
+         331   0.6%  solidcore_kernel::topology::edge::is_seam
+         328   0.6%  solidcraft_kernel_solidcore::body::edge_mid_length
+         328   0.6%  solidcore_ops::session::run >,enum2$ > >,solidcore_ops::curve::samples_at_fractions::closure_env$2>
+         328   0.6%  solidcore_ops::curve::samples_at_fractions
+         328   0.6%  solidcore_kernel::query::api_queries::curve_samples_at_fractions
+         327   0.6%  solidcraft_kernel_solidcore::topo::merged_topology
+         327   0.6%  solidcore_kernel::surface::surf_of_revolution::p1::SurfOfRevolution::clone_for_evaluation

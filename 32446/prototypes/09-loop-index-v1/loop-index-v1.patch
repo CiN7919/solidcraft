@@ -1,0 +1,227 @@
+diff --git a/solidcore/crates/solidcore-kernel/src/query/face.rs b/solidcore/crates/solidcore-kernel/src/query/face.rs
+index 1d30a017bc..662ba15619 100644
+--- a/solidcore/crates/solidcore-kernel/src/query/face.rs
++++ b/solidcore/crates/solidcore-kernel/src/query/face.rs
+@@ -16,6 +16,7 @@
+ pub(crate) mod bounds_memo;
+ pub mod p1;
+ pub mod p2;
++pub(crate) mod loop_index_proto;
+ pub mod p3;
+ pub mod p4;
+ 
+diff --git a/solidcore/crates/solidcore-kernel/src/query/face/p2.rs b/solidcore/crates/solidcore-kernel/src/query/face/p2.rs
+index 7d88b3b2b9..e67cc36c96 100644
+--- a/solidcore/crates/solidcore-kernel/src/query/face/p2.rs
++++ b/solidcore/crates/solidcore-kernel/src/query/face/p2.rs
+@@ -1359,6 +1359,52 @@ fn point_classify_with_topology(
+ 
+     // arrive here when PointClassify by TrimSrfCache failed or when bTgtLoopsOnly
+ 
++    // LOCAL PROTOTYPE #32446: classify against the loops whose box may hold the point
++    if !tgt_loops_only && !super::loop_index_proto::BYPASS.with(std::cell::Cell::get) {
++        let mode = super::loop_index_proto::mode();
++        if mode != 0 {
++            let at = match b.face(f)?.surface.as_ref() {
++                Some(s) => ignored(s.evaluate_1st_derivatives(k, uv, false, false))?.map(|(p, _, _)| p),
++                None => None,
++            };
++            if let Some(p) = at {
++                super::loop_index_proto::stat(0);
++                let tol = max2(face_tolerance, pc.tolerance());
++                if let Some(cands) = super::loop_index_proto::candidates(k, b, f, p, tol)? {
++                    super::loop_index_proto::stat(1);
++                    let o = PointClassifyOptions {
++                        tgt_loops_only: true,
++                        tgt_loops: Some(&cands),
++                        ..PointClassifyOptions::default()
++                    };
++                    if mode == 1 {
++                        return point_classify_with_topology(k, b, f, uv, pc, o, prepared_cache, None);
++                    }
++                    let mut idx = *pc;
++                    let got = point_classify_with_topology(k, b, f, uv, &mut idx, o, prepared_cache, None);
++                    super::loop_index_proto::BYPASS.with(|c| c.set(true));
++                    let full = point_classify_with_topology(
++                        k,
++                        b,
++                        f,
++                        uv,
++                        pc,
++                        PointClassifyOptions::default(),
++                        prepared_cache,
++                        vertex_index,
++                    );
++                    super::loop_index_proto::BYPASS.with(|c| c.set(false));
++                    let full_ok = full.is_ok();
++                    if got.is_ok() != full_ok || (full_ok && idx != *pc) {
++                        super::loop_index_proto::stat(4);
++                        eprintln!("LOOPIDX MISMATCH {f:?} idx {got:?} {idx:?} full {pc:?}");
++                    }
++                    return full;
++                }
++            }
++        }
++    }
++
+     // init
+     pc.set_class_object(PointClassType::Unknown, None);
+ 
+diff --git a/solidcore/crates/solidcore-kernel/src/topology/loop_index_proto.rs b/solidcore/crates/solidcore-kernel/src/topology/loop_index_proto.rs
+new file mode 100644
+--- /dev/null
++++ b/solidcore/crates/solidcore-kernel/src/topology/loop_index_proto.rs
+@@ -0,0 +1,153 @@
++//! LOCAL PROTOTYPE (#32446), never committed: the inner loops of a plane face whose box may
++//! hold a point, from a per-face cache of each loop use's 3D box. `SC_LOOPIDX`: 0 off, 1 use the
++//! candidates, 2 shadow (classify both ways, count differences).
++#![allow(clippy::all, clippy::pedantic, clippy::nursery, clippy::restriction)]
++
++use std::cell::{Cell, RefCell};
++use std::collections::BTreeMap;
++
++use crate::error::Result;
++use crate::geom::extent3d::Extent3d;
++use crate::kernel::Kernel;
++use crate::math::Point3;
++use crate::surface::surface::SurfaceKind;
++use crate::topology::{Brep, FaceId, LoopId, LoopuseId};
++
++type Boxes = BTreeMap<LoopuseId, Option<(Extent3d, LoopId)>>;
++
++thread_local! {
++    static MODE: Cell<Option<u8>> = const { Cell::new(None) };
++    pub(crate) static BYPASS: Cell<bool> = const { Cell::new(false) };
++    static IDX: RefCell<BTreeMap<(usize, FaceId), Boxes>> = RefCell::new(BTreeMap::new());
++    static STATS: Cell<[u64; 5]> = const { Cell::new([0; 5]) };
++}
++
++pub(crate) fn mode() -> u8 {
++    MODE.with(|m| {
++        if let Some(v) = m.get() {
++            return v;
++        }
++        let v = std::env::var("SC_LOOPIDX")
++            .ok()
++            .and_then(|s| s.parse().ok())
++            .unwrap_or(0);
++        m.set(Some(v));
++        v
++    })
++}
++
++/// 0 queries, 1 used, 2 several inner hits, 3 no index (not a plane, few loops), 4 mismatches.
++pub(crate) fn stat(i: usize) {
++    STATS.with(|s| {
++        let mut a = s.get();
++        if let Some(x) = a.get_mut(i) {
++            *x += 1;
++        }
++        s.set(a);
++        if i == 0 && a[0] % 5000 == 0 || i == 4 {
++            eprintln!(
++                "LOOPIDX queries {} used {} multi {} none {} mismatch {}",
++                a[0], a[1], a[2], a[3], a[4]
++            );
++        }
++    });
++}
++
++const REQ: crate::nurbs::b_spline_curve::BoundingBoxRequest =
++    crate::nurbs::b_spline_curve::BoundingBoxRequest {
++        normal: true,
++        pseudo: false,
++        polar: false,
++    };
++
++fn loop_box(k: &Kernel, b: &Brep, lu: LoopuseId) -> Result<Option<(Extent3d, LoopId)>> {
++    let Some(l) = b.loopuse(lu)?.loop_ else {
++        return Ok(None);
++    };
++    let mut bx = Extent3d::new();
++    let mut tol: f64 = 0.0;
++    for e in crate::topology::loopuse::loop_edges(b, l)? {
++        let Some(e) = e else { return Ok(None) };
++        let edge = b.edge(e)?;
++        tol = tol.max(edge.tolerance);
++        let boxes = crate::query::edge::calculate_bounding_box(k, b, e, REQ, false)?;
++        let Some(n) = boxes.normal else { return Ok(None) };
++        if !n.is_defined() {
++            return Ok(None);
++        }
++        bx = if bx.is_defined() { bx.union(&n) } else { n };
++        for v in crate::topology::edge::vertices(b, e, None)?.into_iter().flatten() {
++            let vx = b.vertex(v)?;
++            tol = tol.max(vx.tolerance);
++            bx.add_point(vx.point);
++        }
++    }
++    if !bx.is_defined() {
++        return Ok(None);
++    }
++    bx.expand_absolute(tol);
++    Ok(Some((bx, l)))
++}
++
++/// The outer loop and the one inner loop whose box holds `p` within `tol`, or `None` for the
++/// full walk.
++pub(crate) fn candidates(
++    k: &Kernel,
++    b: &Brep,
++    f: FaceId,
++    p: Point3,
++    tol: f64,
++) -> Result<Option<Vec<LoopId>>> {
++    let face = b.face(f)?;
++    let Some(s) = face.surface.as_ref() else {
++        stat(3);
++        return Ok(None);
++    };
++    if !matches!(s.kind_with_nurb(k)?, SurfaceKind::Plane(_)) {
++        stat(3);
++        return Ok(None);
++    }
++    let Some(fu) = face.faceuse else {
++        stat(3);
++        return Ok(None);
++    };
++    let list = b.faceuse(fu)?.loopuses.clone();
++    if list.len() < 8 {
++        stat(3);
++        return Ok(None);
++    }
++    let key = (b as *const Brep as usize, f);
++    IDX.with(|idx| {
++        let mut idx = idx.borrow_mut();
++        let m = idx.entry(key).or_default();
++        let mut out = Vec::new();
++        let mut inner = 0;
++        for (i, &lu) in list.iter().enumerate() {
++            let entry = match m.get(&lu) {
++                Some(e) => *e,
++                None => {
++                    let e = loop_box(k, b, lu)?;
++                    m.insert(lu, e);
++                    e
++                }
++            };
++            let Some((bx, l)) = entry else {
++                stat(3);
++                return Ok(None);
++            };
++            if i == 0 {
++                out.push(l);
++                continue;
++            }
++            if bx.contains_point(p, tol) {
++                inner += 1;
++                out.push(l);
++            }
++        }
++        if inner > 1 {
++            stat(2);
++            return Ok(None);
++        }
++        Ok(Some(out))
++    })
++}

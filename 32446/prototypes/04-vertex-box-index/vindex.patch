@@ -1,0 +1,323 @@
+diff --git a/solidcore/crates/solidcore-kernel/src/query/brep/ray.rs b/solidcore/crates/solidcore-kernel/src/query/brep/ray.rs
+index 4332a75618..6909d456fb 100644
+--- a/solidcore/crates/solidcore-kernel/src/query/brep/ray.rs
++++ b/solidcore/crates/solidcore-kernel/src/query/brep/ray.rs
+@@ -182,7 +182,8 @@ fn prepare_surface_cache(
+ /// Not upstream (#28544): what a face's trimmed cache was built against, as
+ /// [`FaceBuildMarks::of`] reads it: the trim each of its edge uses reads (its own or its
+ /// mate's, by [`Curve::geometry_mark`]) and the tolerances of the face and of its edges
+-/// and vertices. Another face's UV trim pass can rewrite the trims of this face's
++/// and vertices, and the points of its vertices (also of a vertex loop's), so that a
++/// face vertex index kept with the cache holds while the marks do (#6478). Another face's UV trim pass can rewrite the trims of this face's
+ /// edge uses after its cache was built (a trim made on an edge use edits the other
+ /// uses' trims of its edge); a kept cache whose marks no longer hold answers for trims
+ /// the B-rep no longer has, and is built again ([`FaceBuildMarks::hold`]).
+@@ -201,8 +202,10 @@ impl FaceBuildMarks {
+     pub(super) fn of(b: &Brep, face: FaceId) -> Result<Self> {
+         let mut trims = Vec::new();
+         let mut tolerances = vec![b.face(face)?.tolerance.to_bits()];
+-        Self::read(b, face, |eu, trim, tolerance| {
+-            trims.push((eu, trim.map(Curve::geometry_mark)));
++        Self::read(b, face, |use_, tolerance| {
++            if let Some((eu, trim)) = use_ {
++                trims.push((eu, trim.map(Curve::geometry_mark)));
++            }
+             tolerances.extend(tolerance);
+         })?;
+         Ok(Self { trims, tolerances })
+@@ -218,18 +221,20 @@ impl FaceBuildMarks {
+             return Ok(false);
+         }
+         let (mut at, mut tol_at, mut same) = (0, 1, true);
+-        Self::read(b, face, |eu, trim, tolerance| {
++        Self::read(b, face, |use_, tolerance| {
+             if !same {
+                 return;
+             }
+-            same = match (self.trims.get(at), trim) {
+-                (Some((kept, None)), None) => *kept == eu,
+-                (Some((kept, Some(mark))), Some(trim)) => {
+-                    *kept == eu && trim.has_geometry_mark(mark)
+-                }
+-                _ => false,
+-            };
+-            at += 1;
++            if let Some((eu, trim)) = use_ {
++                same = match (self.trims.get(at), trim) {
++                    (Some((kept, None)), None) => *kept == eu,
++                    (Some((kept, Some(mark))), Some(trim)) => {
++                        *kept == eu && trim.has_geometry_mark(mark)
++                    }
++                    _ => false,
++                };
++                at += 1;
++            }
+             for t in tolerance {
+                 same = same && self.tolerances.get(tol_at) == Some(&t);
+                 tol_at += 1;
+@@ -238,14 +243,39 @@ impl FaceBuildMarks {
+         Ok(same && at == self.trims.len() && tol_at == self.tolerances.len())
+     }
+ 
+-    /// Each edge use of the face's upward loop uses, with the trim it reads and the
+-    /// tolerances of its edge and start vertex.
++    /// Each edge use of the face's upward loop uses, with the trim it reads, the
++    /// tolerances of its edge and start vertex and the start vertex's point; and each
++    /// vertex loop use's vertex tolerance and point, with no edge use.
+     fn read(
+         b: &Brep,
+         face: FaceId,
+-        mut each: impl FnMut(EdgeuseId, Option<&Curve>, [u64; 2]),
++        mut each: impl FnMut(Option<(EdgeuseId, Option<&Curve>)>, [u64; 5]),
+     ) -> Result<()> {
++        let vertex_marks = |vu: Option<crate::topology::VertexuseId>| -> Result<[u64; 4]> {
++            let vertex = match vu {
++                Some(vu) => crate::topology::vertexuse::vertex(b, vu)?,
++                None => None,
++            };
++            Ok(match vertex {
++                Some(v) => {
++                    let v = b.vertex(v)?;
++                    let p = v.point;
++                    [
++                        v.tolerance.to_bits(),
++                        p.x.to_bits(),
++                        p.y.to_bits(),
++                        p.z.to_bits(),
++                    ]
++                }
++                None => [0; 4],
++            })
++        };
+         for lu in crate::topology::face::p4::upward_loopuses(b, face, false, None)? {
++            if crate::topology::loopuse::is_vertex_loopuse(b, lu)? {
++                let [t, x, y, z] = vertex_marks(crate::topology::loopuse::vertexuse(b, lu)?)?;
++                each(None, [0, t, x, y, z]);
++                continue;
++            }
+             for eu in crate::topology::loopuse::edgeuses(b, lu, None, None)? {
+                 let (trim, _) = eu1::uv_trim_curve(b, eu)?;
+                 let record = b.edgeuse(eu)?;
+@@ -253,14 +283,8 @@ impl FaceBuildMarks {
+                     Some(e) => b.edge(e)?.tolerance.to_bits(),
+                     None => 0,
+                 };
+-                let vertex = match record.vertexuse {
+-                    Some(vu) => match crate::topology::vertexuse::vertex(b, vu)? {
+-                        Some(v) => b.vertex(v)?.tolerance.to_bits(),
+-                        None => 0,
+-                    },
+-                    None => 0,
+-                };
+-                each(eu, trim, [edge, vertex]);
++                let [t, x, y, z] = vertex_marks(record.vertexuse)?;
++                each(Some((eu, trim)), [edge, t, x, y, z]);
+             }
+         }
+         Ok(())
+diff --git a/solidcore/crates/solidcore-kernel/src/query/brep/ray/live.rs b/solidcore/crates/solidcore-kernel/src/query/brep/ray/live.rs
+index ee10548a69..1e0fa64136 100644
+--- a/solidcore/crates/solidcore-kernel/src/query/brep/ray/live.rs
++++ b/solidcore/crates/solidcore-kernel/src/query/brep/ray/live.rs
+@@ -38,7 +38,7 @@ use crate::kernel::Kernel;
+ use crate::math::{Point2, Point3};
+ use crate::query::brep::BrepIdentity;
+ use crate::query::face::p1::Point3dClassifyOptions;
+-use crate::query::face::p2::{point_classify_live, PointClassifyOptions};
++use crate::query::face::p2::{point_classify_live, FaceVertexIndex, PointClassifyOptions};
+ use crate::surface::surface::p1::{LentSurfaceCache, SurfaceSolveContext};
+ use crate::surface::surface::Surface;
+ use crate::surface::surface_cache::face_context::FaceQueries;
+@@ -203,11 +203,17 @@ impl KeptFaceCaches {
+     /// not, so each answers as the cache a build now would make.
+     pub fn retain_faces(&self, mut keep: impl FnMut(FaceId) -> bool) {
+         if let Some((key, mut caches)) = self.kept.take() {
+-            let FaceCaches { kept, lent, marks } = &mut caches;
++            let FaceCaches {
++                kept,
++                lent,
++                marks,
++                vertex_indexes,
++            } = &mut caches;
+             kept.retain(|&face, _| keep(face));
+             lent.retain(|face, _| kept.contains_key(face));
+             // (a dropped face's marks go with its cache: the next build marks it afresh)
+             marks.retain(|face, _| kept.contains_key(face));
++            vertex_indexes.retain(|face, _| marks.contains_key(face));
+             self.kept.set(Some((key, caches)));
+         }
+     }
+@@ -261,7 +267,16 @@ impl KeptFaceCaches {
+             self.put(&key, caches, 0);
+             return Err(e);
+         }
+-        let res = point_classify_live(k, brep.into(), face, uv, pc, options, caches.get(&face));
++        let res = point_classify_live(
++            k,
++            brep.into(),
++            face,
++            uv,
++            pc,
++            options,
++            caches.get(&face),
++            None,
++        );
+         self.put(&key, caches, 0);
+         res
+     }
+@@ -695,6 +710,10 @@ pub struct FaceCaches {
+     /// What each kept cache was built against (#28544): a cache whose marks no longer
+     /// hold is dropped before it is read ([`FaceCaches::drop_if_stale`]).
+     marks: BTreeMap<FaceId, FaceBuildMarks>,
++    /// The vertex index of each face with marks (#6478): its vertices and their points
++    /// are those the marks were taken of while the marks hold, so a point
++    /// classification of the face searches it instead of listing every vertex.
++    vertex_indexes: BTreeMap<FaceId, Option<FaceVertexIndex>>,
+ }
+ 
+ impl FaceCaches {
+@@ -727,6 +746,7 @@ impl FaceCaches {
+         self.kept.clear();
+         self.lent.clear();
+         self.marks.clear();
++        self.vertex_indexes.clear();
+     }
+ 
+     /// Drops the face's kept cache, its lent copy and its marks when the face's trims or
+@@ -744,6 +764,7 @@ impl FaceCaches {
+                 self.kept.remove(&face);
+                 self.lent.remove(&face);
+                 self.marks.remove(&face);
++                self.vertex_indexes.remove(&face);
+             }
+         }
+         Ok(())
+@@ -756,9 +777,22 @@ impl FaceCaches {
+     /// Those of the topology reads.
+     fn mark_built(&mut self, b: &Brep, face: FaceId) -> Result<()> {
+         self.marks.insert(face, FaceBuildMarks::of(b, face)?);
++        self.vertex_indexes.remove(&face);
+         Ok(())
+     }
+ 
++    /// The vertex index of `face`, built on its first use, when the face has marks (its
++    /// index then holds while they do: [`FaceCaches::drop_if_stale`] drops both).
++    fn vertex_index(&mut self, b: &Brep, face: FaceId) -> Option<&FaceVertexIndex> {
++        if !self.marks.contains_key(&face) {
++            return None;
++        }
++        self.vertex_indexes
++            .entry(face)
++            .or_insert_with(|| FaceVertexIndex::new(b, face))
++            .as_ref()
++    }
++
+     /// The face's kept cache, to change in a test (its lent copy is dropped).
+     #[cfg(test)]
+     pub(crate) fn get_mut(&mut self, face: FaceId) -> Option<&mut SurfaceCache<CacheObject>> {
+@@ -955,7 +989,13 @@ impl<'a> BrepFaceServices<'a> {
+         };
+         let mut pc = PointClassification::new(src_tol);
+         self.drop_if_stale(face)?;
++        {
++            let brep = self.brep.try_borrow().map_err(borrow_conflict)?;
++            let mut caches = self.caches.try_borrow_mut().map_err(borrow_conflict)?;
++            caches.vertex_index(&brep, face);
++        }
+         let caches = self.caches.try_borrow().map_err(borrow_conflict)?;
++        let vertex_index = caches.vertex_indexes.get(&face).and_then(Option::as_ref).filter(|_| std::env::var_os("NO_VI").is_none()); /*LOCALPROBE*/
+         let status = point_classify_live(
+             k,
+             self.brep
+@@ -972,6 +1012,7 @@ impl<'a> BrepFaceServices<'a> {
+                 ..Default::default()
+             },
+             caches.get(&face),
++            vertex_index,
+         );
+         match status {
+             Err(
+diff --git a/solidcore/crates/solidcore-kernel/src/query/face/p1.rs b/solidcore/crates/solidcore-kernel/src/query/face/p1.rs
+index 420da8eb7a..71fb64f561 100644
+--- a/solidcore/crates/solidcore-kernel/src/query/face/p1.rs
++++ b/solidcore/crates/solidcore-kernel/src/query/face/p1.rs
+@@ -1534,6 +1534,7 @@ pub fn point_3d_classify_edit(
+                 .and_then(|l| l.trimmed.then_some(&mut l.cache)),
+         },
+         None,
++        None,
+     )?;
+ 
+     // PointClassify set the gap to that of the surface point; use the distance between
+diff --git a/solidcore/crates/solidcore-kernel/src/query/face/p2.rs b/solidcore/crates/solidcore-kernel/src/query/face/p2.rs
+index 7d88b3b2b9..3efdf6971b 100644
+--- a/solidcore/crates/solidcore-kernel/src/query/face/p2.rs
++++ b/solidcore/crates/solidcore-kernel/src/query/face/p2.rs
+@@ -1044,6 +1044,7 @@ pub(crate) fn point_classify_live(
+     pc: &mut PointClassification<EntityRef>,
+     opts: PointClassifyOptions<'_>,
+     cache: Option<&SurfaceCache<crate::topology::brep_cache::CacheObject>>,
++    vertex_index: Option<&FaceVertexIndex>,
+ ) -> Result<()> {
+     point_classify_with_topology(
+         k,
+@@ -1053,7 +1054,7 @@ pub(crate) fn point_classify_live(
+         pc,
+         opts,
+         cache,
+-        None,
++        vertex_index,
+     )
+ }
+ 
+@@ -1067,6 +1068,15 @@ pub(crate) struct FaceVertexIndex {
+     max_vertex_tol: f64,
+ }
+ 
++impl core::fmt::Debug for FaceVertexIndex {
++    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
++        f.debug_struct("FaceVertexIndex")
++            .field("face", &self.face)
++            .field("vertices", &self.vertices.len())
++            .finish_non_exhaustive()
++    }
++}
++
+ impl FaceVertexIndex {
+     /// The index of face `f`'s vertices; `None` when they cannot be listed (the
+     /// classification then lists them itself, and fails as it would).
+diff --git a/solidcore/crates/solidcore/tests/wr696_band_cuts.rs b/solidcore/crates/solidcore/tests/wr696_band_cuts.rs
+index ec10cdc7d3..d5e6dea1ba 100644
+--- a/solidcore/crates/solidcore/tests/wr696_band_cuts.rs
++++ b/solidcore/crates/solidcore/tests/wr696_band_cuts.rs
+@@ -323,6 +323,7 @@ fn chamfered_holed_plate(n: u32, side: f64) -> Kernel {
+         }
+     }
+     let edges: Vec<EdgeId> = rims.iter().map(|&q| pick(&k, &b, q)).collect();
++    let probe_t = std::time::Instant::now(); /*LOCALPROBE*/
+     k.work_counters.reset();
+     let mut session = FilletSession::new(&mut k, &mut b).unwrap();
+     session
+@@ -331,6 +332,7 @@ fn chamfered_holed_plate(n: u32, side: f64) -> Kernel {
+     let done = session.do_fillet(&mut k);
+     assert!(done.is_ok(), "{done:?}: {}", session.error_info().comment);
+     drop(session);
++    eprintln!("PROBE {n} chamfer ms {}", probe_t.elapsed().as_millis()); /*LOCALPROBE*/
+     let holes = f64::from(n * n);
+     let want =
+         side * side * 10.0 - holes * (PI * 4.0 * 10.0 + 0.125 * 2.0 * PI * (2.0 + 0.5 / 3.0));
+@@ -426,3 +428,14 @@ fn rolling_past_a_round_past_the_rim_over_the_opening_keeps_a_strip_of_the_bridg
+         "{v} vs closed form {closed}"
+     );
+ }
++
++// LOCAL PROBE (#32446), never committed
++#[test]
++#[ignore]
++fn probe_counts_by_holes() {
++    for n in [4, 8, 16] {
++        let t = std::time::Instant::now();
++        let k = chamfered_holed_plate(n, 8.0 * f64::from(n));
++        eprintln!("PROBE {n} ms {}", t.elapsed().as_millis());
++    }
++}

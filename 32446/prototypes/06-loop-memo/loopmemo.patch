@@ -1,0 +1,322 @@
+diff --git a/solidcore/crates/solidcore-kernel/src/kernel.rs b/solidcore/crates/solidcore-kernel/src/kernel.rs
+index 5eb23b5d8a..4b98303c74 100644
+--- a/solidcore/crates/solidcore-kernel/src/kernel.rs
++++ b/solidcore/crates/solidcore-kernel/src/kernel.rs
+@@ -157,6 +157,11 @@ pub struct Caches {
+     /// [`Self::uv_drop_memo`] is. Off when [`Kernel::memoize_curve_caches`] is false; clearing it
+     /// changes no result, only speed.
+     pub(crate) face_box_memo: Arc<Mutex<crate::query::face::bounds_memo::FaceBoxMemo>>,
++    /// Not upstream (#6478): what each loop use of a face gives a point classification
++    /// (`query::loop_memo::LoopMemo`), kept while none of the records it read is written.
++    /// Off when [`Kernel::memoize_curve_caches`] is false; clearing it changes no result,
++    /// only speed.
++    pub(crate) loop_memo: Arc<Mutex<crate::query::loop_memo::LoopMemo>>,
+     /// Not upstream (#18166): whether a lazily built UV trim raises its edge's tolerance by
+     /// the trim's proved distance from the edge (`topology::edgeuse::p3::trim_raise_distance`),
+     /// as it does by default, or by upstream's sampled distance, as a file's translation asks
+@@ -220,6 +225,7 @@ impl Default for Caches {
+             fit_gap_memo: Arc::default(),
+             uv_drop_memo: Arc::default(),
+             face_box_memo: Arc::default(),
++            loop_memo: Arc::default(),
+             prove_lazy_trim_raise: true,
+             hold_trim_raise: Cell::new(false),
+             refit_raising_trims: Cell::new(false),
+@@ -2489,6 +2495,14 @@ impl Kernel {
+         crate::query::face::bounds_memo::stats(self)
+     }
+ 
++    /// Diagnostic `(summaries, winding hulls)` worked out on this kernel's loop memo
++    /// (#6478): loop uses summarised for point classifications, and loop winding hulls
++    /// computed, kept by the memo or not. Work counts for tests.
++    #[must_use]
++    pub fn loop_memo_worked(&self) -> (u64, u64) {
++        crate::query::loop_memo::worked(self)
++    }
++
+     /// Diagnostic `(entries, hits, misses)` of the per-curve tight bounding-box memo (#25037).
+     #[must_use]
+     pub fn curve_box_memo_stats(&self) -> (usize, u64, u64) {
+diff --git a/solidcore/crates/solidcore-kernel/src/query.rs b/solidcore/crates/solidcore-kernel/src/query.rs
+index aa23251cdd..d1316a3db7 100644
+--- a/solidcore/crates/solidcore-kernel/src/query.rs
++++ b/solidcore/crates/solidcore-kernel/src/query.rs
+@@ -38,6 +38,7 @@ pub mod joint_offset;
+ pub mod like_features;
+ mod line_meeting;
+ pub mod r#loop;
++pub(crate) mod loop_memo;
+ pub mod normal;
+ pub mod offset_wall;
+ pub mod path_plane;
+diff --git a/solidcore/crates/solidcore-kernel/src/query/face/p2.rs b/solidcore/crates/solidcore-kernel/src/query/face/p2.rs
+index 7d88b3b2b9..fb74839e93 100644
+--- a/solidcore/crates/solidcore-kernel/src/query/face/p2.rs
++++ b/solidcore/crates/solidcore-kernel/src/query/face/p2.rs
+@@ -846,6 +846,41 @@ pub fn face_vertices(
+     crate::topology::face::p4::vertices(b, f, None, tgt_loops_only, tgt_loops)
+ }
+ 
++/// Not upstream (#6478): [`face_vertices`] of all loops of `f`, less those of each loop
++/// whose vertices all lie farther from `p` than the vertex test's tolerance
++/// ([`crate::query::loop_memo::LoopSummary::vertices_beyond`], with `tol` the larger of the
++/// face's and the classification's tolerance): the vertices the test can find at `p`, in
++/// [`face_vertices`] order, so its first match is the same. Where the memo cannot give a loop,
++/// [`face_vertices`] itself is returned (its errors included).
++fn near_face_vertices(
++    k: &Kernel,
++    b: &Brep,
++    f: FaceId,
++    p: Point3,
++    tol: f64,
++) -> Result<Vec<VertexId>> {
++    let mut out = Vec::new();
++    let Some(fu) = b.face(f)?.faceuse else {
++        return Ok(out);
++    };
++    for lu in eu1::faceuse_loopuses(b, fu, false, None)? {
++        let kept = crate::query::loop_memo::with_summary(k, b, lu, |s| {
++            if s.vertices_beyond(p, tol) {
++                Some(Vec::new())
++            } else {
++                s.vertices.clone()
++            }
++        })
++        .flatten();
++        match kept {
++            Some(vs) => out.extend(vs),
++            // a loop the memo cannot give: the whole list as before, errors included
++            None => return face_vertices(b, f, false, None),
++        }
++    }
++    Ok(out)
++}
++
+ /// A copy of `surface` with out-of-bounds evaluation enabled, when it is an
+ /// `SmBSplineSurface` (B-spline, plane, surface of revolution) without it; `None`
+ /// when nothing changes (`SmTemporaryChangeValue` on `GetOutOfBoundsEnabled()`).
+@@ -1392,6 +1427,9 @@ fn point_classify_with_topology(
+                 let pad = max2(max2(face_tolerance, index.max_vertex_tol), pc.tolerance());
+                 index.near(surf_pt, pad)
+             }
++            None if !tgt_loops_only && k.memoize_curve_caches => {
++                near_face_vertices(k, b, f, surf_pt, max2(face_tolerance, pc.tolerance()))?
++            }
+             None => face_vertices(b, f, tgt_loops_only, tgt_loops)?,
+         };
+         let mut searched = index.is_some();
+diff --git a/solidcore/crates/solidcore-kernel/src/query/loop.rs b/solidcore/crates/solidcore-kernel/src/query/loop.rs
+index 8bb9156079..c6a5cffc00 100644
+--- a/solidcore/crates/solidcore-kernel/src/query/loop.rs
++++ b/solidcore/crates/solidcore-kernel/src/query/loop.rs
+@@ -885,6 +885,7 @@ pub(crate) struct WindingHull {
+ impl WindingHull {
+     /// The hull of loop `l` of `b`, or `None` where the conditions above do not hold.
+     pub(crate) fn of(k: &Kernel, b: &Brep, l: LoopId) -> Option<Self> {
++        super::loop_memo::count_hull(k);
+         let lu = b.loop_(l).ok()?.loopuse?;
+         let fu = b.loopuse(lu).ok()?.faceuse?;
+         let f = b.faceuse(fu).ok()?.face?;
+@@ -1413,6 +1414,28 @@ impl WalkExclusion {
+     ///   parameters ([`drop_cannot_reach`]) and from the undefined point. Edge curves of
+     ///   other kinds (whose drops may answer from an analytic replacement) keep the walk.
+     pub(crate) fn excludes(&self, k: &Kernel, b: &Brep, l: LoopId) -> bool {
++        // (#6478) the loop's hull and walk edges as kept by the loop memo: the values
++        // read below, worked out once while none of their records is written
++        let lu = b.loop_(l).ok().and_then(|lp| lp.loopuse);
++        let kept = lu.and_then(|lu| {
++            super::loop_memo::with_summary(k, b, lu, |s| {
++                let Some(hull) = s.hull else {
++                    return false;
++                };
++                let Some(edges) = s.walk_edges.as_deref() else {
++                    return false;
++                };
++                hull.face == self.face
++                    && hull.excludes_by(self.uv, self.tol_uv)
++                    && edges.iter().all(|&e| {
++                        b.edge(e)
++                            .is_ok_and(|edge| drop_cannot_reach(edge, self.point))
++                    })
++            })
++        });
++        if let Some(kept) = kept {
++            return kept;
++        }
+         let Some(hull) = WindingHull::of(k, b, l) else {
+             return false;
+         };
+diff --git a/solidcore/crates/solidcore-kernel/src/topology.rs b/solidcore/crates/solidcore-kernel/src/topology.rs
+index af6c94b412..29a9e81aa2 100644
+--- a/solidcore/crates/solidcore-kernel/src/topology.rs
++++ b/solidcore/crates/solidcore-kernel/src/topology.rs
+@@ -145,23 +145,86 @@ impl<T: Clone> core::ops::DerefMut for Shared<T> {
+ /// be removed (upstream's `delete` of a topology object, unit `topology.brep_p4`),
+ /// which empties its slot for good: ids are never reused, so the ids of the other
+ /// items do not change, and iteration skips the empty slots.
+-#[derive(Debug, Clone, PartialEq)]
++///
++/// (not upstream, #6478) Every mutable access of a slot (an insert, a removal, a
++/// `get_mut`) records the arena's write clock on it ([`Arena::slot_mark`]), and each
++/// arena value has an origin of its own (a copy gets a new one). A memo of what an item
++/// and its neighbours were can then prove, slot by slot, that none of them was written
++/// since, without hashing their content: equal marks of the same origin mean no mutable
++/// access in between. Equality and `Debug` see the items alone.
+ pub struct Arena<I, T> {
+     items: Vec<Option<T>>,
+     live: usize,
++    /// The write clock at each slot's last mutable access (parallel to `items`).
++    written: Vec<u64>,
++    /// Mutable slot accesses so far, counted from 1.
++    clock: u64,
++    origin: Origin,
+     _id: PhantomData<fn() -> I>,
+ }
+ 
++/// (not upstream, #6478) One slot of one arena value as last written
++/// ([`Arena::slot_mark`]): equal marks name the same slot of the same arena value with
++/// no mutable access of it in between. A mark keeps its arena's origin alive, so the
++/// origin's address cannot be reused while the mark is held.
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub(crate) struct SlotMark {
++    origin: Origin,
++    index: u32,
++    clock: u64,
++}
++
++impl SlotMark {
++    /// The address of the marked arena value's origin ([`stamped::Origin::addr`]).
++    pub(crate) fn origin_addr(&self) -> usize {
++        self.origin.addr()
++    }
++}
++
+ impl<I, T> Default for Arena<I, T> {
+     fn default() -> Self {
+         Self {
+             items: Vec::new(),
+             live: 0,
++            written: Vec::new(),
++            clock: 0,
++            origin: Origin::new(),
++            _id: PhantomData,
++        }
++    }
++}
++
++impl<I, T: Clone> Clone for Arena<I, T> {
++    /// The same items under a new origin: a memo made for one value proves nothing
++    /// about its copy, which may be written apart from it.
++    fn clone(&self) -> Self {
++        Self {
++            items: self.items.clone(),
++            live: self.live,
++            written: self.written.clone(),
++            clock: self.clock,
++            origin: Origin::new(),
+             _id: PhantomData,
+         }
+     }
+ }
+ 
++impl<I, T: PartialEq> PartialEq for Arena<I, T> {
++    fn eq(&self, other: &Self) -> bool {
++        self.live == other.live && self.items == other.items
++    }
++}
++
++impl<I, T: core::fmt::Debug> core::fmt::Debug for Arena<I, T> {
++    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
++        f.debug_struct("Arena")
++            .field("items", &self.items)
++            .field("live", &self.live)
++            .field("_id", &self._id)
++            .finish_non_exhaustive()
++    }
++}
++
+ impl<I: ArenaId, T> Arena<I, T> {
+     /// Appends an item and returns its id.
+     ///
+@@ -178,15 +241,50 @@ impl<I: ArenaId, T> Arena<I, T> {
+                 operation: "topology::Arena::insert",
+                 reason: "arena cannot grow",
+             })?;
++        self.written
++            .try_reserve(1)
++            .map_err(|_| SolidError::InvalidInput {
++                operation: "topology::Arena::insert",
++                reason: "arena cannot grow",
++            })?;
+         self.items.push(Some(item));
++        self.clock = self.clock.wrapping_add(1);
++        self.written.push(self.clock);
+         self.live = self.live.saturating_add(1);
+         Ok(I::from_index(index))
+     }
+ 
++    /// Records a mutable access of slot `index` on the write clock.
++    fn touch(&mut self, index: usize) {
++        self.clock = self.clock.wrapping_add(1);
++        if let Some(w) = self.written.get_mut(index) {
++            *w = self.clock;
++        }
++    }
++
++    /// (not upstream, #6478) The mark of the slot of `id` now, or `None` past the last
++    /// slot. A removed item's slot keeps its mark of the removal.
++    pub(crate) fn slot_mark(&self, id: I) -> Option<SlotMark> {
++        Some(SlotMark {
++            origin: self.origin.clone(),
++            index: id.index(),
++            clock: *self.written.get(id.index() as usize)?,
++        })
++    }
++
++    /// (not upstream, #6478) Whether the slot of `id` still has `mark`: no mutable
++    /// access of it since the mark was taken, in this same arena value.
++    pub(crate) fn slot_unchanged(&self, id: I, mark: &SlotMark) -> bool {
++        mark.index == id.index()
++            && mark.origin == self.origin
++            && self.written.get(id.index() as usize) == Some(&mark.clock)
++    }
++
+     /// Removes the item with id `id` (upstream `delete`) and returns it; `None` if the
+     /// id is out of range or already removed. The slot stays empty.
+     pub fn remove(&mut self, id: I) -> Option<T> {
+         let item = self.items.get_mut(id.index() as usize)?.take()?;
++        self.touch(id.index() as usize);
+         self.live = self.live.saturating_sub(1);
+         Some(item)
+     }
+@@ -200,7 +298,12 @@ impl<I: ArenaId, T> Arena<I, T> {
+     /// Mutable access to the item with id `id`.
+     #[must_use]
+     pub fn get_mut(&mut self, id: I) -> Option<&mut T> {
+-        self.items.get_mut(id.index() as usize)?.as_mut()
++        let index = id.index() as usize;
++        if self.items.get(index)?.is_none() {
++            return None;
++        }
++        self.touch(index);
++        self.items.get_mut(index)?.as_mut()
+     }
+ 
+     /// Number of items (removed ones not counted).
+diff --git a/solidcore/crates/solidcore-kernel/src/topology/stamped.rs b/solidcore/crates/solidcore-kernel/src/topology/stamped.rs
+index 5dee2fde1d..98d53c332e 100644
+--- a/solidcore/crates/solidcore-kernel/src/topology/stamped.rs
++++ b/solidcore/crates/solidcore-kernel/src/topology/stamped.rs
+@@ -28,6 +28,12 @@ impl Origin {
+     pub(crate) fn new() -> Self {
+         Self(Arc::new(()))
+     }
++
++    /// The address of the origin's allocation: distinct for every live origin, and not
++    /// reused while this one is held.
++    pub(crate) fn addr(&self) -> usize {
++        Arc::as_ptr(&self.0).addr()
++    }
+ }
+ 
+ impl PartialEq for Origin {

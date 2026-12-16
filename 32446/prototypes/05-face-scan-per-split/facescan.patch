@@ -1,0 +1,1061 @@
+diff --git a/solidcore/crates/goldens/src/units/query_face_p1.rs b/solidcore/crates/goldens/src/units/query_face_p1.rs
+index 40168c50ce..5fce41a559 100644
+--- a/solidcore/crates/goldens/src/units/query_face_p1.rs
++++ b/solidcore/crates/goldens/src/units/query_face_p1.rs
+@@ -409,6 +409,7 @@ fn run_point(k: &Kernel, i: &PointInput) -> Result<Output, HarnessError> {
+         tgt_loops_only: i.tgt_only,
+         tgt_loops: i.has_loops.then_some(a.loops.as_slice()),
+         uv_space_okay: i.uv_ok,
++        scan: None,
+     };
+     let r = p1::point_3d_classify(
+         &k,
+diff --git a/solidcore/crates/solidcore-blend/src/blend/fillet_executive/session/insertion.rs b/solidcore/crates/solidcore-blend/src/blend/fillet_executive/session/insertion.rs
+index de1e82d09d..ce21360086 100644
+--- a/solidcore/crates/solidcore-blend/src/blend/fillet_executive/session/insertion.rs
++++ b/solidcore/crates/solidcore-blend/src/blend/fillet_executive/session/insertion.rs
+@@ -12,7 +12,7 @@ use super::{
+     Result, SolverObject,
+ };
+ use crate::blend::fillet_executive::topology_changes::TopologyChangesAccess;
+-use crate::blend::fillet_geom::p1::{FaceDomains, SplitHints};
++use crate::blend::fillet_geom::p1::{FaceDomains, FaceScans, SplitHints};
+ use crate::boolean::topology_intersector::p1::TopologyIntersector;
+ use crate::geom::attribute::ObjectKey;
+ use crate::geom::extent3d::Extent3d;
+@@ -278,6 +278,8 @@ pub struct TargetTopologyChanges<'a> {
+     split_box_scratch: Option<Brep>,
+     /// The split's faces' UV domains, worked out once for all its classifications (#6478).
+     domains: FaceDomains,
++    /// The split's faces' scans for its point classifications (#6478).
++    scans: FaceScans,
+ }
+ /// The split's kept face domains for its classifications. `None` when the kernel runs every
+ /// result-invariant shortcut in full (`memoize_curve_caches` off), so each one is worked out
+@@ -351,6 +353,7 @@ impl<'a> TargetTopologyChanges<'a> {
+             split_matches: None,
+             split_box_scratch: None,
+             domains: FaceDomains::default(),
++            scans: FaceScans::default(),
+         })
+     }
+     /// A proved box holding every point of `face` within its face, edge and vertex
+@@ -538,6 +541,7 @@ impl TopologyChangesAccess<FilletObject> for TargetTopologyChanges<'_> {
+             SplitHints {
+                 new_face_box: new_face_box.as_ref(),
+                 domains: kept_domains(k, &self.domains),
++                scans: k.memoize_curve_caches.then_some(&self.scans).filter(|_| std::env::var_os("NO_SCAN").is_none()), /*LOCALPROBE*/
+             },
+         );
+         for (rail, face) in withheld {
+@@ -576,6 +580,7 @@ impl TopologyChangesAccess<FilletObject> for TargetTopologyChanges<'_> {
+             SplitHints {
+                 new_face_box: new_face_box.as_ref(),
+                 domains: kept_domains(k, &self.domains),
++                scans: k.memoize_curve_caches.then_some(&self.scans).filter(|_| std::env::var_os("NO_SCAN").is_none()), /*LOCALPROBE*/
+             },
+         )
+     }
+diff --git a/solidcore/crates/solidcore-blend/src/blend/fillet_geom/p1.rs b/solidcore/crates/solidcore-blend/src/blend/fillet_geom/p1.rs
+index f16418c820..bf63b4dce5 100644
+--- a/solidcore/crates/solidcore-blend/src/blend/fillet_geom/p1.rs
++++ b/solidcore/crates/solidcore-blend/src/blend/fillet_geom/p1.rs
+@@ -1975,8 +1975,15 @@ impl FilletBrep {
+         let mut which_face: i32 = -1; // Unset. values: 0: neither Face; 1: 1st Face; 2: 2nd Face; 3: both.
+ 
+         if pc.face_object() == Some(EntityRef::Face(orig_face)) {
+-            which_face =
+-                classify_face_point_in(k, target, pos, orig_face, new_face, split.domains)?;
++            which_face = classify_face_point_in(
++                k,
++                target,
++                pos,
++                orig_face,
++                new_face,
++                split.domains,
++                split.scans,
++            )?;
+             if which_face == 2 {
+                 pc.set_class_object(PointClassType::Face, Some(EntityRef::Face(new_face)));
+             }
+@@ -1985,8 +1992,15 @@ impl FilletBrep {
+         // It also has another Face pointer:
+         if pc.face() == Some(EntityRef::Face(orig_face)) {
+             if which_face < 0 {
+-                which_face =
+-                    classify_face_point_in(k, target, pos, orig_face, new_face, split.domains)?;
++                which_face = classify_face_point_in(
++                    k,
++                    target,
++                    pos,
++                    orig_face,
++                    new_face,
++                    split.domains,
++                    split.scans,
++                )?;
+             }
+             if which_face == 2 {
+                 pc.set_face(Some(EntityRef::Face(new_face)));
+@@ -3171,6 +3185,7 @@ fn point_3d_classify(
+     target_loops_only: bool,
+     target_loops: Option<&[crate::topology::LoopId]>,
+     ok_in_uv_space: bool,
++    scan: Option<&crate::query::face::p2::FaceScan>,
+ ) -> Result<(PointClassType, bool)> {
+     let mut pc = PointClassification::<EntityRef>::new(zone_tol_3d);
+     let r = crate::query::face::p1::point_3d_classify(
+@@ -3186,6 +3201,7 @@ fn point_3d_classify(
+             tgt_loops_only: target_loops_only,
+             tgt_loops: target_loops,
+             uv_space_okay: ok_in_uv_space,
++            scan,
+         },
+     );
+     match r {
+@@ -3203,6 +3219,9 @@ pub(crate) struct SplitHints<'a> {
+     pub(crate) new_face_box: Option<&'a Extent3d>,
+     /// The split's two faces' UV domains, worked out at its first classification.
+     pub(crate) domains: Option<&'a FaceDomains>,
++    /// The split's two faces' scans for the point classification, worked out at its first
++    /// one that needs them (#6478).
++    pub(crate) scans: Option<&'a FaceScans>,
+ }
+ 
+ /// Each face's UV domain from its trim curves ([`uv_domain_from_uv_trim_curves`]), worked
+@@ -3225,6 +3244,34 @@ impl FaceDomains {
+     }
+ }
+ 
++/// Each face's [`FaceScan`](crate::query::face::p2::FaceScan) for a point classification,
++/// worked out once and kept for one split's updates, on the grounds [`FaceDomains`] gives:
++/// the updates make no vertex, edge or loop of the two faces and move no point, so every
++/// classification would read the same vertices, loop hulls and coordinates (a hull read
++/// before a classification made its loop's missing UV trim curve is `None`, which walks
++/// that loop as before). On the pegboard of #6478 each classification on the plate read
++/// every hole's loop and vertices, about 12 times per split.
++#[derive(Default)]
++pub(crate) struct FaceScans(
++    std::cell::RefCell<Vec<(FaceId, std::rc::Rc<crate::query::face::p2::FaceScan>)>>,
++);
++
++impl FaceScans {
++    fn get(
++        &self,
++        k: &Kernel,
++        brep: &Brep,
++        face: FaceId,
++    ) -> std::rc::Rc<crate::query::face::p2::FaceScan> {
++        if let Some((_, s)) = self.0.borrow().iter().find(|(f, _)| *f == face) {
++            return s.clone();
++        }
++        let s = std::rc::Rc::new(crate::query::face::p2::FaceScan::new(k, brep, face));
++        self.0.borrow_mut().push((face, s.clone()));
++        s
++    }
++}
++
+ /// The face's UV domain from its trim curves, as [`classify_face_point`] reads it.
+ fn face_trim_domain(k: &Kernel, brep: &mut Brep, face: FaceId) -> Result<Extent2d> {
+     k.work_counters.add_face_trim_domain();
+@@ -3251,7 +3298,7 @@ pub fn classify_face_point(
+     orig_face: FaceId,
+     new_face: FaceId,
+ ) -> Result<i32> {
+-    classify_face_point_in(k, brep, pos, orig_face, new_face, None)
++    classify_face_point_in(k, brep, pos, orig_face, new_face, None, None)
+ }
+ 
+ /// [`classify_face_point`] reading the faces' domains from `domains`, the ones its split
+@@ -3263,6 +3310,7 @@ pub(crate) fn classify_face_point_in(
+     orig_face: FaceId,
+     new_face: FaceId,
+     domains: Option<&FaceDomains>,
++    scans: Option<&FaceScans>,
+ ) -> Result<i32> {
+     k.work_counters.add_fillet_split_face_classification();
+     let face_domain1 = match domains {
+@@ -3316,14 +3364,36 @@ pub(crate) fn classify_face_point_in(
+     // SmTol::GetZoneTol3d(pOrigFace): the face's tolerance returned as an SmZoneTol3d,
+     // used for both faces
+     let tol = zone_tol3d(k, face2::tolerance(brep, orig_face)?);
++    let scan1 = scans.map(|s| s.get(k, brep, orig_face));
+     let (class1, stat1) = point_3d_classify(
+-        k, brep, orig_face, pos, tol, true, guess_uv, false, None, true,
++        k,
++        brep,
++        orig_face,
++        pos,
++        tol,
++        true,
++        guess_uv,
++        false,
++        None,
++        true,
++        scan1.as_deref(),
+     )?;
+     let success1 = class1 != PointClassType::Unknown;
+ 
+     let guess_uv = if success2 { Some(uv2) } else { None };
++    let scan2 = scans.map(|s| s.get(k, brep, new_face));
+     let (class2, stat2) = point_3d_classify(
+-        k, brep, new_face, pos, tol, true, guess_uv, false, None, true,
++        k,
++        brep,
++        new_face,
++        pos,
++        tol,
++        true,
++        guess_uv,
++        false,
++        None,
++        true,
++        scan2.as_deref(),
+     )?;
+     let success2 = class2 != PointClassType::Unknown;
+ 
+diff --git a/solidcore/crates/solidcore-blend/src/blend/fillet_geom/p6.rs b/solidcore/crates/solidcore-blend/src/blend/fillet_geom/p6.rs
+index 8b748c23bd..44b223dfab 100644
+--- a/solidcore/crates/solidcore-blend/src/blend/fillet_geom/p6.rs
++++ b/solidcore/crates/solidcore-blend/src/blend/fillet_geom/p6.rs
+@@ -1979,8 +1979,15 @@ impl FilletBrep {
+                 return Ok(false);
+             }
+ 
+-            let which_face =
+-                classify_face_point_in(k, target, test_pt, orig_face, new_face, split.domains)?;
++            let which_face = classify_face_point_in(
++                k,
++                target,
++                test_pt,
++                orig_face,
++                new_face,
++                split.domains,
++                split.scans,
++            )?;
+ 
+             if which_face == 1 {
+                 return Ok(false);
+diff --git a/solidcore/crates/solidcore-kernel/src/kernel.rs b/solidcore/crates/solidcore-kernel/src/kernel.rs
+index 5eb23b5d8a..483e8cf75d 100644
+--- a/solidcore/crates/solidcore-kernel/src/kernel.rs
++++ b/solidcore/crates/solidcore-kernel/src/kernel.rs
+@@ -251,7 +251,7 @@ impl Caches {
+ }
+ 
+ /// How many counters [`WorkCounters`] holds.
+-const COUNTERS: usize = 83;
++const COUNTERS: usize = 84;
+ 
+ /// Counts taken from a kernel's [`WorkCounters`] ([`WorkCounters::take_counted`]): each
+ /// counter that was not zero, by its place in the struct, with its count. Kept per answer
+@@ -281,6 +281,7 @@ pub struct WorkCounters {
+     keep_feature_creases: Cell<u64>,
+     proto_edge_intersections: Cell<u64>,
+     shell_traversal_faces: Cell<u64>,
++    face_coordinate_checks: Cell<u64>,
+     proto_vertex_point_solves: Cell<u64>,
+     merge_record_visits: Cell<u64>,
+     infinite_region_searches: Cell<u64>,
+@@ -434,6 +435,13 @@ impl WorkCounters {
+         self.shell_traversal_faces.get()
+     }
+ 
++    /// Scans of a face's vertices, edges and surface for a coordinate above the bound
++    /// (`check_face_coordinates`, HANG-29), each reading the whole face. Not the fork's.
++    #[must_use]
++    pub fn face_coordinate_checks(&self) -> u64 {
++        self.face_coordinate_checks.get()
++    }
++
+     /// Point solves a boolean ran to learn whether a proto vertex lies on a proto edge
+     /// (`RemoveCoincidentNoEdgeProtoVertex`): each solve of a proto vertex's position
+     /// against a proto edge's curve. A proto vertex found on a proto edge is removed
+@@ -1056,6 +1064,7 @@ impl WorkCounters {
+         self.keep_feature_creases.set(0);
+         self.proto_edge_intersections.set(0);
+         self.shell_traversal_faces.set(0);
++        self.face_coordinate_checks.set(0);
+         self.proto_vertex_point_solves.set(0);
+         self.merge_record_visits.set(0);
+         self.infinite_region_searches.set(0);
+@@ -1385,6 +1394,12 @@ impl WorkCounters {
+             .set(self.shell_traversal_faces.get().saturating_add(1));
+     }
+ 
++    /// Counts one scan of a face's coordinates.
++    pub(crate) fn add_face_coordinate_check(&self) {
++        self.face_coordinate_checks
++            .set(self.face_coordinate_checks.get().saturating_add(1));
++    }
++
+     /// Counts one point solve of a proto vertex against a proto edge.
+     pub(crate) fn add_proto_vertex_point_solve(&self) {
+         self.proto_vertex_point_solves
+@@ -1475,6 +1490,7 @@ impl WorkCounters {
+             keep_feature_creases,
+             proto_edge_intersections,
+             shell_traversal_faces,
++            face_coordinate_checks,
+             proto_vertex_point_solves,
+             merge_record_visits,
+             infinite_region_searches,
+@@ -1560,6 +1576,7 @@ impl WorkCounters {
+             keep_feature_creases,
+             proto_edge_intersections,
+             shell_traversal_faces,
++            face_coordinate_checks,
+             proto_vertex_point_solves,
+             merge_record_visits,
+             infinite_region_searches,
+diff --git a/solidcore/crates/solidcore-kernel/src/query/brep/ray/live.rs b/solidcore/crates/solidcore-kernel/src/query/brep/ray/live.rs
+index ee10548a69..1b94e2a4a6 100644
+--- a/solidcore/crates/solidcore-kernel/src/query/brep/ray/live.rs
++++ b/solidcore/crates/solidcore-kernel/src/query/brep/ray/live.rs
+@@ -261,7 +261,16 @@ impl KeptFaceCaches {
+             self.put(&key, caches, 0);
+             return Err(e);
+         }
+-        let res = point_classify_live(k, brep.into(), face, uv, pc, options, caches.get(&face));
++        let res = point_classify_live(
++            k,
++            brep.into(),
++            face,
++            uv,
++            pc,
++            options,
++            caches.get(&face),
++            None,
++        );
+         self.put(&key, caches, 0);
+         res
+     }
+@@ -972,6 +981,7 @@ impl<'a> BrepFaceServices<'a> {
+                 ..Default::default()
+             },
+             caches.get(&face),
++            None,
+         );
+         match status {
+             Err(
+diff --git a/solidcore/crates/solidcore-kernel/src/query/face/p1.rs b/solidcore/crates/solidcore-kernel/src/query/face/p1.rs
+index 420da8eb7a..c1653f96b6 100644
+--- a/solidcore/crates/solidcore-kernel/src/query/face/p1.rs
++++ b/solidcore/crates/solidcore-kernel/src/query/face/p1.rs
+@@ -1263,6 +1263,9 @@ pub struct Point3dClassifyOptions<'a> {
+     pub tgt_loops: Option<&'a [LoopId]>,
+     /// `bUVSpaceOkay`: UV-space classification may be tried when the 3D one is doubtful.
+     pub uv_space_okay: bool,
++    /// Not upstream (#6478): a scan of the face, worked out once for a run of
++    /// classifications of it ([`super::p2::FaceScan`]); `None`: each reads the face.
++    pub scan: Option<&'a super::p2::FaceScan>,
+ }
+ 
+ impl Default for Point3dClassifyOptions<'_> {
+@@ -1271,6 +1274,7 @@ impl Default for Point3dClassifyOptions<'_> {
+             guess_uv: None,
+             tgt_loops_only: false,
+             tgt_loops: None,
++            scan: None,
+             uv_space_okay: true,
+         }
+     }
+@@ -1436,8 +1440,11 @@ pub fn point_3d_classify_edit(
+     opts: Point3dClassifyOptions<'_>,
+ ) -> Result<Option<Point2>> {
+     let uv_domain = fp2::uv_domain(&b, f)?;
+-    // HANG-29: refuse coordinates the point classification cannot handle
+-    crate::query::face::p3::check_face_coordinates(k, &b, f, OP_POINT)?;
++    // HANG-29: refuse coordinates the point classification cannot handle (#6478: unless the
++    // caller's scan of the face, made on the same geometry, found them within bounds)
++    if !opts.scan.is_some_and(|s| s.coordinates_ok(f)) {
++        crate::query::face::p3::check_face_coordinates(k, &b, f, OP_POINT)?;
++    }
+ 
+     // init output - SM_PC_UNKNOWN is used for OUTSIDE the face's trim boundary
+     pc.set_class_object(PointClassType::Unknown, None);
+@@ -1534,6 +1541,7 @@ pub fn point_3d_classify_edit(
+                 .and_then(|l| l.trimmed.then_some(&mut l.cache)),
+         },
+         None,
++        opts.scan,
+     )?;
+ 
+     // PointClassify set the gap to that of the surface point; use the distance between
+diff --git a/solidcore/crates/solidcore-kernel/src/query/face/p2.rs b/solidcore/crates/solidcore-kernel/src/query/face/p2.rs
+index 7d88b3b2b9..bf0d73e460 100644
+--- a/solidcore/crates/solidcore-kernel/src/query/face/p2.rs
++++ b/solidcore/crates/solidcore-kernel/src/query/face/p2.rs
+@@ -981,6 +981,7 @@ pub fn point_classify(
+         opts,
+         None,
+         None,
++        None,
+     )
+ }
+ 
+@@ -1012,6 +1013,7 @@ pub fn point_classify_prepared(
+         opts,
+         None,
+         None,
++        None,
+     )
+ }
+ 
+@@ -1033,6 +1035,7 @@ pub(crate) fn point_classify_requested(
+         opts,
+         None,
+         None,
++        None,
+     )
+ }
+ 
+@@ -1044,6 +1047,7 @@ pub(crate) fn point_classify_live(
+     pc: &mut PointClassification<EntityRef>,
+     opts: PointClassifyOptions<'_>,
+     cache: Option<&SurfaceCache<crate::topology::brep_cache::CacheObject>>,
++    scan: Option<&FaceScan>,
+ ) -> Result<()> {
+     point_classify_with_topology(
+         k,
+@@ -1054,9 +1058,78 @@ pub(crate) fn point_classify_live(
+         opts,
+         cache,
+         None,
++        scan,
+     )
+ }
+ 
++/// Not upstream (#6478): what a point classification of face `face` reads of the whole face,
++/// worked out once for a run of classifications in which the face does not change (the
++/// updates of one split of a blend's face, which make no vertex, edge or loop and move no
++/// point; a UV trim curve a classification makes is made once, and a hull read before it is
++/// `None`, which only walks that loop): whether its coordinates pass
++/// [`crate::query::face::p3::check_face_coordinates`], its vertices in [`face_vertices`]
++/// order, and each loop's [`WindingHull`]. A classification given it skips those scans of
++/// the face, which on a plate with hundreds of holes read every hole for every point.
++#[derive(Debug)]
++pub struct FaceScan {
++    face: FaceId,
++    coordinates_ok: bool,
++    vertices: Option<Vec<VertexId>>,
++    hulls: std::collections::BTreeMap<LoopId, Option<crate::query::r#loop::WindingHull>>,
++}
++
++impl FaceScan {
++    /// The scan of face `f` of `b` (a part that cannot be read is left to each
++    /// classification, which reads it and fails as before).
++    #[must_use]
++    pub fn new(k: &Kernel, b: &Brep, f: FaceId) -> Self {
++        let coordinates_ok =
++            crate::query::face::p3::check_face_coordinates(k, b, f, OP_CLASSIFY).is_ok();
++        let vertices = face_vertices(b, f, false, None).ok();
++        let hulls = fp2::loops(b, f, false, None)
++            .map(|loops| {
++                loops
++                    .into_iter()
++                    .map(|l| (l, crate::query::r#loop::WindingHull::of(k, b, l)))
++                    .collect()
++            })
++            .unwrap_or_default();
++        Self {
++            face: f,
++            coordinates_ok,
++            vertices,
++            hulls,
++        }
++    }
++
++    /// Whether face `f`'s coordinates are known to pass the check.
++    pub(crate) fn coordinates_ok(&self, f: FaceId) -> bool {
++        self.face == f && self.coordinates_ok
++    }
++
++    /// Face `f`'s vertices in [`face_vertices`] order (all loops), when known.
++    fn vertices(&self, f: FaceId) -> Option<&[VertexId]> {
++        (self.face == f)
++            .then_some(self.vertices.as_deref())
++            .flatten()
++    }
++
++    /// Loop `l`'s hull ([`WindingHull::of`]): the scan's when it holds `l` of face `f`, else
++    /// worked out.
++    fn hull(
++        &self,
++        k: &Kernel,
++        b: &Brep,
++        f: FaceId,
++        l: LoopId,
++    ) -> Option<crate::query::r#loop::WindingHull> {
++        match self.hulls.get(&l) {
++            Some(&hull) if self.face == f => hull,
++            _ => crate::query::r#loop::WindingHull::of(k, b, l),
++        }
++    }
++}
++
+ /// The vertices of a face in [`face_vertices`] order (all loops) with a box search
+ /// over their points, for a run of [`point_classify_indexed`] calls on a face whose
+ /// topology does not change between them (the fork's `SmFaceVertexIndex`, #431).
+@@ -1126,6 +1199,7 @@ pub(crate) fn point_classify_indexed(
+         opts,
+         None,
+         vertex_index,
++        None,
+     )
+ }
+ 
+@@ -1244,7 +1318,10 @@ fn point_classify_with_topology(
+     opts: PointClassifyOptions<'_>,
+     prepared_cache: Option<&SurfaceCache<crate::topology::brep_cache::CacheObject>>,
+     vertex_index: Option<&FaceVertexIndex>,
++    scan: Option<&FaceScan>,
+ ) -> Result<()> {
++    // (#6478) a scan of the face is read only where every loop is classified
++    let scan = if opts.tgt_loops_only { None } else { scan };
+     let PointClassifyOptions {
+         tgt_loops_only,
+         tgt_loops,
+@@ -1392,7 +1469,10 @@ fn point_classify_with_topology(
+                 let pad = max2(max2(face_tolerance, index.max_vertex_tol), pc.tolerance());
+                 index.near(surf_pt, pad)
+             }
+-            None => face_vertices(b, f, tgt_loops_only, tgt_loops)?,
++            None => match scan.and_then(|s| s.vertices(f)) {
++                Some(vs) => vs.to_vec(),
++                None => face_vertices(b, f, tgt_loops_only, tgt_loops)?,
++            },
+         };
+         let mut searched = index.is_some();
+ 
+@@ -1417,7 +1497,10 @@ fn point_classify_with_topology(
+                 break;
+             }
+             searched = false;
+-            verts = face_vertices(b, f, tgt_loops_only, tgt_loops)?;
++            verts = match scan.and_then(|s| s.vertices(f)) {
++                Some(vs) => vs.to_vec(),
++                None => face_vertices(b, f, tgt_loops_only, tgt_loops)?,
++            };
+         }
+     }
+ 
+@@ -1451,7 +1534,12 @@ fn point_classify_with_topology(
+     // For every loop: check containment
+     for l in loops {
+         let is_outer = Some(l) == outer_loop;
+-        if !is_outer && exclusion.is_some_and(|x| x.excludes(k, b, l)) {
++        if !is_outer
++            && exclusion.is_some_and(|x| match scan {
++                Some(s) => x.excludes_with_hull(b, l, s.hull(k, b, f, l)),
++                None => x.excludes(k, b, l),
++            })
++        {
+             continue; // neither in nor on this InnerLoop
+         }
+ 
+diff --git a/solidcore/crates/solidcore-kernel/src/query/face/p3.rs b/solidcore/crates/solidcore-kernel/src/query/face/p3.rs
+index e3262f6e2f..828edc4215 100644
+--- a/solidcore/crates/solidcore-kernel/src/query/face/p3.rs
++++ b/solidcore/crates/solidcore-kernel/src/query/face/p3.rs
+@@ -469,6 +469,7 @@ pub fn check_face_coordinates(
+     let Ok(face) = b.face(f) else {
+         return Ok(());
+     };
++    k.work_counters.add_face_coordinate_check();
+     for v in face_vertices(b, f, false, None).unwrap_or_default() {
+         if b.vertex(v).is_ok_and(|v| point_beyond(v.point)) {
+             return refuse();
+diff --git a/solidcore/crates/solidcore-kernel/src/query/loop.rs b/solidcore/crates/solidcore-kernel/src/query/loop.rs
+index 8bb9156079..2f8a665fa7 100644
+--- a/solidcore/crates/solidcore-kernel/src/query/loop.rs
++++ b/solidcore/crates/solidcore-kernel/src/query/loop.rs
+@@ -1413,7 +1413,18 @@ impl WalkExclusion {
+     ///   parameters ([`drop_cannot_reach`]) and from the undefined point. Edge curves of
+     ///   other kinds (whose drops may answer from an analytic replacement) keep the walk.
+     pub(crate) fn excludes(&self, k: &Kernel, b: &Brep, l: LoopId) -> bool {
+-        let Some(hull) = WindingHull::of(k, b, l) else {
++        self.excludes_with_hull(b, l, WindingHull::of(k, b, l))
++    }
++
++    /// [`Self::excludes`] with the loop's hull given (`WindingHull::of(k, b, l)`, worked out
++    /// by the caller on the same loop and trims, #6478).
++    pub(crate) fn excludes_with_hull(
++        &self,
++        b: &Brep,
++        l: LoopId,
++        hull: Option<WindingHull>,
++    ) -> bool {
++        let Some(hull) = hull else {
+             return false;
+         };
+         if hull.face != self.face || !hull.excludes_by(self.uv, self.tol_uv) {
+diff --git a/solidcore/crates/solidcore-kernel/src/topology/brep/p3.rs b/solidcore/crates/solidcore-kernel/src/topology/brep/p3.rs
+index 384dd20c8c..2ff67f2724 100644
+--- a/solidcore/crates/solidcore-kernel/src/topology/brep/p3.rs
++++ b/solidcore/crates/solidcore-kernel/src/topology/brep/p3.rs
+@@ -7210,6 +7210,8 @@ mod tests {
+             assert_ne!(legacy_key, body.key);
+             let face = b.face_list()[0];
+             let face_ref = key_of(EntityRef::Face(face));
++            let face_vertices =
++                crate::topology::face::p4::vertices(&b, face, None, false, None).unwrap();
+             if fail_after_notifications {
+                 // Defined NER after the actual public-edit notification prefix.
+                 b.face_mut(face).unwrap().faceuse = None;
+@@ -7267,9 +7269,13 @@ mod tests {
+                 assert!(records
+                     .values()
+                     .any(|record| record.get_mark(MarkType::Mark2) > 0));
+-                // the records keep the whole walk: every face left in the shell
+-                assert!(b.face_list().iter().all(|&f| {
+-                    records[&key_of(EntityRef::Face(f)).key].is_marked(&k.context, MarkType::Mark2)
++                // the records keep the walk's answer: the deleted face's vertices, all still
++                // joined to the shell, are marked (#6478: the walk ends once they are, so it
++                // need not mark every face left in the shell)
++                assert_eq!(face_vertices.len(), 4);
++                assert!(face_vertices.iter().all(|&v| {
++                    records[&key_of(EntityRef::Vertex(v)).key]
++                        .is_marked(&k.context, MarkType::Mark2)
+                 }));
+             }
+             outer
+diff --git a/solidcore/crates/solidcore-kernel/src/topology/topology_traverser.rs b/solidcore/crates/solidcore-kernel/src/topology/topology_traverser.rs
+index 18be6720ad..a9aa3a5479 100644
+--- a/solidcore/crates/solidcore-kernel/src/topology/topology_traverser.rs
++++ b/solidcore/crates/solidcore-kernel/src/topology/topology_traverser.rs
+@@ -524,18 +524,246 @@ pub fn faceuse_shell_replacement(
+     Ok(())
+ }
+ 
+-/// `sm_ShellConnectivity`: marks, depth first, every vertex use, vertex, face use and
+-/// face that `shell` joins to `start`. Not upstream: each vertex of `asked` is taken
+-/// out as it is marked, and the walk ends when that takes out the last of them. With
+-/// none asked it covers everything joined to `start`.
++/// Not upstream (#6478): which of `asked` the shell joins to the vertex use `start`, taken out
++/// of `asked` and marked (with the vertex uses, vertices and faces joined to `start` that the
++/// walk reached). The walk grows from `start` and from each asked vertex at once, a step of
++/// each in turn, along the links [`shell_connectivity`] follows, and joins two walks
++/// (union-find) where one reaches what the other holds. It ends when every asked vertex is in
++/// `start`'s walk, or when `start`'s walk has nothing left to reach: the vertices left asked
++/// are then the ones the shell no longer joins to `start`, as a walk from `start` alone finds.
++///
++/// A walk from `start` alone reaches a vertex across the shell only after everything nearer:
++/// after a blend deletes a face beside a hole of a plate, the hole's wall is joined to the
++/// plate's top only through its far side, so each face delete walked the plate's other holes
++/// first, and a blend around many holes was quadratic in them. Growing from both sides, the
++/// walks meet near the deleted face. A face's loop uses are taken one at a time, the next
++/// when its walk has nothing else, so a face with many loops is crossed only as far as
++/// needed.
+ ///
+-/// Not upstream: with vertices asked, the walk goes breadth first, so the vertices near
+-/// `start` are marked before the far side of the shell. Which of `asked` the walk
+-/// reaches does not depend on the order, and nothing else is read from such a walk, but
+-/// depth first it often crossed most of a large shell to reach a vertex one face away:
+-/// deleting the faces inside a union of a body of 10,000 faces walked it again for each
+-/// face. With none asked the order is upstream's, which the lists of edge and face
+-/// uses it fills keep.
++/// A link the walk from an asked vertex cannot read stops that walk only (the walk from
++/// `start` reaches whatever it held, or reports the broken link as before).
++///
++/// # Errors
++/// Those of [`shell_connectivity`], on the walk from `start`.
++fn shell_meeting_walk(
++    k: &Kernel,
++    b: &Brep,
++    marks: &mut (impl FaceTraversalMarks + ?Sized),
++    start: VertexuseId,
++    shell: ShellId,
++    mark: MarkType,
++    asked: &mut BTreeSet<VertexId>,
++) -> Result<()> {
++    let mut meet = Meeting::default();
++    meet.add_walk();
++    meet.reach_vertexuse(0, start);
++    // the start's own use first, so a start asked about is answered by its first face
++    meet.step(k, b, shell, 0)?;
++    for &v in asked.iter() {
++        if meet.vertices.contains_key(&v) {
++            continue;
++        }
++        let w = meet.add_walk();
++        if meet.reach_vertex(b, shell, w, v).is_err() {
++            if let Some(walk) = meet.walks.get_mut(w) {
++                walk.stop();
++            }
++        }
++    }
++    let mut turns: VecDeque<usize> = (0..meet.walks.len()).collect();
++    while !meet.all_joined(asked) {
++        let Some(w) = turns.pop_front() else { break };
++        if let Err(e) = meet.step(k, b, shell, w) {
++            if w == 0 {
++                return Err(e);
++            }
++            if let Some(walk) = meet.walks.get_mut(w) {
++                walk.stop();
++            }
++        }
++        if meet.walks.get(w).is_some_and(|x| !x.done()) {
++            turns.push_back(w);
++        } else if !turns.iter().any(|&t| meet.root(t) == meet.root(0)) {
++            // `start`'s walk has reached everything joined to it
++            break;
++        }
++    }
++    let joined = meet.root(0);
++    for (&vu, &w) in &meet.vertexuses {
++        if meet.root(w) == joined {
++            marks.mark(k, Entity::Vertexuse(vu), mark);
++        }
++    }
++    for (&v, &w) in &meet.vertices {
++        if meet.root(w) == joined {
++            marks.mark(k, Entity::Vertex(v), mark);
++            asked.remove(&v);
++        }
++    }
++    for (&f, &w) in &meet.faces {
++        if meet.root(w) == joined {
++            marks.mark(k, Entity::Face(f), mark);
++        }
++    }
++    Ok(())
++}
++
++/// One walk of [`shell_meeting_walk`]: the vertex uses it has to take, then the loop uses
++/// still to take of the faces it reached (a face use and the index of its next loop use).
++#[derive(Default)]
++struct Walk {
++    vertexuses: VecDeque<VertexuseId>,
++    loops: VecDeque<(FaceuseId, usize)>,
++}
++
++impl Walk {
++    fn done(&self) -> bool {
++        self.vertexuses.is_empty() && self.loops.is_empty()
++    }
++
++    fn stop(&mut self) {
++        self.vertexuses.clear();
++        self.loops.clear();
++    }
++}
++
++/// The walks of [`shell_meeting_walk`], which walk holds each vertex use, vertex and face it
++/// reached, and the union-find of the walks that met.
++#[derive(Default)]
++struct Meeting {
++    walks: Vec<Walk>,
++    parent: Vec<usize>,
++    vertexuses: BTreeMap<VertexuseId, usize>,
++    vertices: BTreeMap<VertexId, usize>,
++    faces: BTreeMap<FaceId, usize>,
++}
++
++impl Meeting {
++    fn add_walk(&mut self) -> usize {
++        let w = self.walks.len();
++        self.walks.push(Walk::default());
++        self.parent.push(w);
++        w
++    }
++
++    fn root(&self, mut w: usize) -> usize {
++        while let Some(&p) = self.parent.get(w) {
++            if p == w {
++                break;
++            }
++            w = p;
++        }
++        w
++    }
++
++    fn join(&mut self, a: usize, b: usize) {
++        let (ra, rb) = (self.root(a), self.root(b));
++        // the lower walk stays the root, so `start`'s walk (0) roots every walk it met
++        let (keep, moved) = if ra <= rb { (ra, rb) } else { (rb, ra) };
++        if let Some(p) = self.parent.get_mut(moved) {
++            *p = keep;
++        }
++    }
++
++    fn all_joined(&self, asked: &BTreeSet<VertexId>) -> bool {
++        let joined = self.root(0);
++        asked.iter().all(|v| {
++            self.vertices
++                .get(v)
++                .is_some_and(|&w| self.root(w) == joined)
++        })
++    }
++
++    fn reach_vertexuse(&mut self, w: usize, vu: VertexuseId) {
++        if let Some(&held) = self.vertexuses.get(&vu) {
++            self.join(held, w);
++            return;
++        }
++        self.vertexuses.insert(vu, w);
++        if let Some(walk) = self.walks.get_mut(w) {
++            walk.vertexuses.push_back(vu);
++        }
++    }
++
++    fn reach_vertex(&mut self, b: &Brep, shell: ShellId, w: usize, v: VertexId) -> Result<()> {
++        if let Some(&held) = self.vertices.get(&v) {
++            self.join(held, w);
++            return Ok(());
++        }
++        self.vertices.insert(v, w);
++        for next in vertex::vertexuses(b, v)? {
++            if vertexuse::shell(b, next)? == Some(shell) {
++                self.reach_vertexuse(w, next);
++            }
++        }
++        Ok(())
++    }
++
++    fn reach_face(&mut self, k: &Kernel, w: usize, f: FaceId, fu: FaceuseId) {
++        if let Some(&held) = self.faces.get(&f) {
++            self.join(held, w);
++            return;
++        }
++        self.faces.insert(f, w);
++        k.work_counters.add_shell_traversal_face();
++        if let Some(walk) = self.walks.get_mut(w) {
++            walk.loops.push_back((fu, 0));
++        }
++    }
++
++    /// One step of walk `w`: its next vertex use (its mate across its edge, its face, its
++    /// vertex's other uses), or else the next loop use of a face it reached.
++    fn step(&mut self, k: &Kernel, b: &Brep, shell: ShellId, w: usize) -> Result<()> {
++        let Some(walk) = self.walks.get_mut(w) else {
++            return Ok(());
++        };
++        let Some(vu) = walk.vertexuses.pop_front() else {
++            let Some((fu, i)) = walk.loops.pop_front() else {
++                return Ok(());
++            };
++            let loops = &b.faceuse(fu)?.loopuses;
++            let Some(&lu) = loops.get(i) else {
++                return Ok(());
++            };
++            if i + 1 < loops.len() {
++                walk.loops.push_front((fu, i + 1));
++            }
++            for next in face::loopuse_vertexuses(b, lu)? {
++                let next = link(next, NO_LOOP_VERTEXUSE)?;
++                if vertexuse::shell(b, next)? == Some(shell) {
++                    self.reach_vertexuse(w, next);
++                }
++            }
++            return Ok(());
++        };
++        let fu = if vertexuse::is_edge_vertexuse(b, vu)? {
++            let e = link(vertexuse::edgeuse(b, vu)?, NO_EDGEUSE)?;
++            let mate = link(eu::mate(b, e)?, NO_EDGEUSE_MATE)?;
++            if eu::shell(b, mate)? == Some(shell) {
++                let mate_vu = link(b.edgeuse(mate)?.vertexuse, NO_START)?;
++                self.reach_vertexuse(w, mate_vu);
++            }
++            if eu::is_loop_edgeuse(b, e)? {
++                vertexuse::faceuse(b, vu)?
++            } else {
++                None
++            }
++        } else if vertexuse::is_loop_vertexuse(b, vu)? {
++            vertexuse::faceuse(b, vu)?
++        } else {
++            None
++        };
++        if let Some(fu) = fu {
++            let f = link(b.faceuse(fu)?.face, NO_FACE)?;
++            self.reach_face(k, w, f, fu);
++        }
++        let v = link(b.vertexuse(vu)?.vertex, NO_VERTEX)?;
++        self.reach_vertex(b, shell, w, v)
++    }
++}
++
++/// `sm_ShellConnectivity`: marks, depth first, every vertex use, vertex, face use and
++/// face that `shell` joins to `start`.
+ fn shell_connectivity(
+     k: &Kernel,
+     b: &Brep,
+@@ -545,16 +773,10 @@ fn shell_connectivity(
+     mark: MarkType,
+     edgeuses: &mut Option<&mut Vec<EdgeuseId>>,
+     faceuses: &mut Option<&mut Vec<FaceuseId>>,
+-    asked: &mut BTreeSet<VertexId>,
+ ) -> Result<()> {
+     marks.mark(k, Entity::Vertexuse(start), mark);
+-    let breadth_first = !asked.is_empty();
+-    let mut stack = VecDeque::from([start]);
+-    while let Some(vu) = if breadth_first {
+-        stack.pop_front()
+-    } else {
+-        stack.pop_back()
+-    } {
++    let mut stack = vec![start];
++    while let Some(vu) = stack.pop() {
+         let mut propagate = Vec::new();
+         let fu = if vertexuse::is_edge_vertexuse(b, vu)? {
+             let e = link(vertexuse::edgeuse(b, vu)?, NO_EDGEUSE)?;
+@@ -566,7 +788,7 @@ fn shell_connectivity(
+                 let mate_vu = link(b.edgeuse(mate)?.vertexuse, NO_START)?;
+                 if !marks.is_marked(k, Entity::Vertexuse(mate_vu), mark) {
+                     marks.mark(k, Entity::Vertexuse(mate_vu), mark);
+-                    stack.push_back(mate_vu);
++                    stack.push(mate_vu);
+                 }
+             }
+             if eu::is_loop_edgeuse(b, e)? {
+@@ -596,15 +818,12 @@ fn shell_connectivity(
+         let v = link(b.vertexuse(vu)?.vertex, NO_VERTEX)?;
+         if !marks.is_marked(k, Entity::Vertex(v), mark) {
+             marks.mark(k, Entity::Vertex(v), mark);
+-            if asked.remove(&v) && asked.is_empty() {
+-                return Ok(());
+-            }
+             for next in vertex::vertexuses(b, v)? {
+                 if !marks.is_marked(k, Entity::Vertexuse(next), mark)
+                     && vertexuse::shell(b, next)? == Some(shell)
+                 {
+                     marks.mark(k, Entity::Vertexuse(next), mark);
+-                    stack.push_back(next);
++                    stack.push(next);
+                 }
+             }
+         }
+@@ -616,7 +835,7 @@ fn shell_connectivity(
+                         && vertexuse::shell(b, next)? == Some(shell)
+                     {
+                         marks.mark(k, Entity::Vertexuse(next), mark);
+-                        stack.push_back(next);
++                        stack.push(next);
+                     }
+                 }
+             }
+@@ -862,17 +1081,20 @@ fn shell_walk(
+     check_mark(lock.mark_type())?;
+     for vu in vertex::vertexuses(b, start)? {
+         if vertexuse::shell(b, vu)? == Some(shell) {
+-            shell_connectivity(
+-                k,
+-                b,
+-                marks,
+-                vu,
+-                shell,
+-                lock.mark_type(),
+-                &mut edgeuses,
+-                &mut faceuses,
+-                asked,
+-            )?;
++            if asked.is_empty() {
++                shell_connectivity(
++                    k,
++                    b,
++                    marks,
++                    vu,
++                    shell,
++                    lock.mark_type(),
++                    &mut edgeuses,
++                    &mut faceuses,
++                )?;
++            } else {
++                shell_meeting_walk(k, b, marks, vu, shell, lock.mark_type(), asked)?;
++            }
+             break;
+         }
+     }
+diff --git a/solidcore/crates/solidcore/tests/wr696_band_cuts.rs b/solidcore/crates/solidcore/tests/wr696_band_cuts.rs
+index c96ddb595c..fbeada0653 100644
+--- a/solidcore/crates/solidcore/tests/wr696_band_cuts.rs
++++ b/solidcore/crates/solidcore/tests/wr696_band_cuts.rs
+@@ -300,10 +300,19 @@ fn rims_that_cannot_cut_or_break_through_run_no_intersection() {
+ /// Tangency tests of rims chamfered 0.5 on a 40 x 40 x 10 plate with `n` x `n` holes of
+ /// radius 2 at pitch `40 / n`, and the chamfered volume against Pappus's (as above).
+ fn holed_plate_rim_tangency_tests(n: u32) -> u64 {
++    chamfered_holed_plate(n, 40.0)
++        .work_counters
++        .tangent_rollover_tests()
++}
++
++/// The kernel, with its work counts of the chamfer alone, after rims of a `side` x `side` x 10
++/// plate with `n` x `n` holes of radius 2 at pitch `side / n` are chamfered 0.5 in one call,
++/// the chamfered volume checked against Pappus's (as above).
++fn chamfered_holed_plate(n: u32, side: f64) -> Kernel {
+     use std::f64::consts::PI;
+-    let pitch = 40.0 / f64::from(n);
++    let pitch = side / f64::from(n);
+     let mut k = kernel();
+-    let mut b = create_box(&mut k, Point3::ZERO, 40.0, 40.0, 10.0).unwrap();
++    let mut b = create_box(&mut k, Point3::ZERO, side, side, 10.0).unwrap();
+     let mut rims = Vec::new();
+     for i in 0..n {
+         for j in 0..n {
+@@ -314,6 +323,7 @@ fn holed_plate_rim_tangency_tests(n: u32) -> u64 {
+         }
+     }
+     let edges: Vec<EdgeId> = rims.iter().map(|&q| pick(&k, &b, q)).collect();
++    let probe_t = std::time::Instant::now(); /*LOCALPROBE*/
+     k.work_counters.reset();
+     let mut session = FilletSession::new(&mut k, &mut b).unwrap();
+     session
+@@ -322,12 +332,13 @@ fn holed_plate_rim_tangency_tests(n: u32) -> u64 {
+     let done = session.do_fillet(&mut k);
+     assert!(done.is_ok(), "{done:?}: {}", session.error_info().comment);
+     drop(session);
+-    let tests = k.work_counters.tangent_rollover_tests();
++    eprintln!("PROBE {n} chamfer ms {}", probe_t.elapsed().as_millis()); /*LOCALPROBE*/
+     let holes = f64::from(n * n);
+-    let want = 1600.0 * 10.0 - holes * (PI * 4.0 * 10.0 + 0.125 * 2.0 * PI * (2.0 + 0.5 / 3.0));
++    let want =
++        side * side * 10.0 - holes * (PI * 4.0 * 10.0 + 0.125 * 2.0 * PI * (2.0 + 0.5 / 3.0));
+     let v = volume(&k, &mut b);
+     assert!((v - want).abs() <= 1e-7 * want, "{n} x {n}: {v} vs {want}");
+-    tests
++    k
+ }
+ 
+ /// #6478: each round's rollover check asks every edge of the faces beside its rails whether
+@@ -346,6 +357,28 @@ fn rims_on_one_face_ask_each_edge_its_tangency_once() {
+     assert!(sixteen <= 6 * four, "{four} -> {sixteen}");
+ }
+ 
++/// #6478: after the chamfer deletes a face beside a hole, a walk over the shell answers
++/// whether the face's vertices are still joined. The hole's wall is joined to the plate's
++/// top only through the plate's bottom, so a walk from the top alone crossed most of the
++/// top face's hole loops first, on every delete: at a fixed pitch, 4 x 4 holes walked 608
++/// faces and 8 x 8 walked 8,576 (quadratic). Walked from both sides until they meet, each
++/// delete walks a few faces near it, 8 per hole on both plates (128 and 512).
++#[test]
++fn face_deletes_beside_many_holes_walk_a_few_faces_each() {
++    for n in [4, 8] {
++        let walked = chamfered_holed_plate(n, 8.0 * f64::from(n))
++            .work_counters
++            .shell_traversal_faces();
++        let holes = u64::from(n * n);
++        eprintln!("{n} x {n} holes: shell walks visited {walked} faces");
++        assert!(walked > 0, "{n} x {n}: the deletes walked nothing");
++        assert!(
++            walked <= 8 * holes,
++            "{n} x {n}: {walked} faces walked, over 8 for each of the {holes} holes"
++        );
++    }
++}
++
+ /// Rolling past (how fillets saved before #30466 build), the bridged block rounded r9 takes all
+ /// of the bridge: refused naming where `d(r) = r - sqrt(2 r - 1) = 4`, `r = 5 + 2 sqrt 2`, the
+ /// fit that less a thousand edge tolerances of 1e-5 (the fork's 7.8184271464117412).
+@@ -395,3 +428,11 @@ fn rolling_past_a_round_past_the_rim_over_the_opening_keeps_a_strip_of_the_bridg
+         "{v} vs closed form {closed}"
+     );
+ }
++// LOCAL PROBE (#32446), never committed
++#[test]
++#[ignore]
++fn probe_counts_by_holes() {
++    for n in [4, 8, 16] {
++        let _k = chamfered_holed_plate(n, 8.0 * f64::from(n));
++    }
++}

@@ -1,0 +1,140 @@
+diff --git a/solidcore/crates/solidcore-blend/src/blend/fillet_executive/session/band_cuts.rs b/solidcore/crates/solidcore-blend/src/blend/fillet_executive/session/band_cuts.rs
+index 157805c937..31bc817d6d 100644
+--- a/solidcore/crates/solidcore-blend/src/blend/fillet_executive/session/band_cuts.rs
++++ b/solidcore/crates/solidcore-blend/src/blend/fillet_executive/session/band_cuts.rs
+@@ -99,6 +99,36 @@ const STEPS: usize = 32;
+ /// `lBisections`: the bisection steps on the ball's radius.
+ const BISECTIONS: usize = 40;
+ 
++
++// ZZ6478 local instrumentation, never committed
++pub(crate) mod zz {
++    use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
++    pub static T: [AtomicU64; 8] = [const { AtomicU64::new(0) }; 8];
++    pub static N: [AtomicU64; 8] = [const { AtomicU64::new(0) }; 8];
++    pub const NAMES: [&str; 8] = ["cache_new", "kmb", "fast", "full", "crossings", "faces", "sections", "cut_of"];
++    pub fn add(i: usize, t: std::time::Instant) {
++        if let (Some(a), Some(b)) = (T.get(i), N.get(i)) {
++            a.fetch_add(t.elapsed().as_micros() as u64, Relaxed);
++            b.fetch_add(1, Relaxed);
++        }
++    }
++    pub struct Guard(pub usize, pub std::time::Instant);
++    impl Drop for Guard {
++        fn drop(&mut self) {
++            add(self.0, self.1);
++        }
++    }
++    pub fn dump() {
++        let mut line = String::from("ZZ6478");
++        for (i, name) in NAMES.iter().enumerate() {
++            if let (Some(a), Some(b)) = (T.get(i), N.get(i)) {
++                line.push_str(&format!(" {name}={}ms/{}", a.load(Relaxed) / 1000, b.load(Relaxed)));
++            }
++        }
++        eprintln!("{line}");
++    }
++}
++
+ /// `smos_Max` of two doubles.
+ fn smos_max(a: f64, b: f64) -> f64 {
+     if a > b {
+@@ -165,6 +195,13 @@ type SectionInputs = (
+ 
+ impl BandCutCache {
+     fn new(k: &Kernel, body: &mut Brep) -> Result<Self> {
++        let zz_t = std::time::Instant::now();
++        let made = Self::zz_new(k, body);
++        zz::add(0, zz_t);
++        made
++    }
++
++    fn zz_new(k: &Kernel, body: &mut Brep) -> Result<Self> {
+         let mut edges = Vec::new();
+         let mut unseen = false;
+         for e in crate::topology::brep::p1::edges(body, None)? {
+@@ -407,7 +444,10 @@ fn keeps_material_behind(
+     // the boundary fires a ray for the region; that ray, fired alone, gives the same region.
+     // So a region in the material answers as the full classification would, on or off the
+     // boundary; any other answer (a void, a failed ray) is judged by the full classification.
+-    match cache.query.point_3d_classify(k, body, middle, zone, false) {
++    let zz_t = std::time::Instant::now();
++    let zz_fast = cache.query.point_3d_classify(k, body, middle, zone, false);
++    zz::add(2, zz_t);
++    match zz_fast {
+         Ok(fast) => {
+             if fast.point_class() == PointClassType::Region {
+                 if let Some(EntityRef::Region(region)) = fast.object() {
+@@ -420,7 +460,10 @@ fn keeps_material_behind(
+         Err(e) if e.is_unported_or_cancelled() => return Err(e),
+         Err(_) => {}
+     }
+-    let class = cache.query.point_3d_classify(k, body, middle, zone, true)?;
++    let zz_t = std::time::Instant::now();
++    let class = cache.query.point_3d_classify(k, body, middle, zone, true);
++    zz::add(3, zz_t);
++    let class = class?;
+     if class.point_class() != PointClassType::Region {
+         return Ok(true);
+     }
+@@ -433,7 +476,10 @@ fn keeps_material_behind(
+     // the middle is outside the part: it keeps material only where the section, or the region
+     // behind it, meets the part elsewhere
+     let tol = 1.0e-9 * r2.sqrt();
+-    for &crossing in crossings.points(k, body, cache)? {
++    let zz_t = std::time::Instant::now();
++    let zz_points = crossings.points(k, body, cache)?.to_vec();
++    zz::add(4, zz_t);
++    for &crossing in &zz_points {
+         let x = crossing - centre;
+         let (xa, xb) = (x.dot(a), x.dot(b));
+         let alpha = (xa * bb - xb * ab) / det;
+@@ -733,7 +779,12 @@ fn keeps(
+     out.reach = p.distance(centre);
+     out.keeps = match judge {
+         Judge::KeepsMaterial(crossings) => {
+-            keeps_material_behind(k, target, &*cache, centre, [rail1, rail2], chord, crossings)?
++            {
++                let zz_t = std::time::Instant::now();
++                let zz_r = keeps_material_behind(k, target, &*cache, centre, [rail1, rail2], chord, crossings);
++                zz::add(1, zz_t);
++                zz_r?
++            }
+         }
+         Judge::StaysInside(faces) => {
+             !section_breaks_through(k, target, &*cache, centre, [rail1, rail2], chord, faces)?
+@@ -2008,10 +2059,15 @@ pub(crate) fn band_cuts_the_part_cached(
+     solver: &mut SolverObject,
+     cache_slot: &mut Option<BandCutCache>,
+ ) -> Result<Option<BandCut>> {
+-    let Some(mut sections) = band_sections(k, target, solver, cache_slot)? else {
++    let zz_t = std::time::Instant::now();
++    let zz_s = band_sections(k, target, solver, cache_slot);
++    zz::add(6, zz_t);
++    let Some(mut sections) = zz_s? else {
+         return Ok(None);
+     };
+-    band_cut_of(k, target, solver, cache_slot, &mut sections, [false; 2])
++    let zz_r = band_cut_of(k, target, solver, cache_slot, &mut sections, [false; 2]);
++    zz::dump();
++    zz_r
+ }
+ 
+ /// The sections [`band_cuts_the_part`] judges along a convex blend's edge: at the middles of
+@@ -2123,6 +2179,7 @@ pub(crate) fn band_sections(
+     solver: &mut SolverObject,
+     cache_slot: &mut Option<BandCutCache>,
+ ) -> Result<Option<BandSections>> {
++    let _zz = zz::Guard(6, std::time::Instant::now());
+     let base = solver.base();
+     if base.surface(0)?.is_none() || base.surface(1)?.is_none() {
+         return Ok(None);
+@@ -2293,6 +2350,8 @@ pub(crate) fn band_cut_of(
+     s: &mut BandSections,
+     beyond: [bool; 2],
+ ) -> Result<Option<BandCut>> {
++    zz::dump();
++    let _zz = zz::Guard(7, std::time::Instant::now());
+     let cache = match cache_slot {
+         Some(c) => c,
+         None => cache_slot.insert(BandCutCache::new(k, target)?),

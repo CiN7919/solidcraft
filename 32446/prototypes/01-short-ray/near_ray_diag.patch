@@ -1,0 +1,156 @@
+diff --git a/solidcore/crates/solidcore-blend/src/blend/fillet_executive/session/band_cuts.rs b/solidcore/crates/solidcore-blend/src/blend/fillet_executive/session/band_cuts.rs
+index c60b97913b..106480cb3f 100644
+--- a/solidcore/crates/solidcore-blend/src/blend/fillet_executive/session/band_cuts.rs
++++ b/solidcore/crates/solidcore-blend/src/blend/fillet_executive/session/band_cuts.rs
+@@ -389,6 +389,21 @@ fn keeps_material_behind(
+         (Some((rho, e1, e2, phi)), middle)
+     };
+     let zone = brep_zone_tol_3d(k, body, SmallTopoType::default());
++    // (#6478) The middle's region from the hits of a ray within a few section sizes of it
++    // ([`BrepQuery::point_3d_region_near`]): the full ray crosses the whole part, solving every
++    // hole of a plate along it for each of the 32 sections of each rim. A region in the material
++    // answers as below; anything else is judged below, as before.
++    let size = r2.sqrt();
++    for reach in [8.0 * size, 64.0 * size] {
++        match cache
++            .query
++            .point_3d_region_near(k, body, middle, zone, reach)?
++        {
++            Some(region) if body.region(region)?.is_void() == 0 => return Ok(true),
++            Some(_) => break,
++            None => {}
++        }
++    }
+     // The middle in the part's material keeps material, and so does a middle on the part's
+     // boundary. The full classification first solves the point against every vertex, edge and
+     // face for the boundary (nearly all of this check's time on curved parts), and only off
+diff --git a/solidcore/crates/solidcore-kernel/src/query/brep.rs b/solidcore/crates/solidcore-kernel/src/query/brep.rs
+index b597b8ee35..a4331e7c8d 100644
+--- a/solidcore/crates/solidcore-kernel/src/query/brep.rs
++++ b/solidcore/crates/solidcore-kernel/src/query/brep.rs
+@@ -124,7 +124,7 @@ use crate::intersect::point_class::{PointClassType, PointClassification};
+ use crate::intersect::topology_solver::p1::TopologySolver;
+ use crate::intersect::topology_solver::p2::TopologySolveOptions;
+ use crate::kernel::{Counted, Kernel};
+-use crate::math::{Point2, Point3, Vec3, BIG_DOUBLE, EFF_ZERO};
++use crate::math::{Point2, Point3, Vec3, BIG_DOUBLE, EFF_ZERO, EFF_ZERO_SQRT};
+ use crate::nurbs::b_spline_curve::BoundingBoxRequest;
+ use crate::nurbs::knots::Side;
+ use crate::primitive::api_curves::create_line_segment;
+@@ -1453,6 +1453,116 @@ impl<'a> BrepQuery<'a> {
+         )
+     }
+ 
++    /// (Not upstream, #6478) The region of `point` as [`BrepQuery::point_3d_classify`] without
++    /// the boundary solve finds it with its first ray (along +x), when the hits within `reach`
++    /// of `point` settle it; `Ok(None)` when they do not, for the caller to classify as before.
++    ///
++    /// That classification fires the ray across the whole B-rep and keeps the nearest hit, a
++    /// later hit only where it lies within a tie (`ties`, the ray fire's own margin and the zone
++    /// tolerance) of the nearest one so far. Here the ray is solved only as far as `reach`, so a
++    /// face many holes away along a plate is never solved. The hits within `reach` settle the
++    /// region when one lies there and none lies within `ties` of `reach`: then no hit past
++    /// `reach` can be tied to the nearest through a chain of ties, and the ray fire chooses as
++    /// it would with every hit. With one region no ray is fired, as there.
++    ///
++    /// # Errors
++    ///
++    /// A cancellation or an unported path, as the full classification would give them. Every
++    /// other failure of the ray gives `Ok(None)`.
++    pub fn point_3d_region_near(
++        &self,
++        k: &Kernel,
++        b: &mut Brep,
++        point: Point3,
++        point_zone_tol_3d: f64,
++        reach: f64,
++    ) -> Result<Option<RegionId>> {
++        let regions = bp1::regions(b, None)?;
++        if let [region] = regions.as_slice() {
++            return Ok(Some(*region));
++        }
++        let Some(&(direction, _)) = CLASSIFY_RAYS.first() else {
++            return Ok(None);
++        };
++        if !(reach > 0.0 && reach.is_finite()) {
++            return Ok(None);
++        }
++        let identity = self.effective_identity();
++        let cache = self.cache(k, b)?;
++        let bbox = self.bounding_box(k, b)?;
++        let ties = EFF_ZERO_SQRT * 100.0 * (1.0 + bbox.sphere_bound().radius) + point_zone_tol_3d;
++        let mut settled = true;
++        let fired = bp2::ray_fire_with_bbox_and_solver(
++            k,
++            &mut *b,
++            bbox,
++            point,
++            direction,
++            point_zone_tol_3d,
++            None,
++            |b, point, options| {
++                let all = solve_mutable_brep_point_kept(
++                    k,
++                    b,
++                    &identity,
++                    cache,
++                    &self.face_caches,
++                    point,
++                    TopologySolveOptions {
++                        best_answer_so_far_sq: reach * reach,
++                        ..options
++                    },
++                )?;
++                let mut near = crate::geom::solution_array::SolutionArray::with_capacity(all.len());
++                for solution in all.as_slice() {
++                    let distance = solution.start.solution_value;
++                    if distance > reach {
++                        continue;
++                    }
++                    if !(distance < reach - ties) {
++                        settled = false;
++                    }
++                    near.add(solution);
++                }
++                if near.is_empty() {
++                    settled = false;
++                }
++                Ok(near)
++            },
++        );
++        {
++            use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
++            static C: [AtomicUsize; 4] = [
++                AtomicUsize::new(0),
++                AtomicUsize::new(0),
++                AtomicUsize::new(0),
++                AtomicUsize::new(0),
++            ];
++            let i = match &fired {
++                Ok(_) if settled => 0,
++                Ok(f) if f.region.is_none() => 1,
++                Ok(_) => 2,
++                Err(_) => 3,
++            };
++            let n = C[i].fetch_add(1, Relaxed);
++            if std::env::var_os("NEAR_DIAG").is_some() && n % 500 == 0 {
++                eprintln!("NEAR_DIAG reach={reach:.3} ties={ties:.2e} counts settled={} none={} unsettled={} err={}", C[0].load(Relaxed), C[1].load(Relaxed), C[2].load(Relaxed), C[3].load(Relaxed));
++            }
++            if std::env::var_os("NEAR_DIAG").is_some() && i >= 2 && n < 3 {
++                eprintln!(
++                    "NEAR_DIAG class={i} sample: point={point:?} err={:?}",
++                    fired.as_ref().err()
++                );
++            }
++        }
++        match fired {
++            Ok(fired) if settled => Ok(fired.region),
++            Ok(_) => Ok(None),
++            Err(e) if e.is_unported_or_cancelled() => Err(e),
++            Err(_) => Ok(None),
++        }
++    }
++
+     /// (Not upstream) The first face of `b` that `ray` meets, with the (u, v) of the face's
+     /// surface there, the surface's point and the distance along the ray; `None` when the ray
+     /// meets no face. The hits are the ray fire's solve ([`bp2::ray_fire`]'s: the B-rep point

@@ -1,0 +1,189 @@
+diff --git a/solidcore/crates/solidcore-blend/src/blend/fillet_geom/p1.rs b/solidcore/crates/solidcore-blend/src/blend/fillet_geom/p1.rs
+index f16418c820..1797cb555a 100644
+--- a/solidcore/crates/solidcore-blend/src/blend/fillet_geom/p1.rs
++++ b/solidcore/crates/solidcore-blend/src/blend/fillet_geom/p1.rs
+@@ -3227,6 +3227,7 @@ impl FaceDomains {
+ 
+ /// The face's UV domain from its trim curves, as [`classify_face_point`] reads it.
+ fn face_trim_domain(k: &Kernel, brep: &mut Brep, face: FaceId) -> Result<Extent2d> {
++    crate::profile::profile_scope!(k, "instr::face_trim_domain");
+     k.work_counters.add_face_trim_domain();
+     let domain = face2::uv_domain(brep, face)?;
+     uv_domain_from_uv_trim_curves(k, brep, face, domain)
+@@ -3264,6 +3265,7 @@ pub(crate) fn classify_face_point_in(
+     new_face: FaceId,
+     domains: Option<&FaceDomains>,
+ ) -> Result<i32> {
++    crate::profile::profile_scope!(k, "instr::classify_face_point_in");
+     k.work_counters.add_fillet_split_face_classification();
+     let face_domain1 = match domains {
+         Some(d) => d.get(k, brep, orig_face)?,
+@@ -3359,6 +3361,7 @@ fn normalized_drop(
+     pos: Point3,
+     domain: &Extent2d,
+ ) -> Result<(bool, bool, Point2, f64)> {
++    crate::profile::profile_scope!(k, "instr::normalized_drop");
+     let surface = face2::surface(brep, face)?
+         .ok_or_else(|| broken_link(OP_CLASSIFY, CLASSIFY_FACE_NO_SURFACE))?;
+     let opts = DropPointOptions {
+diff --git a/solidcore/crates/solidcore-blend/src/blend/fillet_geom/p6.rs b/solidcore/crates/solidcore-blend/src/blend/fillet_geom/p6.rs
+index 8b748c23bd..4dacc16426 100644
+--- a/solidcore/crates/solidcore-blend/src/blend/fillet_geom/p6.rs
++++ b/solidcore/crates/solidcore-blend/src/blend/fillet_geom/p6.rs
+@@ -1926,6 +1926,7 @@ impl FilletBrep {
+         corners: &[FilletCorner],
+         split: SplitHints<'_>,
+     ) -> Result<bool> {
++    crate::profile::profile_scope!(k, "instr::should_swap_faces_apart_from");
+         if let Some(new_box) = split.new_face_box {
+             if self.rail_is_apart_from(k, e, target, orig_face, new_box)? {
+                 return Ok(false);
+diff --git a/solidcore/crates/solidcore-kernel/src/kernel.rs b/solidcore/crates/solidcore-kernel/src/kernel.rs
+index 57479655e2..e680dcbeca 100644
+--- a/solidcore/crates/solidcore-kernel/src/kernel.rs
++++ b/solidcore/crates/solidcore-kernel/src/kernel.rs
+@@ -157,6 +157,10 @@ pub struct Caches {
+     /// [`Self::uv_drop_memo`] is. Off when [`Kernel::memoize_curve_caches`] is false; clearing it
+     /// changes no result, only speed.
+     pub(crate) face_box_memo: Arc<Mutex<crate::query::face::bounds_memo::FaceBoxMemo>>,
++    /// Not upstream (#6478): the faces the coordinate bound passed while their B-rep's write
++    /// stamps held one reading (`query::face::p3::CoordinatesChecked`): a read-only pass
++    /// that classifies many points on one face checks it once.
++    pub(crate) face_coordinates_checked: Mutex<crate::query::face::p3::CoordinatesChecked>,
+     /// Not upstream (#18166): whether a lazily built UV trim raises its edge's tolerance by
+     /// the trim's proved distance from the edge (`topology::edgeuse::p3::trim_raise_distance`),
+     /// as it does by default, or by upstream's sampled distance, as a file's translation asks
+@@ -220,6 +224,7 @@ impl Default for Caches {
+             fit_gap_memo: Arc::default(),
+             uv_drop_memo: Arc::default(),
+             face_box_memo: Arc::default(),
++            face_coordinates_checked: Mutex::default(),
+             prove_lazy_trim_raise: true,
+             hold_trim_raise: Cell::new(false),
+             refit_raising_trims: Cell::new(false),
+diff --git a/solidcore/crates/solidcore-kernel/src/query/face/p2.rs b/solidcore/crates/solidcore-kernel/src/query/face/p2.rs
+index 7d88b3b2b9..dcc3a08532 100644
+--- a/solidcore/crates/solidcore-kernel/src/query/face/p2.rs
++++ b/solidcore/crates/solidcore-kernel/src/query/face/p2.rs
+@@ -1245,6 +1245,7 @@ fn point_classify_with_topology(
+     prepared_cache: Option<&SurfaceCache<crate::topology::brep_cache::CacheObject>>,
+     vertex_index: Option<&FaceVertexIndex>,
+ ) -> Result<()> {
++    crate::profile::profile_scope!(k, "instr::point_classify_with_topology");
+     let PointClassifyOptions {
+         tgt_loops_only,
+         tgt_loops,
+diff --git a/solidcore/crates/solidcore-kernel/src/query/face/p3.rs b/solidcore/crates/solidcore-kernel/src/query/face/p3.rs
+index e3262f6e2f..62a411b6e3 100644
+--- a/solidcore/crates/solidcore-kernel/src/query/face/p3.rs
++++ b/solidcore/crates/solidcore-kernel/src/query/face/p3.rs
+@@ -452,6 +452,41 @@ pub fn check_face_coordinates(
+     f: FaceId,
+     operation: &'static str,
+ ) -> Result<()> {
++    // equal write stamps: nothing wrote to this B-rep value since the face passed
++    let stamps = b.write_stamps();
++    if let Ok(memo) = k.caches.face_coordinates_checked.lock() {
++        if memo.stamps.as_ref() == Some(&stamps) && memo.faces.contains(&f) {
++            return Ok(());
++        }
++    }
++    check_face_coordinates_anew(k, b, f, operation)?;
++    if let Ok(mut memo) = k.caches.face_coordinates_checked.lock() {
++        if memo.stamps.as_ref() != Some(&stamps) {
++            memo.stamps = Some(stamps);
++            memo.faces.clear();
++        }
++        memo.faces.insert(f);
++    }
++    Ok(())
++}
++
++/// The faces [`check_face_coordinates`] passed while their B-rep's write stamps were `stamps`
++/// (not upstream, #6478). Two equal readings name the same B-rep value with nothing written
++/// between them ([`crate::topology::WriteStamps`]), so the faces' geometry is the same.
++#[derive(Debug, Default)]
++pub(crate) struct CoordinatesChecked {
++    stamps: Option<crate::topology::WriteStamps>,
++    faces: std::collections::BTreeSet<FaceId>,
++}
++
++/// [`check_face_coordinates`]' bound, worked out from the face's geometry.
++fn check_face_coordinates_anew(
++    k: &Kernel,
++    b: &Brep,
++    f: FaceId,
++    operation: &'static str,
++) -> Result<()> {
++    crate::profile::profile_scope!(k, "instr::check_face_coordinates");
+     use crate::limits::exceeds_coordinate_bound as beyond;
+     let point_beyond = |p: Point3| beyond(p.x) || beyond(p.y) || beyond(p.z);
+     let box_beyond = |e: &Extent3d| {
+diff --git a/solidcore/crates/solidcore-kernel/src/topology/brep/p9.rs b/solidcore/crates/solidcore-kernel/src/topology/brep/p9.rs
+index db23435655..4c1c04fd4e 100644
+--- a/solidcore/crates/solidcore-kernel/src/topology/brep/p9.rs
++++ b/solidcore/crates/solidcore-kernel/src/topology/brep/p9.rs
+@@ -1765,6 +1765,7 @@ pub fn make_edge_in_face_with_vu_with_curve_identity(
+     env: &mut edge::NotifyEnv<'_>,
+     curve_identity: CurveIdentity<'_>,
+ ) -> Result<EdgeInFaceOutput> {
++    crate::profile::profile_scope!(k, "instr::make_edge_in_face_with_vu_with_curve_identity");
+     use crate::topology::{
+         face::{p1 as fp1, p2 as fp2},
+         loopuse as lu,
+@@ -2531,6 +2532,7 @@ fn compute_loop_orientation(
+     uv_bounds: Option<&mut crate::geom::extent2d::Extent2d>,
+     do_3d_loop_computation: bool,
+ ) -> Result<OrientType> {
++    crate::profile::profile_scope!(k, "instr::compute_loop_orientation");
+     crate::topology::face::p3::compute_loop_orientation(
+         k,
+         b,
+@@ -2695,6 +2697,7 @@ fn redistribute_inner_loops(
+     new_loop: LoopId,
+     env: &mut edge::NotifyEnv<'_>,
+ ) -> Result<()> {
++    crate::profile::profile_scope!(k, "instr::redistribute_inner_loops");
+     use crate::intersect::point_class::{PointClassType, PointClassification};
+     use crate::topology::{
+         face::{p1 as fp1, p2 as fp2},
+@@ -3227,6 +3230,7 @@ fn classify_with_retries(
+     classify_to_original: bool,
+     pc: &mut crate::intersect::point_class::PointClassification<EntityRef>,
+ ) -> Result<()> {
++    crate::profile::profile_scope!(k, "instr::classify_with_retries");
+     if !ray_success(&point_3d_classify(k, b, &input, pc))? {
+         input.tolerance *= 100.0;
+         if !ray_success(&point_3d_classify(k, b, &input, pc))? {
+@@ -3367,6 +3371,7 @@ fn drop_edge_curve_in_face(
+     interval: &Extent1d,
+     face_tolerance: f64,
+ ) -> Result<EdgeCurveDrop> {
++    crate::profile::profile_scope!(k, "instr::drop_edge_curve_in_face");
+     let mut cache_made = false;
+     for factor in [1.0, 10.0, 300.0] {
+         // SmSurface::DropCurve turns the face cache's point testing off for its whole call
+diff --git a/solidcore/crates/solidcore-kernel/src/topology/face/p1.rs b/solidcore/crates/solidcore-kernel/src/topology/face/p1.rs
+index a03811b35b..75a5c7df38 100644
+--- a/solidcore/crates/solidcore-kernel/src/topology/face/p1.rs
++++ b/solidcore/crates/solidcore-kernel/src/topology/face/p1.rs
+@@ -674,6 +674,7 @@ pub fn calculate_uv_domain_from_uv_trim_curves_into(
+     want_2nd_max_gap: bool,
+     out: &mut UvDomainFromTrim,
+ ) -> Result<()> {
++    crate::profile::profile_scope!(k, "instr::calculate_uv_domain_from_uv_trim_curves_into");
+     // Init output
+     *out = UvDomainFromTrim {
+         domain: fp2::uv_domain(b, f)?,
+diff --git a/solidcore/crates/solidcore-kernel/src/topology/loopuse.rs b/solidcore/crates/solidcore-kernel/src/topology/loopuse.rs
+index f7cddf53db..3e966685fd 100644
+--- a/solidcore/crates/solidcore-kernel/src/topology/loopuse.rs
++++ b/solidcore/crates/solidcore-kernel/src/topology/loopuse.rs
+@@ -961,6 +961,7 @@ pub fn is_connected_to(b: &Brep, lu: LoopuseId, target: Option<EntityRef>) -> Re
+ /// Those of [`vu1::compute_uv_sector`] (made with `bOKToMakeUVTrimCurve = TRUE`) and
+ /// of the closure tests; [`SolidError::NotFound`] for a dangling id.
+ pub fn is_missing_seam_at_vertices(k: &Kernel, b: &mut Brep, lu: LoopuseId) -> Result<bool> {
++    crate::profile::profile_scope!(k, "instr::is_missing_seam_at_vertices");
+     // locals
+     let surface: Option<&Surface> = match faceuse(b, lu)? {
+         Some(fu) => match eu1::faceuse_face(b, fu)? {

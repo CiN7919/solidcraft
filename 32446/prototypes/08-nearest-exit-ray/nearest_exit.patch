@@ -1,0 +1,131 @@
+diff --git a/solidcore/crates/solidcore-blend/src/blend/fillet_executive/session/band_cuts.rs b/solidcore/crates/solidcore-blend/src/blend/fillet_executive/session/band_cuts.rs
+index c60b97913b..8b215e4b7a 100644
+--- a/solidcore/crates/solidcore-blend/src/blend/fillet_executive/session/band_cuts.rs
++++ b/solidcore/crates/solidcore-blend/src/blend/fillet_executive/session/band_cuts.rs
+@@ -395,7 +395,11 @@ fn keeps_material_behind(
+     // the boundary fires a ray for the region; that ray, fired alone, gives the same region.
+     // So a region in the material answers as the full classification would, on or off the
+     // boundary; any other answer (a void, a failed ray) is judged by the full classification.
+-    match cache.query.point_3d_classify(k, body, middle, zone, false) {
++    // (#6478) nearest exit first: across a plate's thickness, not along its rows of holes
++    match cache
++        .query
++        .point_3d_classify_nearest_exit(k, body, middle, zone, false)
++    {
+         Ok(fast) => {
+             if fast.point_class() == PointClassType::Region {
+                 if let Some(EntityRef::Region(region)) = fast.object() {
+@@ -408,7 +412,9 @@ fn keeps_material_behind(
+         Err(e) if e.is_unported_or_cancelled() => return Err(e),
+         Err(_) => {}
+     }
+-    let class = cache.query.point_3d_classify(k, body, middle, zone, true)?;
++    let class = cache
++        .query
++        .point_3d_classify_nearest_exit(k, body, middle, zone, true)?;
+     if class.point_class() != PointClassType::Region {
+         return Ok(true);
+     }
+diff --git a/solidcore/crates/solidcore-kernel/src/query/brep.rs b/solidcore/crates/solidcore-kernel/src/query/brep.rs
+index b597b8ee35..9483ce7054 100644
+--- a/solidcore/crates/solidcore-kernel/src/query/brep.rs
++++ b/solidcore/crates/solidcore-kernel/src/query/brep.rs
+@@ -914,6 +914,31 @@ const CLASSIFY_RAYS: [(Vec3, Vec3); 3] = [
+     (Vec3::new(0.0, 0.0, 1.0), Vec3::new(0.0, 0.0, -1.0)),
+ ];
+ 
++/// [`CLASSIFY_RAYS`]' axes ordered by `point`'s distance to `bbox` along them, nearest first
++/// (ties in axis order), each pair towards the nearer side first (forward on a tie); the axes
++/// in [`CLASSIFY_RAYS`]' order when the box is empty or not finite (not upstream, #6478).
++fn nearest_exit_rays(bbox: &Extent3d, point: Point3) -> [(Vec3, Vec3); 3] {
++    let mut rays = CLASSIFY_RAYS.map(|pair| (0.0, pair));
++    for (slot, (i, at)) in rays
++        .iter_mut()
++        .zip([(0, point.x), (1, point.y), (2, point.z)])
++    {
++        let (lo, hi) = (bbox.min_at(i), bbox.max_at(i));
++        let (to_lo, to_hi) = (at - lo, hi - at);
++        if !(lo <= hi && to_lo.is_finite() && to_hi.is_finite()) {
++            return CLASSIFY_RAYS;
++        }
++        let (forward, backward) = slot.1;
++        *slot = if to_hi <= to_lo {
++            (to_hi.max(0.0), (forward, backward))
++        } else {
++            (to_lo.max(0.0), (backward, forward))
++        };
++    }
++    rays.sort_by(|a, b| a.0.total_cmp(&b.0));
++    rays.map(|(_, pair)| pair)
++}
++
+ /// A ray (not upstream): a finite origin and a unit direction, so a distance along it is its
+ /// parameter. Made only by [`Ray::new`], which refuses what is no ray.
+ #[derive(Debug, Clone, Copy, PartialEq)]
+@@ -1679,10 +1704,40 @@ impl<'a> BrepQuery<'a> {
+             point,
+             point_zone_tol_3d,
+             do_boundary_intersections,
++            &CLASSIFY_RAYS,
++        )
++    }
++
++    /// [`BrepQuery::point_3d_classify`] with its rays fired nearest exit first (not upstream,
++    /// #6478): the axes in the order of the point's distance to `b`'s box along them, each
++    /// towards its nearer side first ([`nearest_exit_rays`]). A ray solves the faces it may
++    /// cross, so a point in a plate of many holes fires across the plate's thickness, not along
++    /// a row of holes. A ray the fire accepts gives the region by the parity of its crossings,
++    /// the same in every direction, and a ray that fails passes to the next as before.
++    ///
++    /// # Errors
++    ///
++    /// Those of [`BrepQuery::point_3d_classify`] and of [`BrepQuery::bounding_box`].
++    pub fn point_3d_classify_nearest_exit(
++        &self,
++        k: &Kernel,
++        b: &mut Brep,
++        point: Point3,
++        point_zone_tol_3d: f64,
++        do_boundary_intersections: bool,
++    ) -> Result<PointClassification<EntityRef>> {
++        let rays = nearest_exit_rays(&self.bounding_box(k, b)?, point);
++        self.classify(
++            k,
++            Target::Own(b),
++            point,
++            point_zone_tol_3d,
++            do_boundary_intersections,
++            &rays,
+         )
+     }
+ 
+-    /// [`BrepQuery::point_3d_classify`] on `target`.
++    /// [`BrepQuery::point_3d_classify`] on `target`, firing `rays` in order.
+     fn classify(
+         &self,
+         k: &Kernel,
+@@ -1690,6 +1745,7 @@ impl<'a> BrepQuery<'a> {
+         point: Point3,
+         point_zone_tol_3d: f64,
+         do_boundary_intersections: bool,
++        rays: &[(Vec3, Vec3)],
+     ) -> Result<PointClassification<EntityRef>> {
+         let identity = self.effective_identity();
+         let BrepIdentity {
+@@ -1812,7 +1868,7 @@ impl<'a> BrepQuery<'a> {
+             Ok(native_failure(fired)?.map(|r| r.region))
+         };
+         let mut region = None;
+-        for (forward, backward) in CLASSIFY_RAYS {
++        for &(forward, backward) in rays {
+             region = match fire(forward)? {
+                 Some(r) => r,
+                 None => fire(backward)?.flatten(),
+@@ -2074,6 +2130,7 @@ impl<'a, 'b> BrepClassifier<'a, 'b> {
+             point,
+             point_zone_tol_3d,
+             do_boundary_intersections,
++            &CLASSIFY_RAYS,
+         )
+     }
+ }

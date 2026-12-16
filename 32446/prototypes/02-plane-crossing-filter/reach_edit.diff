@@ -1,0 +1,207 @@
+diff --git a/solidcore/crates/solidcore-blend/src/blend/fillet_executive/session/band_cuts.rs b/solidcore/crates/solidcore-blend/src/blend/fillet_executive/session/band_cuts.rs
+index 157805c937..728c67d6a8 100644
+--- a/solidcore/crates/solidcore-blend/src/blend/fillet_executive/session/band_cuts.rs
++++ b/solidcore/crates/solidcore-blend/src/blend/fillet_executive/session/band_cuts.rs
+@@ -254,69 +254,75 @@ impl SolutionObject for Operand {
+     }
+ }
+ 
+-/// `sm_EdgesCrossingPlane`: the points where `body`'s edges cross the plane through
+-/// `origin` square to the unit `normal`, each edge's curve intersected with the plane; an
+-/// edge lying in the plane gives its ends there.
+-fn edges_crossing_plane(
++/// `sm_EdgesCrossingPlane`, edge by edge: the points where one edge's curve crosses `plane`
++/// (an edge lying in the plane gives its ends there).
++fn edge_crossings(
+     k: &Kernel,
+-    body: &Brep,
+-    cache: &BandCutCache,
+-    origin: Point3,
+-    normal: Vec3,
++    plane: &Surface,
++    domain: &Extent2d,
++    edge: &CachedEdge,
++    tol: f64,
+ ) -> Result<Vec<Point3>> {
++    k.work_counters.add_band_edge_solve();
++    let solutions = plane.global_curve_intersect(
++        k,
++        [
++            Operand::Curve(edge.natural_interval),
++            Operand::Plane(*domain),
++        ],
++        domain,
++        &edge.curve,
++        &edge.interval,
++        tol,
++    )?;
+     let mut crossings = Vec::new();
+-    let x = if normal.x.abs() < 0.9 {
+-        Vec3::new(1.0, 0.0, 0.0).cross(normal)
+-    } else {
+-        Vec3::new(0.0, 1.0, 0.0).cross(normal)
+-    };
+-    let x = x.unitize()?;
+-    let y = normal.cross(x);
+-    let plane = Surface::from(Plane::create_canonical(&Axis2Placement::new(origin, x, y))?);
+-    let domain = plane.natural_uv_domain_with_nurb(k)?;
+-    let tol = body.tolerance();
+-    let plane_tol = smos_max(tol, 1.0e-4);
+-    for edge in &cache.edges {
+-        if let Some(bbox) = &edge.bbox {
+-            if bbox.distance_to_plane(origin, normal).abs() > plane_tol {
+-                continue;
+-            }
+-        }
+-        k.work_counters.add_band_edge_solve();
+-        let solutions = plane.global_curve_intersect(
+-            k,
+-            [
+-                Operand::Curve(edge.natural_interval),
+-                Operand::Plane(domain),
+-            ],
+-            &domain,
+-            &edge.curve,
+-            &edge.interval,
+-            tol,
+-        )?;
+-        for sol in solutions.as_slice() {
+-            let [t, ..] = sol.start.parameters;
++    for sol in solutions.as_slice() {
++        let [t, ..] = sol.start.parameters;
++        crossings.push(edge.curve.evaluate_point(k, t)?);
++        if sol.solution_type == SolutionType::RangeOfValues {
++            let [t, ..] = sol.end.parameters;
+             crossings.push(edge.curve.evaluate_point(k, t)?);
+-            if sol.solution_type == SolutionType::RangeOfValues {
+-                let [t, ..] = sol.end.parameters;
+-                crossings.push(edge.curve.evaluate_point(k, t)?);
+-            }
+         }
+     }
+     Ok(crossings)
+ }
+ 
+-/// Where the body's edges cross a station's plane ([`edges_crossing_plane`]), found the
+-/// first time they are asked for and kept for the station's other radii: a section whose
++/// Whether `bbox` comes within `reach` of `point`.
++fn box_within(bbox: &Extent3d, point: Point3, reach: f64) -> bool {
++    let gap = |lo: f64, hi: f64, x: f64| {
++        if x < lo {
++            lo - x
++        } else if x > hi {
++            x - hi
++        } else {
++            0.0
++        }
++    };
++    let dx = gap(bbox.min_at(0), bbox.max_at(0), point.x);
++    let dy = gap(bbox.min_at(1), bbox.max_at(1), point.y);
++    let dz = gap(bbox.min_at(2), bbox.max_at(2), point.z);
++    dx * dx + dy * dy + dz * dz <= reach * reach
++}
++
++/// Where the body's edges cross a station's plane, edge by edge, each edge intersected the
++/// first time a section asks for it and kept for the station's other radii: a section whose
+ /// middle lies in the part is judged without them.
++///
++/// A section only asks for the crossings near it ([`Self::points_within`]): one inside the
++/// region it judges lies within the ball's radius of its centre, and so on an edge whose box
++/// comes that close. On a face with many holes the plane through one rim crosses the whole row
++/// of them, and intersecting every edge it crosses made a chamfer of all the rims grow as the
++/// square of the holes (#6478).
+ #[derive(Debug)]
+ struct PlaneCrossings {
+     /// The station's point on the blended edge.
+     origin: Point3,
+     /// The edge's unit direction there.
+     normal: Vec3,
+-    /// The crossings, once found.
+-    found: Option<Vec<Point3>>,
++    /// The plane and its domain, once made.
++    plane: Option<(Surface, Extent2d)>,
++    /// Each cached edge's crossings, once found (by the edge's place in the cache).
++    found: Vec<Option<Vec<Point3>>>,
+ }
+ 
+ impl PlaneCrossings {
+@@ -325,20 +331,62 @@ impl PlaneCrossings {
+         Self {
+             origin,
+             normal,
+-            found: None,
++            plane: None,
++            found: Vec::new(),
+         }
+     }
+ 
+-    /// The crossings.
++    /// The crossings on the edges whose box comes within `reach` of `centre`; every crossing
++    /// within `reach` of `centre` is among them.
+     ///
+     /// # Errors
+-    /// Those of [`edges_crossing_plane`].
+-    fn points(&mut self, k: &Kernel, body: &Brep, cache: &BandCutCache) -> Result<&[Point3]> {
+-        let found = match self.found.take() {
+-            Some(found) => found,
+-            None => edges_crossing_plane(k, body, cache, self.origin, self.normal)?,
++    /// Those of the plane's construction and of the curve–plane intersection.
++    fn points_within(
++        &mut self,
++        k: &Kernel,
++        body: &Brep,
++        cache: &BandCutCache,
++        centre: Point3,
++        reach: f64,
++    ) -> Result<Vec<Point3>> {
++        let (origin, normal) = (self.origin, self.normal);
++        let (plane, domain) = match self.plane.take() {
++            Some(made) => made,
++            None => {
++                let x = if normal.x.abs() < 0.9 {
++                    Vec3::new(1.0, 0.0, 0.0).cross(normal)
++                } else {
++                    Vec3::new(0.0, 1.0, 0.0).cross(normal)
++                };
++                let x = x.unitize()?;
++                let y = normal.cross(x);
++                let plane =
++                    Surface::from(Plane::create_canonical(&Axis2Placement::new(origin, x, y))?);
++                let domain = plane.natural_uv_domain_with_nurb(k)?;
++                (plane, domain)
++            }
+         };
+-        Ok(self.found.insert(found))
++        let (plane, domain) = &*self.plane.insert((plane, domain));
++        if self.found.len() != cache.edges.len() {
++            self.found = vec![None; cache.edges.len()];
++        }
++        let tol = body.tolerance();
++        let plane_tol = smos_max(tol, 1.0e-4);
++        let mut out = Vec::new();
++        for (edge, found) in cache.edges.iter().zip(self.found.iter_mut()) {
++            if let Some(bbox) = &edge.bbox {
++                if bbox.distance_to_plane(origin, normal).abs() > plane_tol
++                    || !box_within(bbox, centre, reach + plane_tol)
++                {
++                    continue;
++                }
++            }
++            if found.is_none() {
++                *found = Some(edge_crossings(k, plane, domain, edge, tol)?);
++            }
++            out.extend(found.iter().flatten().copied());
++        }
++        Ok(out)
+     }
+ }
+ 
+@@ -433,7 +481,7 @@ fn keeps_material_behind(
+     // the middle is outside the part: it keeps material only where the section, or the region
+     // behind it, meets the part elsewhere
+     let tol = 1.0e-9 * r2.sqrt();
+-    for &crossing in crossings.points(k, body, cache)? {
++    for crossing in crossings.points_within(k, body, cache, centre, r2.sqrt() + tol)? {
+         let x = crossing - centre;
+         let (xa, xb) = (x.dot(a), x.dot(b));
+         let alpha = (xa * bb - xb * ab) / det;

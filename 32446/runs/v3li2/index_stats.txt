@@ -1,0 +1,2 @@
+n102.err: mismatches=0 | LOOPIDX queries 15000 used 1436 multi 0 none 13563 rebuilds 0 boxed 34409 mismatch 0 busy 0 face_builds 1258 boxed_build 730 boxed_sync 33679 copy_dropped 0 copy_kept 307 guard_idx 866 guard_mismatch 0
+n204.err: mismatches=0 | LOOPIDX queries 30000 used 3036 multi 0 none 26963 rebuilds 0 boxed 134566 mismatch 0 busy 0 face_builds 2552 boxed_build 2092 boxed_sync 132474 copy_dropped 0 copy_kept 613 guard_idx 1776 guard_mismatch 0
