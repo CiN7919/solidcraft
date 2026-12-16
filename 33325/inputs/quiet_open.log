@@ -1,0 +1,20 @@
+quiet 10:35:31
+1 g4m M open_eval_ms=7042 rh_ms=189
+1 g4m C open_eval_ms=272 rh_ms=138
+1 g4l M open_eval_ms=27434 rh_ms=608
+1 g4l C open_eval_ms=1220 rh_ms=145
+1 vB M open_eval_ms=2556 rh_ms=2890
+1 vB C open_eval_ms=2603 rh_ms=684
+2 g4m M open_eval_ms=6529 rh_ms=149
+2 g4m C open_eval_ms=263 rh_ms=59
+2 g4l M open_eval_ms=27046 rh_ms=610
+2 g4l C open_eval_ms=1231 rh_ms=142
+2 vB M open_eval_ms=2562 rh_ms=2897
+2 vB C open_eval_ms=2543 rh_ms=690
+3 g4m M open_eval_ms=6532 rh_ms=152
+3 g4m C open_eval_ms=260 rh_ms=59
+3 g4l M open_eval_ms=26924 rh_ms=607
+3 g4l C open_eval_ms=1212 rh_ms=141
+3 vB M open_eval_ms=2555 rh_ms=2883
+3 vB C open_eval_ms=2581 rh_ms=684
+done 10:40:16
