@@ -1,0 +1,91 @@
+final_ab.sh: line 23: bc: command not found
+1 vB main rc=0 rh_ms=2904.691 wall_s=
+final_ab.sh: line 23: bc: command not found
+1 vB pr rc=0 rh_ms=680.762 wall_s=
+final_ab.sh: line 23: bc: command not found
+1 vB v065 rc=0 rh_ms=2857.132 wall_s=
+final_ab.sh: line 23: bc: command not found
+1 pat main rc=0 rh_ms=3688.668 wall_s=
+final_ab.sh: line 23: bc: command not found
+1 pat pr rc=0 rh_ms=867.489 wall_s=
+final_ab.sh: line 23: bc: command not found
+1 pat v065 rc=0 rh_ms=3647.744 wall_s=
+final_ab.sh: line 23: bc: command not found
+1 s743e main rc=0 rh_ms=3381.697 wall_s=
+final_ab.sh: line 23: bc: command not found
+1 s743e pr rc=0 rh_ms=840.591 wall_s=
+final_ab.sh: line 23: bc: command not found
+1 s743e v065 rc=0 rh_ms=3353.194 wall_s=
+final_ab.sh: line 23: bc: command not found
+1 g4m main rc=0 rh_ms=145.441 wall_s=
+final_ab.sh: line 23: bc: command not found
+1 g4m pr rc=0 rh_ms=73.513 wall_s=
+final_ab.sh: line 23: bc: command not found
+1 g4m v065 rc=0 rh_ms=123.874 wall_s=
+final_ab.sh: line 23: bc: command not found
+1 g4l main rc=0 rh_ms=602.832 wall_s=
+final_ab.sh: line 23: bc: command not found
+1 g4l pr rc=0 rh_ms=142.063 wall_s=
+final_ab.sh: line 23: bc: command not found
+1 g4l v065 rc=0 rh_ms=505.117 wall_s=
+final_ab.sh: line 23: bc: command not found
+2 vB main rc=0 rh_ms=2918.463 wall_s=
+final_ab.sh: line 23: bc: command not found
+2 vB pr rc=0 rh_ms=682.123 wall_s=
+final_ab.sh: line 23: bc: command not found
+2 vB v065 rc=0 rh_ms=2820.409 wall_s=
+final_ab.sh: line 23: bc: command not found
+2 pat main rc=0 rh_ms=3681.877 wall_s=
+final_ab.sh: line 23: bc: command not found
+2 pat pr rc=0 rh_ms=864.289 wall_s=
+final_ab.sh: line 23: bc: command not found
+2 pat v065 rc=0 rh_ms=3623.976 wall_s=
+final_ab.sh: line 23: bc: command not found
+2 s743e main rc=0 rh_ms=3403.817 wall_s=
+final_ab.sh: line 23: bc: command not found
+2 s743e pr rc=0 rh_ms=829.397 wall_s=
+final_ab.sh: line 23: bc: command not found
+2 s743e v065 rc=0 rh_ms=3355.7 wall_s=
+final_ab.sh: line 23: bc: command not found
+2 g4m main rc=0 rh_ms=146.66 wall_s=
+final_ab.sh: line 23: bc: command not found
+2 g4m pr rc=0 rh_ms=58.457 wall_s=
+final_ab.sh: line 23: bc: command not found
+2 g4m v065 rc=0 rh_ms=123.086 wall_s=
+final_ab.sh: line 23: bc: command not found
+2 g4l main rc=0 rh_ms=652.144 wall_s=
+final_ab.sh: line 23: bc: command not found
+2 g4l pr rc=0 rh_ms=145.184 wall_s=
+final_ab.sh: line 23: bc: command not found
+2 g4l v065 rc=0 rh_ms=533.305 wall_s=
+final_ab.sh: line 23: bc: command not found
+3 vB main rc=0 rh_ms=2919.864 wall_s=
+final_ab.sh: line 23: bc: command not found
+3 vB pr rc=0 rh_ms=682.441 wall_s=
+final_ab.sh: line 23: bc: command not found
+3 vB v065 rc=0 rh_ms=2814.735 wall_s=
+final_ab.sh: line 23: bc: command not found
+3 pat main rc=0 rh_ms=3664.23 wall_s=
+final_ab.sh: line 23: bc: command not found
+3 pat pr rc=0 rh_ms=863.065 wall_s=
+final_ab.sh: line 23: bc: command not found
+3 pat v065 rc=0 rh_ms=3640.969 wall_s=
+final_ab.sh: line 23: bc: command not found
+3 s743e main rc=0 rh_ms=3418.201 wall_s=
+final_ab.sh: line 23: bc: command not found
+3 s743e pr rc=0 rh_ms=841.758 wall_s=
+final_ab.sh: line 23: bc: command not found
+3 s743e v065 rc=0 rh_ms=3350.227 wall_s=
+final_ab.sh: line 23: bc: command not found
+3 g4m main rc=0 rh_ms=147.987 wall_s=
+final_ab.sh: line 23: bc: command not found
+3 g4m pr rc=0 rh_ms=58.728 wall_s=
+final_ab.sh: line 23: bc: command not found
+3 g4m v065 rc=0 rh_ms=134.467 wall_s=
+final_ab.sh: line 23: bc: command not found
+3 g4l main rc=0 rh_ms=597.593 wall_s=
+final_ab.sh: line 23: bc: command not found
+3 g4l pr rc=0 rh_ms=147.448 wall_s=
+final_ab.sh: line 23: bc: command not found
+3 g4l v065 rc=0 rh_ms=513.118 wall_s=
+final_ab exit 0
