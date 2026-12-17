@@ -1,0 +1,100 @@
+# #32446 final timing: release CLIs, 3 rounds, builds in turn on each case, quiet machine.
+# main = 22d4cd3e4c (the main merged into the head), pr = 1b90afda02 (final head),
+# prx = the head with #28969 merged in locally (never pushed), rel = the official 0.64.0 release.
+# Each line: case build round exit-code wall-time; MEDIAN lines are the medians of the three rounds.
+n102 main run1 rc=0 ms=2823
+n204 main run1 rc=0 ms=5742
+n408 main run1 rc=0 ms=15743
+n816 main run1 rc=0 ms=48001
+a_chamfer main run1 rc=0 ms=15529
+b_countersink main run1 rc=0 ms=19204
+n102 pr run1 rc=0 ms=2619
+n204 pr run1 rc=0 ms=4963
+n408 pr run1 rc=0 ms=12411
+n816 pr run1 rc=0 ms=35105
+a_chamfer pr run1 rc=0 ms=12531
+b_countersink pr run1 rc=0 ms=18908
+n102 prx run1 rc=0 ms=2502
+n204 prx run1 rc=0 ms=4445
+n408 prx run1 rc=0 ms=10065
+n816 prx run1 rc=0 ms=26181
+a_chamfer prx run1 rc=0 ms=10367
+b_countersink prx run1 rc=0 ms=18931
+n102 rel run1 rc=0 ms=3296
+n204 rel run1 rc=0 ms=6666
+n408 rel run1 rc=0 ms=17444
+n816 rel run1 rc=0 ms=54334
+a_chamfer rel run1 rc=0 ms=17842
+b_countersink rel run1 rc=0 ms=20323
+n102 main run2 rc=0 ms=2403
+n204 main run2 rc=0 ms=5677
+n408 main run2 rc=0 ms=15263
+n816 main run2 rc=0 ms=48111
+a_chamfer main run2 rc=0 ms=15550
+b_countersink main run2 rc=0 ms=18935
+n102 pr run2 rc=0 ms=2242
+n204 pr run2 rc=0 ms=4947
+n408 pr run2 rc=0 ms=12234
+n816 pr run2 rc=0 ms=35039
+a_chamfer pr run2 rc=0 ms=12539
+b_countersink pr run2 rc=0 ms=18808
+n102 prx run2 rc=0 ms=2108
+n204 prx run2 rc=0 ms=4467
+n408 prx run2 rc=0 ms=10081
+n816 prx run2 rc=0 ms=26122
+a_chamfer prx run2 rc=0 ms=10513
+b_countersink prx run2 rc=0 ms=19027
+n102 rel run2 rc=0 ms=2855
+n204 rel run2 rc=0 ms=6669
+n408 rel run2 rc=0 ms=18022
+n816 rel run2 rc=0 ms=54474
+a_chamfer rel run2 rc=0 ms=17810
+b_countersink rel run2 rc=0 ms=20167
+n102 main run3 rc=0 ms=2399
+n204 main run3 rc=0 ms=5712
+n408 main run3 rc=0 ms=15299
+n816 main run3 rc=0 ms=48114
+a_chamfer main run3 rc=0 ms=15557
+b_countersink main run3 rc=0 ms=18927
+n102 pr run3 rc=0 ms=2259
+n204 pr run3 rc=0 ms=4957
+n408 pr run3 rc=0 ms=12268
+n816 pr run3 rc=0 ms=34987
+a_chamfer pr run3 rc=0 ms=12589
+b_countersink pr run3 rc=0 ms=18874
+n102 prx run3 rc=0 ms=2205
+n204 prx run3 rc=0 ms=4478
+n408 prx run3 rc=0 ms=10061
+n816 prx run3 rc=0 ms=26186
+a_chamfer prx run3 rc=0 ms=10367
+b_countersink prx run3 rc=0 ms=19057
+n102 rel run3 rc=0 ms=2868
+n204 rel run3 rc=0 ms=6709
+n408 rel run3 rc=0 ms=17632
+n816 rel run3 rc=0 ms=54587
+a_chamfer rel run3 rc=0 ms=17795
+b_countersink rel run3 rc=0 ms=20313
+MEDIAN a_chamfer main 15550 ms rcs=[0, 0, 0]
+MEDIAN a_chamfer pr 12539 ms rcs=[0, 0, 0]
+MEDIAN a_chamfer prx 10367 ms rcs=[0, 0, 0]
+MEDIAN a_chamfer rel 17810 ms rcs=[0, 0, 0]
+MEDIAN b_countersink main 18935 ms rcs=[0, 0, 0]
+MEDIAN b_countersink pr 18874 ms rcs=[0, 0, 0]
+MEDIAN b_countersink prx 19027 ms rcs=[0, 0, 0]
+MEDIAN b_countersink rel 20313 ms rcs=[0, 0, 0]
+MEDIAN n102 main 2403 ms rcs=[0, 0, 0]
+MEDIAN n102 pr 2259 ms rcs=[0, 0, 0]
+MEDIAN n102 prx 2205 ms rcs=[0, 0, 0]
+MEDIAN n102 rel 2868 ms rcs=[0, 0, 0]
+MEDIAN n204 main 5712 ms rcs=[0, 0, 0]
+MEDIAN n204 pr 4957 ms rcs=[0, 0, 0]
+MEDIAN n204 prx 4467 ms rcs=[0, 0, 0]
+MEDIAN n204 rel 6669 ms rcs=[0, 0, 0]
+MEDIAN n408 main 15299 ms rcs=[0, 0, 0]
+MEDIAN n408 pr 12268 ms rcs=[0, 0, 0]
+MEDIAN n408 prx 10065 ms rcs=[0, 0, 0]
+MEDIAN n408 rel 17632 ms rcs=[0, 0, 0]
+MEDIAN n816 main 48111 ms rcs=[0, 0, 0]
+MEDIAN n816 pr 35039 ms rcs=[0, 0, 0]
+MEDIAN n816 prx 26181 ms rcs=[0, 0, 0]
+MEDIAN n816 rel 54474 ms rcs=[0, 0, 0]
