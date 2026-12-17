@@ -1,0 +1,5 @@
+# #32446 final face comparison: `model.faces` of Body1 after each case, release CLIs of main
+# (22d4cd3e4c) and of the final head (1b90afda02), compared entry by entry (index, name, centroid,
+# area, surface data).
+FACES n102 main 210 pr 210 identical 210
+FACES n408 main 822 pr 822 identical 822
