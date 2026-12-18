@@ -1,0 +1,1 @@
+[{"command": "solid.box", "params": {"corner": [-20, 0, -80], "length": "240 mm", "width": "80 mm", "height": "120 mm", "operation": "cut"}}, {"command": "browser.visibility", "params": {"items": ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11", "S12", "S13", "S14"], "visible": false}}]
