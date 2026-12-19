@@ -1,0 +1,1 @@
+[{"command": "solid.shell", "params": {"body": "testk\u00f6rper", "faces": [[0, 0, 30]], "thickness": "3 mm", "direction": "inside"}}, {"command": "solid.box", "params": {"corner": [0, -10, 0], "length": "60 mm", "width": "100 mm", "height": "70 mm", "operation": "cut"}}]
