@@ -1,0 +1,685 @@
+From 29e38adbee08067f9ee2c2013013c7c4a15fc6c2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Marcin=20G=C5=82ogowski?=
+ <marcin.tomasz.glogowski@gmail.com>
+Date: Sun, 20 Dec 2026 20:07:40 +0100
+Subject: [PATCH] Shell: grow an outside wall the face offset refuses with the
+ kernel's shell turned outward (#20595)
+
+On the issue's loft and on the testkoerper file every outside shell was refused by the offset of
+the faces ("how far its neighbours extend to meet it has no certified bound"). Where that path
+refuses, the shell now asks the kernel's shell with the walls offset outward (SMLib's shell with a
+positive distance). An outside shell that builds today keeps its result and its names, and one
+both refuse keeps the offset's words; a stop is the answer, as everywhere.
+
+Adds shell_outward (kernel-solidcore, the kernel facade and the stub), a kernel test on a block
+(closed-form volume, the outer walls as offsets and the covered faces as the cavity's walls in the
+history), an engine test on the issue's loft whose outside shells are checked against its inside
+shells by Steiner's formula, and the pending result-number files for the offset and boolean
+families this pull request moves.
+
+A bridge the offset installs in a loop now counts any single contact with another edge away
+from its joints as a crossing, whatever the angle there (review): one met at a small angle or
+crossed at an inflection makes a loop that meets itself. The loop scan keeps its angle. Test:
+a_bridge_met_at_a_small_angle_or_a_tangent_crossing_is_not_clear.
+
+A near trim that raises an edge's tolerance now also proves the tube of that tolerance along
+the whole edited edge clear of every edge and vertex of its faces that does not meet it
+(review): the balls at its two ends did not see a hole by its middle. Test:
+an_edge_tube_that_reaches_another_edge_is_not_clear.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ crates/doc/src/eval.rs                        |  60 ++++--
+ crates/engine/tests/shell_regressions.rs      |  35 ++++
+ crates/kernel-solidcore/src/lib.rs            |   2 +-
+ .../src/modify_history_tests.rs               |  24 +++
+ crates/kernel-solidcore/src/offset_backend.rs |  16 +-
+ crates/kernel-solidcore/src/polyhedron.rs     |  11 +
+ crates/kernel/src/lib.rs                      |   2 +-
+ ...olean-intersection-start-on-a-boundary.txt |   1 +
+ .../offset-shell-nearly-tangent-sides.txt     |   1 +
+ crates/kernel/src/stub/ops.rs                 |   9 +
+ crates/kernel/src/unrouted.rs                 |   6 +
+ .../offset/offset_executive/crossing_loops.rs |  99 ++++++++-
+ .../src/offset/offset_executive/step_gaps.rs  | 192 ++++++++++++++++++
+ 13 files changed, 435 insertions(+), 23 deletions(-)
+ create mode 100644 crates/kernel/src/result_versions/pending/boolean-intersection-start-on-a-boundary.txt
+ create mode 100644 crates/kernel/src/result_versions/pending/offset-shell-nearly-tangent-sides.txt
+
+diff --git a/crates/doc/src/eval.rs b/crates/doc/src/eval.rs
+index 15a90e39c2..bb10ee21ac 100644
+--- a/crates/doc/src/eval.rs
++++ b/crates/doc/src/eval.rs
+@@ -34321,26 +34321,48 @@ fn eval_feature_kind(
+                             return Err(DocError::Invalid("shell thickness must be positive".into()));
+                         }
+                         let (out, inn) = if direction == "outside" { (t, 0.0) } else { (t / 2.0, t / 2.0) };
+-                        let samples = face_samples(&mb);
+-                        // Each pick's face found once, not again for every sample (#28161: up to
+-                        // 4096 picks); a pick on no face still matches a sample on none.
+-                        let open_faces: std::collections::HashSet<Option<usize>> =
+-                            open.iter().map(|q| crate::appearance::face_index_at(&mb, *q)).collect();
+-                        let opened = |p: &Vec3| open_faces.contains(&crate::appearance::face_index_at(&mb, *p));
+-                        let walls: Vec<Vec3> = samples.iter().filter(|p| !opened(p)).copied().collect();
+-                        let outer = Traced::step(kernel::offset_faces(&mb.body, &walls, out)?, &[&input]);
+-                        // The cavity's faces are the shell's inner walls, named after the faces they offset.
+-                        let inner = mb.before_as(crate::lineage::Operand::Inner(mb.name.clone()));
+-                        let cavity = if inn > 0.0 { Traced::step(kernel::offset_faces(&mb.body, &walls, -inn)?, &[&inner]) } else { inner };
+-                        // The open faces pushed out of the way (none: the cavity stays sealed inside).
+-                        let cavity = if open.is_empty() {
+-                            cavity
+-                        } else {
+-                            Traced::step(kernel::offset_faces(&cavity.body, &open, 2.0 * t + 1.0)?, &[&cavity])
++                        let grown = || -> Result<_> {
++                            let samples = face_samples(&mb);
++                            // Each pick's face found once, not again for every sample (#28161: up to
++                            // 4096 picks); a pick on no face still matches a sample on none.
++                            let open_faces: std::collections::HashSet<Option<usize>> =
++                                open.iter().map(|q| crate::appearance::face_index_at(&mb, *q)).collect();
++                            let opened = |p: &Vec3| open_faces.contains(&crate::appearance::face_index_at(&mb, *p));
++                            let walls: Vec<Vec3> = samples.iter().filter(|p| !opened(p)).copied().collect();
++                            let outer = Traced::step(kernel::offset_faces(&mb.body, &walls, out)?, &[&input]);
++                            // The cavity's faces are the shell's inner walls, named after the faces they offset.
++                            let inner = mb.before_as(crate::lineage::Operand::Inner(mb.name.clone()));
++                            let cavity = if inn > 0.0 { Traced::step(kernel::offset_faces(&mb.body, &walls, -inn)?, &[&inner]) } else { inner };
++                            // The open faces pushed out of the way (none: the cavity stays sealed inside).
++                            let cavity = if open.is_empty() {
++                                cavity
++                            } else {
++                                Traced::step(kernel::offset_faces(&cavity.body, &open, 2.0 * t + 1.0)?, &[&cavity])
++                            };
++                            let cut = kernel::boolean(&outer.body, &cavity.body, BoolOp::Cut)?
++                                .ok_or_else(|| DocError::Invalid("the shell removed everything".into()))?;
++                            Ok((cut, vec![outer, cavity]))
+                         };
+-                        let cut = kernel::boolean(&outer.body, &cavity.body, BoolOp::Cut)?
+-                            .ok_or_else(|| DocError::Invalid("the shell removed everything".into()))?;
+-                        (cut, vec![outer, cavity])
++                        match grown() {
++                            // (#20595) Where the offset of the faces refuses an outside wall (on
++                            // the issue's loft, at every wall: how far a face's neighbours extend
++                            // to meet it has no certified bound), the kernel's shell grown outward
++                            // builds it. Only then: an outside shell that builds keeps its result
++                            // and its names, and one both refuse keeps the offset's words. A stop
++                            // is the answer, as it is everywhere. Pinned by
++                            // `outside_shells_of_a_loft_with_nearly_tangent_sides_agree_with_its_inside_shells`.
++                            Err(DocError::Kernel(refused))
++                                if direction == "outside"
++                                    && !matches!(refused, kernel::KernelError::Stopped(_) | kernel::KernelError::Internal(_)) =>
++                            {
++                                match kernel::shell_outward(&mb.body, &open, t) {
++                                    Ok(made) => (made, vec![mb.traced()]),
++                                    Err(stop @ (kernel::KernelError::Stopped(_) | kernel::KernelError::Internal(_))) => return Err(stop.into()),
++                                    Err(_) => return Err(DocError::Kernel(refused)),
++                                }
++                            }
++                            grown => grown?,
++                        }
+                     }
+                     o => return Err(DocError::Invalid(format!("unknown shell direction `{o}` (inside, outside or both)"))),
+                 })
+diff --git a/crates/engine/tests/shell_regressions.rs b/crates/engine/tests/shell_regressions.rs
+index 3a5617b486..eca77ab681 100644
+--- a/crates/engine/tests/shell_regressions.rs
++++ b/crates/engine/tests/shell_regressions.rs
+@@ -819,6 +819,41 @@ fn shells_of_a_loft_with_nearly_tangent_sides_build_at_every_wall() {
+     assert!(failures.is_empty(), "{} failures:\n{}", failures.len(), failures.join("\n"));
+ }
+ 
++/// #20595: outside shells of the same loft. The offset of the faces that grows an outside wall
++/// refuses this body at every wall; the kernel's shell grown outward builds them. Their volumes
++/// are checked against the inside shells of the same walls by Steiner's formula for parallel
++/// bodies: a layer of thickness t on a surface of area A holds t A + t^2 Hi + t^3 Ki / 3 outside
++/// and t A - t^2 Hi + t^3 Ki / 3 inside, where Hi and Ki are the integrals of the mean and the
++/// Gauss curvature over the surface. So (out - in) / 2t^2 is Hi whatever the wall, and
++/// (out + in) / 2t is the lined area plus t^2 Ki / 3. For 1, 3 and 5 mm, Hi must agree within
++/// 0.5 % and the area lie within 1 % of the outside the walls line. An outward shell built
++/// inward (Hi = 0), or one missing a wall (the area short by that wall's), fails both.
++#[test]
++fn outside_shells_of_a_loft_with_nearly_tangent_sides_agree_with_its_inside_shells() {
++    const FILE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/step-regressions/shell_ruled_loft_circle_to_slot.step");
++    let shell = |t: f64, direction: &str| -> (f64, f64) {
++        let mut s = crate::session();
++        run(&mut s, "file.insert_step", json!({"path": FILE}));
++        let outside = volume_and_area(&s).1;
++        let p = json!({"body": "ruled loft", "faces": [[0, 0, 30]], "thickness": format!("{t} mm"), "direction": direction});
++        run(&mut s, "solid.shell", p);
++        sound(&s);
++        (volume(&s), outside)
++    };
++    let mut curvature = Vec::new();
++    for t in [1.0, 3.0, 5.0] {
++        let (out, outside) = shell(t, "outside");
++        let (inn, _) = shell(t, "inside");
++        // the open face is the circle at y = 0; the walls line the rest of the outside
++        let lined = outside - std::f64::consts::PI * 25.0 * 25.0;
++        let area = (out + inn) / (2.0 * t);
++        assert!((area - lined).abs() < 0.01 * lined, "{t} mm: (out + in) / 2t = {area}, the lined area {lined}");
++        curvature.push((out - inn) / (2.0 * t * t));
++    }
++    let (lo, hi) = curvature.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), h| (lo.min(*h), hi.max(*h)));
++    assert!(lo > 0.0 && hi - lo < 0.005 * hi, "the mean curvature's integral by wall: {curvature:?}");
++}
++
+ /// The volume and outside area of the one body.
+ fn volume_and_area(s: &Session) -> (f64, f64) {
+     let st = s.model.state();
+diff --git a/crates/kernel-solidcore/src/lib.rs b/crates/kernel-solidcore/src/lib.rs
+index 801dbe1fbb..b7a9833877 100644
+--- a/crates/kernel-solidcore/src/lib.rs
++++ b/crates/kernel-solidcore/src/lib.rs
+@@ -60,7 +60,7 @@ pub use offset_backend::transform_face;
+ /// first.
+ pub use ops::boolean;
+ pub use point_path::sweep_point_path_with;
+-pub use polyhedron::{draft, draft_faces, offset_faces, shell};
++pub use polyhedron::{draft, draft_faces, offset_faces, shell, shell_outward};
+ pub use prism::extrude_planar_regions;
+ /// solidcore's splits and trims, made by solidcore: the router's (`crates/kernel`) ask a
+ /// registered kernel first.
+diff --git a/crates/kernel-solidcore/src/modify_history_tests.rs b/crates/kernel-solidcore/src/modify_history_tests.rs
+index 3b2c787717..1eeca48997 100644
+--- a/crates/kernel-solidcore/src/modify_history_tests.rs
++++ b/crates/kernel-solidcore/src/modify_history_tests.rs
+@@ -296,6 +296,30 @@ fn shell_of_a_painted_body() {
+     assert!(with(h, &[FaceOrigin::Offset { operand: 0, face: top }]).is_empty());
+ }
+ 
++/// An outward shell of the block open at its top: the walls grow out of the five other faces
++/// and the block's own volume is the cavity. The moved faces are extended until they meet, so
++/// the result is the block grown by the wall on those five sides less the block:
++/// (40 + 2t)(30 + 2t)(20 + t) - 40 x 30 x 20 (an inward shell of the same wall holds
++/// 24000 - 36 x 26 x 18, so the two cannot be told apart by mistake). Each outer wall is an
++/// offset of the face it covers, and that face stays, once, as a wall of the cavity; the rim
++/// lies in the open face's plane within the wall of that face.
++#[test]
++fn shell_outward_grows_the_walls_out_of_the_faces() {
++    let b = cube();
++    let top = Vec3::new(20.0, 15.0, 20.0);
++    let t = 2.0;
++    let r = crate::shell_outward(&b, &[top], t).unwrap();
++    let want = (40.0 + 2.0 * t) * (30.0 + 2.0 * t) * (20.0 + t) - 24000.0;
++    assert!((volume(&r) - want).abs() < 1e-3, "{} against {want}", volume(&r));
++    // a corner of the outer walls lies t sqrt(3) from each face it covers
++    let h = checked(&r, &[&b], Reach { made: 2.0 * t, moved: t }, &|_| false);
++    let top = face_at(&b, top);
++    for f in (0..6).filter(|f| *f != top) {
++        assert_eq!(with(h, &[FaceOrigin::Offset { operand: 0, face: f }]).len(), 1, "the outer wall over face {f}: {h:?}");
++        assert_eq!(with(h, &[face(f)]).len(), 1, "face {f} as the cavity's wall: {h:?}");
++    }
++}
++
+ #[test]
+ fn draft_tilts_faces() {
+     let b = cube();
+diff --git a/crates/kernel-solidcore/src/offset_backend.rs b/crates/kernel-solidcore/src/offset_backend.rs
+index d6a3dd46af..92676234a2 100644
+--- a/crates/kernel-solidcore/src/offset_backend.rs
++++ b/crates/kernel-solidcore/src/offset_backend.rs
+@@ -337,6 +337,17 @@ fn in_smlib_order(op: &str, faces: &[usize], order: &Order) -> Result<Vec<usize>
+ 
+ /// [`crate::shell`] through SMLib: walls of `thickness` inside, open at the selected faces.
+ pub(crate) fn shell(b: &Body, open: &[Vec3], thickness: f64) -> Result<Body> {
++    shell_toward(b, open, thickness, false)
++}
++
++/// [`crate::shell`] (`outward` false) or [`crate::shell_outward`] (`outward` true) through
++/// SMLib: walls of `thickness` inside the faces, or grown out of them with the body's own
++/// volume left as the cavity, open at the selected faces. SMLib's shell offsets the walls by a
++/// signed distance, negative inward; everything else (the second try with mated tangent edges,
++/// the cusp heal, the history) is the same either way. An outward wall that is refused names no
++/// thinner wall: its only caller keeps the refusal of the outside shell it stands in for, so
++/// trying thinner walls (a whole shell each) would cost time for words never shown.
++pub(crate) fn shell_toward(b: &Body, open: &[Vec3], thickness: f64, outward: bool) -> Result<Body> {
+     if !(thickness.is_finite() && thickness > 1e-6) {
+         return Err(KernelError::Invalid("shell thickness must be positive".into()));
+     }
+@@ -355,7 +366,7 @@ pub(crate) fn shell(b: &Body, open: &[Vec3], thickness: f64) -> Result<Body> {
+         // said, as the refusal's words read it)
+         *own.borrow_mut() = None;
+         crate::validation::validating(crate::Validation::EachStep, || {
+-            let result = tagged.shell_faces(&opened, -t).map_err(|e| {
++            let result = tagged.shell_faces(&opened, if outward { t } else { -t }).map_err(|e| {
+                 *own.borrow_mut() = Some(e.clone());
+                 *seen.borrow_mut() = Some(e.clone());
+                 refused("shell", Some(t), e)
+@@ -394,6 +405,9 @@ pub(crate) fn shell(b: &Body, open: &[Vec3], thickness: f64) -> Result<Body> {
+         Err(stop @ (crate::KernelError::Stopped(_) | crate::KernelError::Internal(_))) => return Err(stop),
+         Err(first) => {
+             let code = crate::failure::code_for(&first);
++            if outward {
++                return Err(crate::failure::remember(first, code));
++            }
+             let failure = seen.borrow().clone();
+             // A fast run's refusal that the evaluation drops for a certified run of the same
+             // shell needs no hint: each wall tried is a whole shell, and the certified run's
+diff --git a/crates/kernel-solidcore/src/polyhedron.rs b/crates/kernel-solidcore/src/polyhedron.rs
+index 16c4b2f81a..b7603a88e3 100644
+--- a/crates/kernel-solidcore/src/polyhedron.rs
++++ b/crates/kernel-solidcore/src/polyhedron.rs
+@@ -206,6 +206,17 @@ pub fn shell(b: &Body, open: &[Vec3], thickness: f64) -> Result<Body> {
+     crate::offset_backend::shell(b, open, thickness)?.inherit_split_lines(&[b]).with_shell_planar_sources(b, thickness, open)
+ }
+ 
++/// Hollow a body outward: walls of `thickness` grown out of its faces, its own volume left as
++/// the cavity, open at the faces under `open` (SMLib's shell, offset the other way). The
++/// result's history is over `[b]`: the outer walls are offsets of the faces they cover, and the
++/// faces they cover stay as the cavity's walls. The body keeps the lines its faces were split
++/// along on purpose; the planar faces carry no shell roles (those name an inner lining, which
++/// an outward wall does not have).
++pub fn shell_outward(b: &Body, open: &[Vec3], thickness: f64) -> Result<Body> {
++    let _span = solidcraft_profile::span("kernel", "shell_outward");
++    Ok(crate::offset_backend::shell_toward(b, open, thickness, true)?.inherit_split_lines(&[b]))
++}
++
+ /// Grow the closed solid `b` by `distance` along its faces' outward normals (negative: shrink it),
+ /// SMLib's offset of the whole body: the convex edges are extended until the moved faces meet, or
+ /// with `round` rounded with `distance` as the radius, so every point of the result's surface is
+diff --git a/crates/kernel/src/lib.rs b/crates/kernel/src/lib.rs
+index 3fe4d79bad..99d117166d 100644
+--- a/crates/kernel/src/lib.rs
++++ b/crates/kernel/src/lib.rs
+@@ -133,7 +133,7 @@ pub use unrouted::{
+     face_split_if_on_face, faceted_boolean, fair_faces, half_space, half_space_body_sized, intersect_prism, loft_along_centerline, loft_blend,
+     loft_regions_shaped, loft_sheet_planar_g1, loft_sheet_shaped, loft_sheet_space_with_rails_joined, loft_sheet_space_with_rails_legacy_sides,
+     loft_sheet_square_ends, loft_with_rails_shaped, match_surface, mesh_body, offset_loop, offset_on_face, offset_tool, patch_region,
+-    planar_regions_boolean_with_history, reduce_mesh, repair, replace_matched_face, ruled_surface_with, sew_touching_traced,
++    planar_regions_boolean_with_history, reduce_mesh, repair, replace_matched_face, ruled_surface_with, sew_touching_traced, shell_outward,
+     split_sheet_where_it_cuts, stitch_split, stop_at_bodies, sweep_helix_mesh, thicken_opposite_sides, trim_sheet_keep, untrim,
+ };
+ 
+diff --git a/crates/kernel/src/result_versions/pending/boolean-intersection-start-on-a-boundary.txt b/crates/kernel/src/result_versions/pending/boolean-intersection-start-on-a-boundary.txt
+new file mode 100644
+index 0000000000..5277076453
+--- /dev/null
++++ b/crates/kernel/src/result_versions/pending/boolean-intersection-start-on-a-boundary.txt
+@@ -0,0 +1 @@
++boolean: a surface intersection that starts on a face's boundary takes the boundary's own point where it lies nearer the other surface, so a start met by two kinds of solution is one point and its section is not found twice (#20595)
+diff --git a/crates/kernel/src/result_versions/pending/offset-shell-nearly-tangent-sides.txt b/crates/kernel/src/result_versions/pending/offset-shell-nearly-tangent-sides.txt
+new file mode 100644
+index 0000000000..51df66f24f
+--- /dev/null
++++ b/crates/kernel/src/result_versions/pending/offset-shell-nearly-tangent-sides.txt
+@@ -0,0 +1 @@
++offset: shells of bodies whose neighbouring faces are tangent only within tolerance build where they were refused, an outside shell the offset of its faces refuses is grown by the kernel's shell turned outward, and a few inside shells that built change their volume by a few cubic millimetres (#20595)
+diff --git a/crates/kernel/src/stub/ops.rs b/crates/kernel/src/stub/ops.rs
+index f94b9c96e9..eb98a203af 100644
+--- a/crates/kernel/src/stub/ops.rs
++++ b/crates/kernel/src/stub/ops.rs
+@@ -1446,6 +1446,15 @@ pub fn shell(_b: &Body, _open: &[Vec3], _thickness: f64) -> Result<Body> {
+     refused("shell")
+ }
+ 
++/// The body hollowed outward: walls of `thickness` grown out of its faces, open at the faces
++/// nearest `open`.
++///
++/// # Errors
++/// Always, in the stub build.
++pub fn shell_outward(_b: &Body, _open: &[Vec3], _thickness: f64) -> Result<Body> {
++    refused("shell")
++}
++
+ /// The isoparametric curves of face `face` of `body` for Isocurve Analysis, `count` each way.
+ ///
+ /// # Errors
+diff --git a/crates/kernel/src/unrouted.rs b/crates/kernel/src/unrouted.rs
+index 435a0f95ee..6acf924403 100644
+--- a/crates/kernel/src/unrouted.rs
++++ b/crates/kernel/src/unrouted.rs
+@@ -317,6 +317,12 @@ pub fn offset_tool(b: &Body, faces: Option<&[Vec3]>, distance: f64, round: Optio
+     crate::held_kernel::reran(OpKind::OffsetFaces.name(), || solidcraft_kernel_solidcore::offset_tool(b, faces, distance, round))
+ }
+ 
++/// [`solidcraft_kernel_solidcore::shell_outward`], marking the Shell operation's family used.
++pub fn shell_outward(b: &Body, open: &[Vec3], thickness: f64) -> Result<Body> {
++    let _ = which(OpKind::Shell);
++    solidcraft_kernel_solidcore::shell_outward(b, open, thickness)
++}
++
+ /// [`solidcraft_kernel_solidcore::offset_loop`], marking the OffsetFaces operation's family used.
+ #[allow(clippy::too_many_arguments)]
+ pub fn offset_loop(lp: &Loop2, d: f64) -> Result<Vec<Option<Seg2>>> {
+diff --git a/solidcore/crates/solidcore-offset/src/offset/offset_executive/crossing_loops.rs b/solidcore/crates/solidcore-offset/src/offset/offset_executive/crossing_loops.rs
+index 7e82fb762e..9521af4873 100644
+--- a/solidcore/crates/solidcore-offset/src/offset/offset_executive/crossing_loops.rs
++++ b/solidcore/crates/solidcore-offset/src/offset/offset_executive/crossing_loops.rs
+@@ -992,7 +992,10 @@ pub(super) type CurveSpan<'a> = (&'a Curve, &'a Extent1d, f64);
+ /// meet at a single point (within `tol`) more than ten times the larger of `tol` and both
+ /// tolerances from every point of `exempt` (the contacts the caller expects: a loop scan
+ /// passes both curves' ends, a bridge only its own two joints), where their tangents make
+-/// more than the angle whose sine is `sine`. A search that fails (other than by
++/// more than the angle whose sine is `sine`. A bridge (`failed`) takes any such contact for
++/// a crossing, whatever the angle: a bridge that meets another edge away from its joints,
++/// even running the same way there (under the angle, or crossing at an inflection), makes a
++/// loop that meets itself (#34749 review). A search that fails (other than by
+ /// cancellation) answers `failed`: a loop scan moves on to the next pair, while a bridge
+ /// that could not be checked counts as crossing, so it is not installed (#34749 review).
+ ///
+@@ -1085,6 +1088,11 @@ pub(super) fn curves_cross(
+         if exempted {
+             continue;
+         }
++        // a bridge meeting another edge here is not clear of it, at any angle; the loop
++        // scan keeps its angle, a tangent touch is not its crossing (#34749 review)
++        if failed {
++            return Ok(true);
++        }
+         let tangent = |c: &Curve, t: f64| -> Result<Option<Vec3>> {
+             Ok(c.evaluate(kernel, t, 1, false, false)?.get(1).copied())
+         };
+@@ -4025,6 +4033,95 @@ mod tests {
+         );
+     }
+ 
++    /// #34749 review: a bridge (`failed` = true) is not clear of an edge it meets away from its
++    /// joints, however small the angle there. A line crossing the bridge at 0.3 degrees (sine
++    /// 0.0052, under the 0.01 passed) is one point contact, which the old angle test took for
++    /// a touch and passed; so is the edge (s, s^3, 0), s from -1 to 1, crossing it at an
++    /// inflection with a parallel tangent, wherever the solver finds it a point. A loop scan
++    /// (`failed` = false) keeps its angle: neither is its crossing.
++    #[test]
++    fn a_bridge_met_at_a_small_angle_or_a_tangent_crossing_is_not_clear() {
++        use crate::nurbs::crv_basic::Curve as NurbCurve;
++        use crate::nurbs::math::{CPoint, NOW};
++        let kernel = Kernel::default();
++        let line =
++            |a: Point3, b: Point3| Curve::from(BSplineCurve::create_line_segment(3, a, b).unwrap());
++        let joints = [Point3::new(-1.0, 0.0, 0.0), Point3::new(1.0, 0.0, 0.0)];
++        let bridge = line(joints[0], joints[1]);
++        let bi = bridge.natural_interval();
++        let (tol, sine) = (1e-7, 0.01);
++        let crosses = |other: &Curve, bridge_check: bool| {
++            let oi = other.natural_interval();
++            curves_cross(
++                &kernel,
++                (&bridge, &bi, tol),
++                (other, &oi, tol),
++                &joints,
++                tol,
++                sine,
++                bridge_check,
++            )
++            .unwrap()
++        };
++        let kinds = |other: &Curve| -> Vec<SolutionType> {
++            let oi = other.natural_interval();
++            bridge
++                .global_curve_intersect(
++                    &kernel,
++                    &bi,
++                    other,
++                    &oi,
++                    tol,
++                    &CurveIntersectOptions::<NoObject>::default(),
++                )
++                .unwrap()
++                .as_slice()
++                .iter()
++                .map(|s| s.solution_type)
++                .collect()
++        };
++        // tan 0.3 degrees = 0.005236
++        let shallow = line(
++            Point3::new(-0.5, -0.5 * 0.005236, 0.0),
++            Point3::new(0.5, 0.5 * 0.005236, 0.0),
++        );
++        assert_eq!(
++            kinds(&shallow),
++            [SolutionType::SingleValue],
++            "one point contact"
++        );
++        assert!(
++            crosses(&shallow, true),
++            "a bridge crossed at 0.3 degrees is not clear"
++        );
++        assert!(!crosses(&shallow, false), "a loop scan keeps its angle");
++        // s = 2t - 1 over [0, 1]: x = s and y = s^3 in Bernstein form
++        let pw = [
++            (-1.0, -1.0),
++            (-1.0 / 3.0, 1.0),
++            (1.0 / 3.0, -1.0),
++            (1.0, 1.0),
++        ]
++        .iter()
++        .map(|&(x, y)| CPoint::new(x, y, 0.0, NOW))
++        .collect();
++        let knots = vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0];
++        let cubic = Curve::from(BSplineCurve::from_nurb(
++            NurbCurve::new(pw, 3, knots).unwrap(),
++            3,
++            false,
++        ));
++        assert!(
++            crosses(&cubic, true),
++            "a bridge crossed at an inflection ({:?}) is not clear",
++            kinds(&cubic)
++        );
++        assert!(
++            !crosses(&cubic, false),
++            "a loop scan takes a tangent contact for a touch"
++        );
++    }
++
+     /// #34749 review: a contact a few tolerances from the other edge's end, inside both curves,
+     /// is a crossing, not the joint. With the tolerance 0.0001, the bridge (0, 0) to (10, 0) and
+     /// an edge from (0.0005, -0.0005) to (0.0005, 5) cross at (0.0005, 0), 0.0005 from that
+diff --git a/solidcore/crates/solidcore-offset/src/offset/offset_executive/step_gaps.rs b/solidcore/crates/solidcore-offset/src/offset/offset_executive/step_gaps.rs
+index 8593e0db5f..7a9771892b 100644
+--- a/solidcore/crates/solidcore-offset/src/offset/offset_executive/step_gaps.rs
++++ b/solidcore/crates/solidcore-offset/src/offset/offset_executive/step_gaps.rs
+@@ -172,6 +172,127 @@ fn ball_is_clear(kernel: &Kernel, b: &Brep, v: VertexId, r: f64) -> Result<bool>
+     Ok(true)
+ }
+ 
++/// Not upstream (#34749 review): whether a tube of radius `r` along `curve` over `ivl` (edge
++/// `e`'s curve as an edit leaves it) reaches nothing of the faces of `e` that does not meet
++/// `e`, so that `e`'s tolerance may grow to `r` (Jackson 1995, §3.1: a tolerance region is the
++/// entity's own). Every vertex of those faces other than `e`'s own must lie farther than `r`
++/// plus its tolerance from the curve ([`curve_clears`]), and every edge of them that shares no
++/// vertex with `e` farther than `r` plus the edge's tolerance ([`curves_clear`]): a hole by the
++/// edge's middle included, which the balls at its ends ([`ball_is_clear`]) do not reach. The
++/// edges at `e`'s vertices meet it there, and the balls decide near them.
++///
++/// Pinned by `an_edge_tube_that_reaches_another_edge_is_not_clear`.
++///
++/// # Errors
++///
++/// A cancellation; those of the topology reads and the proofs.
++fn tube_is_clear(
++    kernel: &Kernel,
++    b: &Brep,
++    e: EdgeId,
++    curve: &Curve,
++    ivl: &Extent1d,
++    r: f64,
++) -> Result<bool> {
++    const OP: &str = "step_gaps::tube_is_clear";
++    let own: Vec<VertexId> = edge::vertices(b, e, None)?.into_iter().flatten().collect();
++    let mut seen: Vec<EdgeId> = vec![e];
++    for g in edge::faces(b, e, None)? {
++        for o in crate::topology::topology_traverser::face_edges(b, g)? {
++            if seen.contains(&o) {
++                continue;
++            }
++            seen.push(o);
++            kernel.check_cancelled(OP)?;
++            let ends: Vec<VertexId> = edge::vertices(b, o, None)?.into_iter().flatten().collect();
++            for w in &ends {
++                if own.contains(w) {
++                    continue;
++                }
++                let x = b.vertex(*w)?;
++                if curve_clears(kernel, curve, ivl, x.point, r + x.tolerance)? != Some(true) {
++                    return Ok(false);
++                }
++            }
++            if ends.iter().any(|w| own.contains(w)) {
++                continue;
++            }
++            let Some(other) = b.edge(o)?.curve.as_ref() else {
++                continue;
++            };
++            let reach = r + b.edge(o)?.tolerance;
++            let other_ivl = b.edge(o)?.interval;
++            if curves_clear(kernel, curve, ivl, other, &other_ivl, reach)? != Some(true) {
++                return Ok(false);
++            }
++        }
++    }
++    Ok(true)
++}
++
++/// Not upstream (#34749 review): whether every point of `a` over `ia` lies farther than
++/// `reach` from every point of `b` over `ib`, proved with the certified boxes that hold them,
++/// as [`curve_clears`] proves it for a point: a pair of pieces is halved (the piece with the
++/// larger box) until each pair's boxes lie beyond `reach` (`Some(true)`), or the two pieces'
++/// middles lie within it (`Some(false)`). `None` when a piece has no certified box or cannot
++/// be evaluated, or the proof takes more than four times [`CLEAR_BOXES`] pairs: one count for
++/// the whole search, so the work stays bounded however the halves branch.
++///
++/// Pinned by `an_edge_tube_that_reaches_another_edge_is_not_clear`.
++///
++/// # Errors
++///
++/// A cancellation, a kernel defect, and those of the boxes.
++fn curves_clear(
++    kernel: &Kernel,
++    a: &Curve,
++    ia: &Extent1d,
++    b: &Curve,
++    ib: &Extent1d,
++    reach: f64,
++) -> Result<Option<bool>> {
++    const OP: &str = "step_gaps::curves_clear";
++    let point = |c: &Curve, t: f64| -> Result<Option<Point3>> {
++        match c.evaluate_point(kernel, t) {
++            Ok(q) => Ok(Some(q)),
++            Err(e) if e.is_cancelled() || e.is_defect() => Err(e),
++            Err(_) => Ok(None),
++        }
++    };
++    let mut pairs = vec![((ia.min(), ia.max()), (ib.min(), ib.max()))];
++    let mut count = 0_usize;
++    while let Some(((alo, ahi), (blo, bhi))) = pairs.pop() {
++        kernel.check_cancelled(OP)?;
++        count += 1;
++        if count > 4 * CLEAR_BOXES {
++            return Ok(None);
++        }
++        let (Some(box_a), Some(box_b)) = (
++            a.certified_bounding_box(kernel, &Extent1d::from_min_max(alo, ahi))?,
++            b.certified_bounding_box(kernel, &Extent1d::from_min_max(blo, bhi))?,
++        ) else {
++            return Ok(None);
++        };
++        if box_a.min_distance(&box_b) > reach {
++            continue;
++        }
++        let (ma, mb) = (0.5 * (alo + ahi), 0.5 * (blo + bhi));
++        match (point(a, ma)?, point(b, mb)?) {
++            (Some(p), Some(q)) if p.distance(q) <= reach => return Ok(Some(false)),
++            (Some(_), Some(_)) => {}
++            _ => return Ok(None),
++        }
++        if box_a.size().length() >= box_b.size().length() {
++            pairs.push(((alo, ma), (blo, bhi)));
++            pairs.push(((ma, ahi), (blo, bhi)));
++        } else {
++            pairs.push(((alo, ahi), (blo, mb)));
++            pairs.push(((alo, ahi), (mb, bhi)));
++        }
++    }
++    Ok(Some(true))
++}
++
+ /// The most certified boxes [`curve_clears`] takes for one edge before it gives up.
+ const CLEAR_BOXES: usize = 256;
+ 
+@@ -1452,6 +1573,21 @@ impl OffsetExecutive {
+                             }
+                         }
+                     }
++                    // the raised tolerance's tube along the whole edited edge reaches nothing of
++                    // its faces that does not meet it: a hole by its middle, which neither end's
++                    // ball sees, would be excused by it (#34749 review)
++                    if on_every_face
++                        && !tube_is_clear(
++                            kernel,
++                            b,
++                            e,
++                            &Curve::from(curve.clone()),
++                            &joined,
++                            value,
++                        )?
++                    {
++                        on_every_face = false;
++                    }
+                     let clear = on_every_face;
+                     if clear {
+                         set_edge_curve(kernel, b, e, curve, notifications)?;
+@@ -5672,6 +5808,62 @@ mod tests {
+         assert!(!ball_is_clear(&kernel, &b, v, 10.5).unwrap());
+     }
+ 
++    /// (#34749 review) An edge's tolerance grows over a near trim only where the tube of the
++    /// new tolerance along the whole edge reaches nothing of its faces that does not meet it;
++    /// the balls at its two ends do not see a hole by its middle. On a 10 mm box the edge
++    /// (0, 0, 10) to (10, 0, 10) has the parallel edges of its two faces 10 mm away along its
++    /// whole length: a tube of 9.9 mm is clear, one of 10.5 mm is not. And the review's case
++    /// at a thousandth of its size: a hole's edge by the middle of the edge (2, 0.01, 0) to
++    /// (4, 0, 0), 0.002 from it, lies inside a tube of 0.01 that neither end's ball reaches,
++    /// and outside one of 0.001.
++    #[test]
++    fn an_edge_tube_that_reaches_another_edge_is_not_clear() {
++        use crate::primitive::api_primitives::create_box;
++
++        let mut kernel = Kernel::default();
++        let b = create_box(&mut kernel, Point3::ZERO, 10.0, 10.0, 10.0).unwrap();
++        let at = |p: Point3| {
++            bp1::vertices(&b, None)
++                .unwrap()
++                .into_iter()
++                .find(|&v| b.vertex(v).unwrap().point.distance(p) < 1e-9)
++                .unwrap()
++        };
++        let (v0, v1) = (
++            at(Point3::new(0.0, 0.0, 10.0)),
++            at(Point3::new(10.0, 0.0, 10.0)),
++        );
++        let e = bp1::edges(&b, None)
++            .unwrap()
++            .into_iter()
++            .find(|&e| {
++                let ends: Vec<VertexId> = edge::vertices(&b, e, None)
++                    .unwrap()
++                    .into_iter()
++                    .flatten()
++                    .collect();
++                ends.contains(&v0) && ends.contains(&v1)
++            })
++            .unwrap();
++        let curve = b.edge(e).unwrap().curve.clone().unwrap();
++        let ivl = b.edge(e).unwrap().interval;
++        assert!(tube_is_clear(&kernel, &b, e, &curve, &ivl, 9.9).unwrap());
++        assert!(!tube_is_clear(&kernel, &b, e, &curve, &ivl, 10.5).unwrap());
++        let line =
++            |p: [f64; 3], q: [f64; 3]| Curve::from(spline(&[p, q], 1, &[0.0, 0.0, 1.0, 1.0]));
++        let edited = line([2.0, 0.01, 0.0], [4.0, 0.0, 0.0]);
++        let hole = line([2.999, 0.007, 0.0], [3.001, 0.007, 0.0]);
++        let unit = Extent1d::from_min_max(0.0, 1.0);
++        assert_eq!(
++            curves_clear(&kernel, &edited, &unit, &hole, &unit, 0.01).unwrap(),
++            Some(false)
++        );
++        assert_eq!(
++            curves_clear(&kernel, &edited, &unit, &hole, &unit, 0.001).unwrap(),
++            Some(true)
++        );
++    }
++
+     /// (#34749 review) An edge clears a ball only by a proof: the quadratic arc through
+     /// (0, 0, 0), (5, 2, 0) and (10, 0, 0) (control point (5, 4, 0)) comes within 1 mm of
+     /// (5, 3, 0) at its top and nowhere nearer, so a reach of 0.9 mm is cleared by boxes and one
+-- 
+2.56.1.windows.2
+

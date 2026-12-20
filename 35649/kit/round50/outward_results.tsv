@@ -1,0 +1,157 @@
+name	round 50 (29e38adbee)
+dome_end_outside_0.25	builds, 10609.7 mm3
+dome_end_outside_0.5	builds, 21324.5 mm3
+dome_end_outside_0.75	builds, 32144.9 mm3
+dome_end_outside_1	builds, 43070.9 mm3
+dome_end_outside_1.25	builds, 54103.0 mm3
+dome_end_outside_1.5	builds, 65241.4 mm3
+dome_end_outside_1.75	builds, 76486.3 mm3
+dome_end_outside_2	refused: SMLib offset faces: operation: the offset is refused at face 2: how far its neighbours extend to m
+dome_end_outside_2.25	builds, 99297.0 mm3
+dome_end_outside_2.5	builds, 110863.3 mm3
+dome_end_outside_2.75	builds, 122537.2 mm3
+dome_end_outside_3	builds, 134319.1 mm3
+dome_side_outside_0.25	builds, 7288.1 mm3
+dome_side_outside_0.5	builds, 14641.1 mm3
+dome_side_outside_0.75	builds, 22059.4 mm3
+dome_side_outside_1	builds, 29543.2 mm3
+dome_side_outside_1.25	builds, 37092.7 mm3
+dome_side_outside_1.5	builds, 44708.1 mm3
+dome_side_outside_1.75	builds, 52389.9 mm3
+dome_side_outside_2	refused: SMLib offset faces: operation: the offset is refused at face 2: how far its neighbours extend to m
+dome_side_outside_2.25	builds, 67953.1 mm3
+dome_side_outside_2.5	builds, 75835.2 mm3
+dome_side_outside_2.75	builds, 83784.5 mm3
+dome_side_outside_3	builds, 91801.3 mm3
+dome_start_outside_0.25	builds, 10798.1 mm3
+dome_start_outside_0.5	builds, 21707.9 mm3
+dome_start_outside_0.75	builds, 32729.5 mm3
+dome_start_outside_1	builds, 43863.4 mm3
+dome_start_outside_1.25	builds, 55109.7 mm3
+dome_start_outside_1.5	builds, 66468.8 mm3
+dome_start_outside_1.75	builds, 77940.9 mm3
+dome_start_outside_2	refused: SMLib offset faces: operation: the offset is refused at face 2: how far its neighbours extend to m
+dome_start_outside_2.25	builds, 101225.6 mm3
+dome_start_outside_2.5	builds, 113038.6 mm3
+dome_start_outside_2.75	builds, 124965.9 mm3
+dome_start_outside_3	builds, 137007.7 mm3
+loft_both_outside_0.25	builds, 3781.7 mm3
+loft_both_outside_0.5	builds, 7595.9 mm3
+loft_both_outside_0.75	builds, 11442.8 mm3
+loft_both_outside_1	builds, 15322.2 mm3
+loft_both_outside_1.25	builds, 19234.2 mm3
+loft_both_outside_1.5	builds, 23178.8 mm3
+loft_both_outside_1.75	builds, 27156.0 mm3
+loft_both_outside_2	builds, 31159.1 mm3
+loft_both_outside_2.25	builds, 35201.4 mm3
+loft_both_outside_2.5	builds, 39276.2 mm3
+loft_both_outside_2.75	builds, 43383.6 mm3
+loft_both_outside_3	builds, 47523.6 mm3
+loft_both_outside_3.25	builds, 51699.7 mm3
+loft_both_outside_3.5	builds, 55901.4 mm3
+loft_both_outside_3.75	builds, 60139.2 mm3
+loft_both_outside_4	builds, 64409.6 mm3
+loft_both_outside_4.25	builds, 68712.5 mm3
+loft_both_outside_4.5	builds, 73048.1 mm3
+loft_both_outside_4.75	builds, 77416.2 mm3
+loft_both_outside_5	builds, 81824.4 mm3
+loft_rect_outside_0.25	builds, 4282.3 mm3
+loft_rect_outside_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to m
+loft_rect_outside_0.75	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to m
+loft_rect_outside_1	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to m
+loft_rect_outside_1.25	builds, 21935.8 mm3
+loft_rect_outside_1.5	builds, 26481.7 mm3
+loft_rect_outside_1.75	builds, 31081.2 mm3
+loft_rect_outside_2	builds, 35734.6 mm3
+loft_rect_outside_2.25	builds, 40438.9 mm3
+loft_rect_outside_2.5	builds, 45204.2 mm3
+loft_rect_outside_2.75	builds, 50021.0 mm3
+loft_rect_outside_3	builds, 54892.7 mm3
+loft_rect_outside_3.25	builds, 59819.8 mm3
+loft_rect_outside_3.5	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to m
+loft_rect_outside_3.75	builds, 69841.0 mm3
+loft_rect_outside_4	builds, 74935.8 mm3
+loft_rect_outside_4.25	builds, 80086.9 mm3
+loft_rect_outside_4.5	builds, 85283.6 mm3
+loft_rect_outside_4.75	builds, 90559.8 mm3
+loft_rect_outside_5	builds, 95882.1 mm3
+loft_round_outside_0.25	builds, 4460.3 mm3
+loft_round_outside_0.5	builds, 8982.8 mm3
+loft_round_outside_0.75	builds, 13567.9 mm3
+loft_round_outside_1	builds, 18216.0 mm3
+loft_round_outside_1.25	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to m
+loft_round_outside_1.5	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to m
+loft_round_outside_1.75	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to m
+loft_round_outside_2	builds, 37438.9 mm3
+loft_round_outside_2.25	builds, 42407.3 mm3
+loft_round_outside_2.5	builds, 47440.9 mm3
+loft_round_outside_2.75	builds, 52540.1 mm3
+loft_round_outside_3	builds, 57705.2 mm3
+loft_round_outside_3.25	builds, 62936.6 mm3
+loft_round_outside_3.5	builds, 68234.6 mm3
+loft_round_outside_3.75	builds, 73606.8 mm3
+loft_round_outside_4	builds, 79039.4 mm3
+loft_round_outside_4.25	builds, 84536.0 mm3
+loft_round_outside_4.5	builds, 90108.1 mm3
+loft_round_outside_4.75	builds, 95745.1 mm3
+loft_round_outside_5	builds, 101450.9 mm3
+tk_both_outside_0.25	builds, 3781.7 mm3
+tk_both_outside_0.5	builds, 7595.9 mm3
+tk_both_outside_0.75	builds, 11442.8 mm3
+tk_both_outside_1	builds, 15322.2 mm3
+tk_both_outside_1.25	builds, 19234.2 mm3
+tk_both_outside_1.5	builds, 23178.8 mm3
+tk_both_outside_1.75	builds, 27156.0 mm3
+tk_both_outside_2	builds, 31162.4 mm3
+tk_both_outside_2.25	builds, 35204.7 mm3
+tk_both_outside_2.5	builds, 39279.6 mm3
+tk_both_outside_2.75	builds, 43383.6 mm3
+tk_both_outside_3	builds, 47523.6 mm3
+tk_both_outside_3.25	builds, 51699.7 mm3
+tk_both_outside_3.5	builds, 55901.4 mm3
+tk_both_outside_3.75	builds, 60139.2 mm3
+tk_both_outside_4	builds, 64409.6 mm3
+tk_both_outside_4.25	builds, 68712.5 mm3
+tk_both_outside_4.5	builds, 73048.1 mm3
+tk_both_outside_4.75	builds, 77416.2 mm3
+tk_both_outside_5	builds, 81820.6 mm3
+tk_rect_outside_0.25	builds, 4282.3 mm3
+tk_rect_outside_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to m
+tk_rect_outside_0.75	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to m
+tk_rect_outside_1	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to m
+tk_rect_outside_1.25	builds, 21935.8 mm3
+tk_rect_outside_1.5	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to m
+tk_rect_outside_1.75	builds, 31081.2 mm3
+tk_rect_outside_2	builds, 35731.3 mm3
+tk_rect_outside_2.25	builds, 40435.5 mm3
+tk_rect_outside_2.5	builds, 45204.2 mm3
+tk_rect_outside_2.75	builds, 50017.5 mm3
+tk_rect_outside_3	builds, 54889.3 mm3
+tk_rect_outside_3.25	builds, 59819.8 mm3
+tk_rect_outside_3.5	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to m
+tk_rect_outside_3.75	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to m
+tk_rect_outside_4	builds, 74935.8 mm3
+tk_rect_outside_4.25	builds, 80086.9 mm3
+tk_rect_outside_4.5	builds, 85272.4 mm3
+tk_rect_outside_4.75	builds, 90559.8 mm3
+tk_rect_outside_5	builds, 95882.1 mm3
+tk_round_outside_0.25	builds, 4460.3 mm3
+tk_round_outside_0.5	builds, 8982.8 mm3
+tk_round_outside_0.75	builds, 13567.9 mm3
+tk_round_outside_1	builds, 18216.0 mm3
+tk_round_outside_1.25	builds, 22927.4 mm3
+tk_round_outside_1.5	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to m
+tk_round_outside_1.75	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to m
+tk_round_outside_2	builds, 37442.2 mm3
+tk_round_outside_2.25	builds, 42407.3 mm3
+tk_round_outside_2.5	builds, 47440.9 mm3
+tk_round_outside_2.75	builds, 52540.1 mm3
+tk_round_outside_3	builds, 57705.2 mm3
+tk_round_outside_3.25	builds, 62936.6 mm3
+tk_round_outside_3.5	builds, 68234.6 mm3
+tk_round_outside_3.75	builds, 73606.8 mm3
+tk_round_outside_4	builds, 79035.8 mm3
+tk_round_outside_4.25	builds, 84536.0 mm3
+tk_round_outside_4.5	builds, 90100.8 mm3
+tk_round_outside_4.75	builds, 95745.1 mm3
+tk_round_outside_5	builds, 101450.9 mm3

@@ -1,0 +1,156 @@
+tk_round_outside_0.25 cases/tk_round_outside_0.25.json build 4460.269520463275
+tk_round_outside_0.5 cases/tk_round_outside_0.5.json build 8982.779995955314
+tk_round_outside_0.75 cases/tk_round_outside_0.75.json build 13567.900136237165
+tk_round_outside_1 cases/tk_round_outside_1.json build 18215.996993909754
+tk_round_outside_1.25 cases/tk_round_outside_1.25.json build 22927.438637020274
+tk_round_outside_1.5 cases/tk_round_outside_1.5.json any
+tk_round_outside_1.75 cases/tk_round_outside_1.75.json any
+tk_round_outside_2 cases/tk_round_outside_2.json build 37442.20367576009
+tk_round_outside_2.25 cases/tk_round_outside_2.25.json build 42407.3207877665
+tk_round_outside_2.5 cases/tk_round_outside_2.5.json build 47440.93441723038
+tk_round_outside_2.75 cases/tk_round_outside_2.75.json build 52540.103312162064
+tk_round_outside_3 cases/tk_round_outside_3.json build 57705.19677243362
+tk_round_outside_3.25 cases/tk_round_outside_3.25.json build 62936.582646121475
+tk_round_outside_3.5 cases/tk_round_outside_3.5.json build 68234.6288007253
+tk_round_outside_3.75 cases/tk_round_outside_3.75.json build 73606.82481259608
+tk_round_outside_4 cases/tk_round_outside_4.json build 79035.77268103827
+tk_round_outside_4.25 cases/tk_round_outside_4.25.json build 84536.04742643549
+tk_round_outside_4.5 cases/tk_round_outside_4.5.json build 90100.79870478058
+tk_round_outside_4.75 cases/tk_round_outside_4.75.json build 95745.06550000995
+tk_round_outside_5 cases/tk_round_outside_5.json build 101450.88693841509
+tk_rect_outside_0.25 cases/tk_rect_outside_0.25.json build 4282.257561813444
+tk_rect_outside_0.5 cases/tk_rect_outside_0.5.json any
+tk_rect_outside_0.75 cases/tk_rect_outside_0.75.json any
+tk_rect_outside_1 cases/tk_rect_outside_1.json any
+tk_rect_outside_1.25 cases/tk_rect_outside_1.25.json build 21935.785293809247
+tk_rect_outside_1.5 cases/tk_rect_outside_1.5.json any
+tk_rect_outside_1.75 cases/tk_rect_outside_1.75.json build 31081.241271320934
+tk_rect_outside_2 cases/tk_rect_outside_2.json build 35731.33215682319
+tk_rect_outside_2.25 cases/tk_rect_outside_2.25.json build 40435.51073436867
+tk_rect_outside_2.5 cases/tk_rect_outside_2.5.json build 45204.217095955566
+tk_rect_outside_2.75 cases/tk_rect_outside_2.75.json build 50017.54442912827
+tk_rect_outside_3 cases/tk_rect_outside_3.json build 54889.27866354967
+tk_rect_outside_3.25 cases/tk_rect_outside_3.25.json build 59819.81364152701
+tk_rect_outside_3.5 cases/tk_rect_outside_3.5.json any
+tk_rect_outside_3.75 cases/tk_rect_outside_3.75.json any
+tk_rect_outside_4 cases/tk_rect_outside_4.json build 74935.76677979197
+tk_rect_outside_4.25 cases/tk_rect_outside_4.25.json build 80086.94805107077
+tk_rect_outside_4.5 cases/tk_rect_outside_4.5.json build 85272.37978389049
+tk_rect_outside_4.75 cases/tk_rect_outside_4.75.json build 90559.83058683248
+tk_rect_outside_5 cases/tk_rect_outside_5.json build 95882.10715688995
+tk_both_outside_0.25 cases/tk_both_outside_0.25.json build 3781.685423141991
+tk_both_outside_0.5 cases/tk_both_outside_0.5.json build 7595.9492544996465
+tk_both_outside_0.75 cases/tk_both_outside_0.75.json build 11442.792896086197
+tk_both_outside_1 cases/tk_both_outside_1.json build 15322.216265886243
+tk_both_outside_1.25 cases/tk_both_outside_1.25.json build 19234.2201392232
+tk_both_outside_1.5 cases/tk_both_outside_1.5.json build 23178.805402485672
+tk_both_outside_1.75 cases/tk_both_outside_1.75.json build 27155.972212379027
+tk_both_outside_2 cases/tk_both_outside_2.json build 31162.411923800926
+tk_both_outside_2.25 cases/tk_both_outside_2.25.json build 35204.70647251201
+tk_both_outside_2.5 cases/tk_both_outside_2.5.json build 39279.58538526983
+tk_both_outside_2.75 cases/tk_both_outside_2.75.json build 43383.628935717956
+tk_both_outside_3 cases/tk_both_outside_3.json build 47523.64285671934
+tk_both_outside_3.25 cases/tk_both_outside_3.25.json build 51699.73490525255
+tk_both_outside_3.5 cases/tk_both_outside_3.5.json build 55901.430750797284
+tk_both_outside_3.75 cases/tk_both_outside_3.75.json build 60139.20549538885
+tk_both_outside_4 cases/tk_both_outside_4.json build 64409.56858823859
+tk_both_outside_4.25 cases/tk_both_outside_4.25.json build 68712.5203638321
+tk_both_outside_4.5 cases/tk_both_outside_4.5.json build 73048.06164698003
+tk_both_outside_4.75 cases/tk_both_outside_4.75.json build 77416.1928320259
+tk_both_outside_5 cases/tk_both_outside_5.json build 81820.63784728711
+loft_round_outside_0.25 cases/loft_round_outside_0.25.json build 4460.269586312615
+loft_round_outside_0.5 cases/loft_round_outside_0.5.json build 8982.779995956043
+loft_round_outside_0.75 cases/loft_round_outside_0.75.json build 13567.900136206445
+loft_round_outside_1 cases/loft_round_outside_1.json build 18215.99699387139
+loft_round_outside_1.25 cases/loft_round_outside_1.25.json any
+loft_round_outside_1.5 cases/loft_round_outside_1.5.json any
+loft_round_outside_1.75 cases/loft_round_outside_1.75.json any
+loft_round_outside_2 cases/loft_round_outside_2.json build 37438.89417142262
+loft_round_outside_2.25 cases/loft_round_outside_2.25.json build 42407.320787474964
+loft_round_outside_2.5 cases/loft_round_outside_2.5.json build 47440.934416852
+loft_round_outside_2.75 cases/loft_round_outside_2.75.json build 52540.10331168267
+loft_round_outside_3 cases/loft_round_outside_3.json build 57705.19677183573
+loft_round_outside_3.25 cases/loft_round_outside_3.25.json build 62936.58264539519
+loft_round_outside_3.5 cases/loft_round_outside_3.5.json build 68234.62879985344
+loft_round_outside_3.75 cases/loft_round_outside_3.75.json build 73606.82481176557
+loft_round_outside_4 cases/loft_round_outside_4.json build 79039.36641933222
+loft_round_outside_4.25 cases/loft_round_outside_4.25.json build 84536.04742529373
+loft_round_outside_4.5 cases/loft_round_outside_4.5.json build 90108.11767537276
+loft_round_outside_4.75 cases/loft_round_outside_4.75.json build 95745.06549849153
+loft_round_outside_5 cases/loft_round_outside_5.json build 101450.88693668324
+loft_rect_outside_0.25 cases/loft_rect_outside_0.25.json build 4282.257561795016
+loft_rect_outside_0.5 cases/loft_rect_outside_0.5.json any
+loft_rect_outside_0.75 cases/loft_rect_outside_0.75.json any
+loft_rect_outside_1 cases/loft_rect_outside_1.json any
+loft_rect_outside_1.25 cases/loft_rect_outside_1.25.json build 21935.78529374105
+loft_rect_outside_1.5 cases/loft_rect_outside_1.5.json build 26481.71782717006
+loft_rect_outside_1.75 cases/loft_rect_outside_1.75.json build 31081.24127116293
+loft_rect_outside_2 cases/loft_rect_outside_2.json build 35734.64166363287
+loft_rect_outside_2.25 cases/loft_rect_outside_2.25.json build 40438.857766403926
+loft_rect_outside_2.5 cases/loft_rect_outside_2.5.json build 45204.21709557072
+loft_rect_outside_2.75 cases/loft_rect_outside_2.75.json build 50020.96476349656
+loft_rect_outside_3 cases/loft_rect_outside_3.json build 54892.734585045604
+loft_rect_outside_3.25 cases/loft_rect_outside_3.25.json build 59819.81364078785
+loft_rect_outside_3.5 cases/loft_rect_outside_3.5.json any
+loft_rect_outside_3.75 cases/loft_rect_outside_3.75.json build 69841.0421346717
+loft_rect_outside_4 cases/loft_rect_outside_4.json build 74935.7667788092
+loft_rect_outside_4.25 cases/loft_rect_outside_4.25.json build 80086.94804992183
+loft_rect_outside_4.5 cases/loft_rect_outside_4.5.json build 85283.626598364
+loft_rect_outside_4.75 cases/loft_rect_outside_4.75.json build 90559.83058530693
+loft_rect_outside_5 cases/loft_rect_outside_5.json build 95882.10715515219
+loft_both_outside_0.25 cases/loft_both_outside_0.25.json build 3781.685423125033
+loft_both_outside_0.5 cases/loft_both_outside_0.5.json build 7595.94925450047
+loft_both_outside_0.75 cases/loft_both_outside_0.75.json build 11442.792896054016
+loft_both_outside_1 cases/loft_both_outside_1.json build 15322.216265848081
+loft_both_outside_1.25 cases/loft_both_outside_1.25.json build 19234.220139155877
+loft_both_outside_1.5 cases/loft_both_outside_1.5.json build 23178.805402379745
+loft_both_outside_1.75 cases/loft_both_outside_1.75.json build 27155.972212223336
+loft_both_outside_2 cases/loft_both_outside_2.json build 31159.10241950083
+loft_both_outside_2.25 cases/loft_both_outside_2.25.json build 35201.35944172176
+loft_both_outside_2.5 cases/loft_both_outside_2.5.json build 39276.20140619447
+loft_both_outside_2.75 cases/loft_both_outside_2.75.json build 43383.62893523941
+loft_both_outside_3 cases/loft_both_outside_3.json build 47523.64285612508
+loft_both_outside_3.25 cases/loft_both_outside_3.25.json build 51699.73490452801
+loft_both_outside_3.5 cases/loft_both_outside_3.5.json build 55901.430749926716
+loft_both_outside_3.75 cases/loft_both_outside_3.75.json build 60139.2054945645
+loft_both_outside_4 cases/loft_both_outside_4.json build 64409.56858726801
+loft_both_outside_4.25 cases/loft_both_outside_4.25.json build 68712.52036269475
+loft_both_outside_4.5 cases/loft_both_outside_4.5.json build 73048.06164566282
+loft_both_outside_4.75 cases/loft_both_outside_4.75.json build 77416.1928305163
+loft_both_outside_5 cases/loft_both_outside_5.json build 81824.36116743101
+dome_end_outside_0.25 cases/dome_end_outside_0.25.json build 10609.665563531818 --in inputs/dome_25995.sc
+dome_end_outside_0.5 cases/dome_end_outside_0.5.json build 21324.52453843106 --in inputs/dome_25995.sc
+dome_end_outside_0.75 cases/dome_end_outside_0.75.json build 32144.851815283557 --in inputs/dome_25995.sc
+dome_end_outside_1 cases/dome_end_outside_1.json build 43070.92138727654 --in inputs/dome_25995.sc
+dome_end_outside_1.25 cases/dome_end_outside_1.25.json build 54103.007504534035 --in inputs/dome_25995.sc
+dome_end_outside_1.5 cases/dome_end_outside_1.5.json build 65241.38481318514 --in inputs/dome_25995.sc
+dome_end_outside_1.75 cases/dome_end_outside_1.75.json build 76486.32657386383 --in inputs/dome_25995.sc
+dome_end_outside_2 cases/dome_end_outside_2.json any --in inputs/dome_25995.sc
+dome_end_outside_2.25 cases/dome_end_outside_2.25.json build 99297.00171400807 --in inputs/dome_25995.sc
+dome_end_outside_2.5 cases/dome_end_outside_2.5.json build 110863.28377730164 --in inputs/dome_25995.sc
+dome_end_outside_2.75 cases/dome_end_outside_2.75.json build 122537.22702034391 --in inputs/dome_25995.sc
+dome_end_outside_3 cases/dome_end_outside_3.json build 134319.10460611165 --in inputs/dome_25995.sc
+dome_side_outside_0.25 cases/dome_side_outside_0.25.json build 7288.0829889130655 --in inputs/dome_25995.sc
+dome_side_outside_0.5 cases/dome_side_outside_0.5.json build 14641.133206742483 --in inputs/dome_25995.sc
+dome_side_outside_0.75 cases/dome_side_outside_0.75.json build 22059.407809927055 --in inputs/dome_25995.sc
+dome_side_outside_1 cases/dome_side_outside_1.json build 29543.163176624843 --in inputs/dome_25995.sc
+dome_side_outside_1.25 cases/dome_side_outside_1.25.json build 37092.65552899042 --in inputs/dome_25995.sc
+dome_side_outside_1.5 cases/dome_side_outside_1.5.json build 44708.14216405398 --in inputs/dome_25995.sc
+dome_side_outside_1.75 cases/dome_side_outside_1.75.json build 52389.87808253333 --in inputs/dome_25995.sc
+dome_side_outside_2 cases/dome_side_outside_2.json any --in inputs/dome_25995.sc
+dome_side_outside_2.25 cases/dome_side_outside_2.25.json build 67953.1265328352 --in inputs/dome_25995.sc
+dome_side_outside_2.5 cases/dome_side_outside_2.5.json build 75835.15165700704 --in inputs/dome_25995.sc
+dome_side_outside_2.75 cases/dome_side_outside_2.75.json build 83784.45194470802 --in inputs/dome_25995.sc
+dome_side_outside_3 cases/dome_side_outside_3.json build 91801.28225339885 --in inputs/dome_25995.sc
+dome_start_outside_0.25 cases/dome_start_outside_0.25.json build 10798.128015117249 --in inputs/dome_25995.sc
+dome_start_outside_0.5 cases/dome_start_outside_0.5.json build 21707.87270435042 --in inputs/dome_25995.sc
+dome_start_outside_0.75 cases/dome_start_outside_0.75.json build 32729.522565504412 --in inputs/dome_25995.sc
+dome_start_outside_1 cases/dome_start_outside_1.json build 43863.3654795191 --in inputs/dome_25995.sc
+dome_start_outside_1.25 cases/dome_start_outside_1.25.json build 55109.68935225627 --in inputs/dome_25995.sc
+dome_start_outside_1.5 cases/dome_start_outside_1.5.json build 66468.78411189435 --in inputs/dome_25995.sc
+dome_start_outside_1.75 cases/dome_start_outside_1.75.json build 77940.93615507589 --in inputs/dome_25995.sc
+dome_start_outside_2 cases/dome_start_outside_2.json any --in inputs/dome_25995.sc
+dome_start_outside_2.25 cases/dome_start_outside_2.25.json build 101225.57287677191 --in inputs/dome_25995.sc
+dome_start_outside_2.5 cases/dome_start_outside_2.5.json build 113038.63588080258 --in inputs/dome_25995.sc
+dome_start_outside_2.75 cases/dome_start_outside_2.75.json build 124965.91395925035 --in inputs/dome_25995.sc
+dome_start_outside_3 cases/dome_start_outside_3.json build 137007.69537799203 --in inputs/dome_25995.sc
