@@ -1,0 +1,1 @@
+[{"command": "solid.shell", "params": {"body": "ruled loft", "faces": [[0, 0, 30]], "thickness": "5 mm", "direction": "inside"}}, {"command": "solid.box", "params": {"corner": [0, -10, 0], "length": "60 mm", "width": "100 mm", "height": "70 mm", "operation": "cut"}}, {"command": "inspect.measure", "params": {}}]
