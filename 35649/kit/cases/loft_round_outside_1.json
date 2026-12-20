@@ -1,0 +1,1 @@
+[{"command": "file.insert_step", "params": {"path": "inputs/shell_ruled_loft_circle_to_slot.step"}}, {"command": "solid.shell", "params": {"body": "ruled loft", "faces": [[0, 0, 30]], "thickness": "1 mm", "direction": "outside"}}, {"command": "inspect.measure", "params": {}}]

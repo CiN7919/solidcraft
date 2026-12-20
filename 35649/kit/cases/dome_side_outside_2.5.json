@@ -1,0 +1,1 @@
+[{"command": "solid.shell", "params": {"body": "L", "faces": [[168.27, 8.17, -20]], "thickness": "2.5 mm", "direction": "outside", "tangent_chain": true}}, {"command": "inspect.measure", "params": {}}]

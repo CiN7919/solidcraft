@@ -1,0 +1,1 @@
+[{"command": "file.insert_step", "params": {"path": "inputs/testkoerper.step"}}, {"command": "solid.shell", "params": {"body": "testk\u00f6rper", "faces": [[0, 0, 30], [0, 80, 30]], "thickness": "4 mm", "direction": "inside"}}, {"command": "inspect.measure", "params": {}}]

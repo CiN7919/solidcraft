@@ -1,0 +1,169 @@
+# Shells still refused with #34749 (head 786205773a; the wide check), refused on main too.
+# 'any': the runner records the outcome; a case this PR makes build moves to guards.txt with its volume.
+tk_round_outside_0.25 cases/tk_round_outside_0.25.json any
+tk_round_outside_0.5 cases/tk_round_outside_0.5.json any
+tk_round_outside_0.75 cases/tk_round_outside_0.75.json any
+tk_round_outside_1 cases/tk_round_outside_1.json any
+tk_round_outside_1.25 cases/tk_round_outside_1.25.json any
+tk_round_outside_1.5 cases/tk_round_outside_1.5.json any
+tk_round_outside_1.75 cases/tk_round_outside_1.75.json any
+tk_round_outside_2 cases/tk_round_outside_2.json any
+tk_round_outside_2.25 cases/tk_round_outside_2.25.json any
+tk_round_outside_2.5 cases/tk_round_outside_2.5.json any
+tk_round_outside_2.75 cases/tk_round_outside_2.75.json any
+tk_round_outside_3 cases/tk_round_outside_3.json any
+tk_round_outside_3.25 cases/tk_round_outside_3.25.json any
+tk_round_outside_3.5 cases/tk_round_outside_3.5.json any
+tk_round_outside_3.75 cases/tk_round_outside_3.75.json any
+tk_round_outside_4 cases/tk_round_outside_4.json any
+tk_round_outside_4.25 cases/tk_round_outside_4.25.json any
+tk_round_outside_4.5 cases/tk_round_outside_4.5.json any
+tk_round_outside_4.75 cases/tk_round_outside_4.75.json any
+tk_round_outside_5 cases/tk_round_outside_5.json any
+tk_rect_inside_1 cases/tk_rect_inside_1.json any
+tk_rect_inside_3.75 cases/tk_rect_inside_3.75.json any
+tk_rect_outside_0.25 cases/tk_rect_outside_0.25.json any
+tk_rect_outside_0.5 cases/tk_rect_outside_0.5.json any
+tk_rect_outside_0.75 cases/tk_rect_outside_0.75.json any
+tk_rect_outside_1 cases/tk_rect_outside_1.json any
+tk_rect_outside_1.25 cases/tk_rect_outside_1.25.json any
+tk_rect_outside_1.5 cases/tk_rect_outside_1.5.json any
+tk_rect_outside_1.75 cases/tk_rect_outside_1.75.json any
+tk_rect_outside_2 cases/tk_rect_outside_2.json any
+tk_rect_outside_2.25 cases/tk_rect_outside_2.25.json any
+tk_rect_outside_2.5 cases/tk_rect_outside_2.5.json any
+tk_rect_outside_2.75 cases/tk_rect_outside_2.75.json any
+tk_rect_outside_3 cases/tk_rect_outside_3.json any
+tk_rect_outside_3.25 cases/tk_rect_outside_3.25.json any
+tk_rect_outside_3.5 cases/tk_rect_outside_3.5.json any
+tk_rect_outside_3.75 cases/tk_rect_outside_3.75.json any
+tk_rect_outside_4 cases/tk_rect_outside_4.json any
+tk_rect_outside_4.25 cases/tk_rect_outside_4.25.json any
+tk_rect_outside_4.5 cases/tk_rect_outside_4.5.json any
+tk_rect_outside_4.75 cases/tk_rect_outside_4.75.json any
+tk_rect_outside_5 cases/tk_rect_outside_5.json any
+tk_both_inside_3.5 cases/tk_both_inside_3.5.json any
+tk_both_inside_3.75 cases/tk_both_inside_3.75.json any
+tk_both_inside_4.25 cases/tk_both_inside_4.25.json any
+tk_both_inside_5 cases/tk_both_inside_5.json any
+tk_both_outside_0.25 cases/tk_both_outside_0.25.json any
+tk_both_outside_0.5 cases/tk_both_outside_0.5.json any
+tk_both_outside_0.75 cases/tk_both_outside_0.75.json any
+tk_both_outside_1 cases/tk_both_outside_1.json any
+tk_both_outside_1.25 cases/tk_both_outside_1.25.json any
+tk_both_outside_1.5 cases/tk_both_outside_1.5.json any
+tk_both_outside_1.75 cases/tk_both_outside_1.75.json any
+tk_both_outside_2 cases/tk_both_outside_2.json any
+tk_both_outside_2.25 cases/tk_both_outside_2.25.json any
+tk_both_outside_2.5 cases/tk_both_outside_2.5.json any
+tk_both_outside_2.75 cases/tk_both_outside_2.75.json any
+tk_both_outside_3 cases/tk_both_outside_3.json any
+tk_both_outside_3.25 cases/tk_both_outside_3.25.json any
+tk_both_outside_3.5 cases/tk_both_outside_3.5.json any
+tk_both_outside_3.75 cases/tk_both_outside_3.75.json any
+tk_both_outside_4 cases/tk_both_outside_4.json any
+tk_both_outside_4.25 cases/tk_both_outside_4.25.json any
+tk_both_outside_4.5 cases/tk_both_outside_4.5.json any
+tk_both_outside_4.75 cases/tk_both_outside_4.75.json any
+tk_both_outside_5 cases/tk_both_outside_5.json any
+loft_round_outside_0.25 cases/loft_round_outside_0.25.json any
+loft_round_outside_0.5 cases/loft_round_outside_0.5.json any
+loft_round_outside_0.75 cases/loft_round_outside_0.75.json any
+loft_round_outside_1 cases/loft_round_outside_1.json any
+loft_round_outside_1.25 cases/loft_round_outside_1.25.json any
+loft_round_outside_1.5 cases/loft_round_outside_1.5.json any
+loft_round_outside_1.75 cases/loft_round_outside_1.75.json any
+loft_round_outside_2 cases/loft_round_outside_2.json any
+loft_round_outside_2.25 cases/loft_round_outside_2.25.json any
+loft_round_outside_2.5 cases/loft_round_outside_2.5.json any
+loft_round_outside_2.75 cases/loft_round_outside_2.75.json any
+loft_round_outside_3 cases/loft_round_outside_3.json any
+loft_round_outside_3.25 cases/loft_round_outside_3.25.json any
+loft_round_outside_3.5 cases/loft_round_outside_3.5.json any
+loft_round_outside_3.75 cases/loft_round_outside_3.75.json any
+loft_round_outside_4 cases/loft_round_outside_4.json any
+loft_round_outside_4.25 cases/loft_round_outside_4.25.json any
+loft_round_outside_4.5 cases/loft_round_outside_4.5.json any
+loft_round_outside_4.75 cases/loft_round_outside_4.75.json any
+loft_round_outside_5 cases/loft_round_outside_5.json any
+loft_rect_inside_1 cases/loft_rect_inside_1.json any
+loft_rect_inside_3.75 cases/loft_rect_inside_3.75.json any
+loft_rect_outside_0.25 cases/loft_rect_outside_0.25.json any
+loft_rect_outside_0.5 cases/loft_rect_outside_0.5.json any
+loft_rect_outside_0.75 cases/loft_rect_outside_0.75.json any
+loft_rect_outside_1 cases/loft_rect_outside_1.json any
+loft_rect_outside_1.25 cases/loft_rect_outside_1.25.json any
+loft_rect_outside_1.5 cases/loft_rect_outside_1.5.json any
+loft_rect_outside_1.75 cases/loft_rect_outside_1.75.json any
+loft_rect_outside_2 cases/loft_rect_outside_2.json any
+loft_rect_outside_2.25 cases/loft_rect_outside_2.25.json any
+loft_rect_outside_2.5 cases/loft_rect_outside_2.5.json any
+loft_rect_outside_2.75 cases/loft_rect_outside_2.75.json any
+loft_rect_outside_3 cases/loft_rect_outside_3.json any
+loft_rect_outside_3.25 cases/loft_rect_outside_3.25.json any
+loft_rect_outside_3.5 cases/loft_rect_outside_3.5.json any
+loft_rect_outside_3.75 cases/loft_rect_outside_3.75.json any
+loft_rect_outside_4 cases/loft_rect_outside_4.json any
+loft_rect_outside_4.25 cases/loft_rect_outside_4.25.json any
+loft_rect_outside_4.5 cases/loft_rect_outside_4.5.json any
+loft_rect_outside_4.75 cases/loft_rect_outside_4.75.json any
+loft_rect_outside_5 cases/loft_rect_outside_5.json any
+loft_both_inside_3.75 cases/loft_both_inside_3.75.json any
+loft_both_outside_0.25 cases/loft_both_outside_0.25.json any
+loft_both_outside_0.5 cases/loft_both_outside_0.5.json any
+loft_both_outside_0.75 cases/loft_both_outside_0.75.json any
+loft_both_outside_1 cases/loft_both_outside_1.json any
+loft_both_outside_1.25 cases/loft_both_outside_1.25.json any
+loft_both_outside_1.5 cases/loft_both_outside_1.5.json any
+loft_both_outside_1.75 cases/loft_both_outside_1.75.json any
+loft_both_outside_2 cases/loft_both_outside_2.json any
+loft_both_outside_2.25 cases/loft_both_outside_2.25.json any
+loft_both_outside_2.5 cases/loft_both_outside_2.5.json any
+loft_both_outside_2.75 cases/loft_both_outside_2.75.json any
+loft_both_outside_3 cases/loft_both_outside_3.json any
+loft_both_outside_3.25 cases/loft_both_outside_3.25.json any
+loft_both_outside_3.5 cases/loft_both_outside_3.5.json any
+loft_both_outside_3.75 cases/loft_both_outside_3.75.json any
+loft_both_outside_4 cases/loft_both_outside_4.json any
+loft_both_outside_4.25 cases/loft_both_outside_4.25.json any
+loft_both_outside_4.5 cases/loft_both_outside_4.5.json any
+loft_both_outside_4.75 cases/loft_both_outside_4.75.json any
+loft_both_outside_5 cases/loft_both_outside_5.json any
+dome_end_inside_3 cases/dome_end_inside_3.json any --in inputs/dome_25995.sc
+dome_end_outside_0.25 cases/dome_end_outside_0.25.json any --in inputs/dome_25995.sc
+dome_end_outside_0.5 cases/dome_end_outside_0.5.json any --in inputs/dome_25995.sc
+dome_end_outside_0.75 cases/dome_end_outside_0.75.json any --in inputs/dome_25995.sc
+dome_end_outside_1 cases/dome_end_outside_1.json any --in inputs/dome_25995.sc
+dome_end_outside_1.25 cases/dome_end_outside_1.25.json any --in inputs/dome_25995.sc
+dome_end_outside_1.5 cases/dome_end_outside_1.5.json any --in inputs/dome_25995.sc
+dome_end_outside_1.75 cases/dome_end_outside_1.75.json any --in inputs/dome_25995.sc
+dome_end_outside_2 cases/dome_end_outside_2.json any --in inputs/dome_25995.sc
+dome_end_outside_2.25 cases/dome_end_outside_2.25.json any --in inputs/dome_25995.sc
+dome_end_outside_2.5 cases/dome_end_outside_2.5.json any --in inputs/dome_25995.sc
+dome_end_outside_2.75 cases/dome_end_outside_2.75.json any --in inputs/dome_25995.sc
+dome_end_outside_3 cases/dome_end_outside_3.json any --in inputs/dome_25995.sc
+dome_side_outside_0.25 cases/dome_side_outside_0.25.json any --in inputs/dome_25995.sc
+dome_side_outside_0.5 cases/dome_side_outside_0.5.json any --in inputs/dome_25995.sc
+dome_side_outside_0.75 cases/dome_side_outside_0.75.json any --in inputs/dome_25995.sc
+dome_side_outside_1 cases/dome_side_outside_1.json any --in inputs/dome_25995.sc
+dome_side_outside_1.25 cases/dome_side_outside_1.25.json any --in inputs/dome_25995.sc
+dome_side_outside_1.5 cases/dome_side_outside_1.5.json any --in inputs/dome_25995.sc
+dome_side_outside_1.75 cases/dome_side_outside_1.75.json any --in inputs/dome_25995.sc
+dome_side_outside_2 cases/dome_side_outside_2.json any --in inputs/dome_25995.sc
+dome_side_outside_2.25 cases/dome_side_outside_2.25.json any --in inputs/dome_25995.sc
+dome_side_outside_2.5 cases/dome_side_outside_2.5.json any --in inputs/dome_25995.sc
+dome_side_outside_2.75 cases/dome_side_outside_2.75.json any --in inputs/dome_25995.sc
+dome_side_outside_3 cases/dome_side_outside_3.json any --in inputs/dome_25995.sc
+dome_start_inside_3 cases/dome_start_inside_3.json any --in inputs/dome_25995.sc
+dome_start_outside_0.25 cases/dome_start_outside_0.25.json any --in inputs/dome_25995.sc
+dome_start_outside_0.5 cases/dome_start_outside_0.5.json any --in inputs/dome_25995.sc
+dome_start_outside_0.75 cases/dome_start_outside_0.75.json any --in inputs/dome_25995.sc
+dome_start_outside_1 cases/dome_start_outside_1.json any --in inputs/dome_25995.sc
+dome_start_outside_1.25 cases/dome_start_outside_1.25.json any --in inputs/dome_25995.sc
+dome_start_outside_1.5 cases/dome_start_outside_1.5.json any --in inputs/dome_25995.sc
+dome_start_outside_1.75 cases/dome_start_outside_1.75.json any --in inputs/dome_25995.sc
+dome_start_outside_2 cases/dome_start_outside_2.json any --in inputs/dome_25995.sc
+dome_start_outside_2.25 cases/dome_start_outside_2.25.json any --in inputs/dome_25995.sc
+dome_start_outside_2.5 cases/dome_start_outside_2.5.json any --in inputs/dome_25995.sc
+dome_start_outside_2.75 cases/dome_start_outside_2.75.json any --in inputs/dome_25995.sc
+dome_start_outside_3 cases/dome_start_outside_3.json any --in inputs/dome_25995.sc
