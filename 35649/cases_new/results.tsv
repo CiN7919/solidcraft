@@ -1,0 +1,181 @@
+case	main (fb44228194)	#34749 (11c87c8534)
+hex_bottom_both_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+hex_bottom_both_1	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+hex_bottom_both_2	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+hex_bottom_both_3	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+hex_bottom_inside_0.5	builds	builds
+hex_bottom_inside_1	builds	builds
+hex_bottom_inside_2	builds	builds
+hex_bottom_inside_3	builds	builds
+hex_bottom_outside_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+hex_bottom_outside_1	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+hex_bottom_outside_2	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+hex_bottom_outside_3	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+hex_closed_both_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+hex_closed_both_1	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+hex_closed_both_2	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+hex_closed_both_3	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+hex_closed_inside_0.5	builds	builds
+hex_closed_inside_1	builds	builds
+hex_closed_inside_2	builds	builds
+hex_closed_inside_3	builds	builds
+hex_closed_outside_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+hex_closed_outside_1	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+hex_closed_outside_2	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+hex_closed_outside_3	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+hex_top_both_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+hex_top_both_1	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+hex_top_both_2	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+hex_top_both_3	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+hex_top_inside_0.5	builds	builds
+hex_top_inside_1	builds	builds
+hex_top_inside_2	builds	builds
+hex_top_inside_3	builds	builds
+hex_top_outside_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+hex_top_outside_1	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+hex_top_outside_2	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+hex_top_outside_3	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+issue_bottom_both_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+issue_bottom_both_1	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+issue_bottom_both_2	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+issue_bottom_both_3	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+issue_bottom_inside_0.5	builds	builds
+issue_bottom_inside_1	builds	builds
+issue_bottom_inside_2	builds	builds
+issue_bottom_inside_3	builds	builds
+issue_bottom_outside_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+issue_bottom_outside_1	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+issue_bottom_outside_2	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+issue_bottom_outside_3	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+issue_closed_both_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+issue_closed_both_1	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+issue_closed_both_2	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+issue_closed_both_3	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+issue_closed_inside_0.5	builds	builds
+issue_closed_inside_1	builds	builds
+issue_closed_inside_2	builds	builds
+issue_closed_inside_3	builds	builds
+issue_closed_outside_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+issue_closed_outside_1	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+issue_closed_outside_2	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+issue_closed_outside_3	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+issue_top_both_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+issue_top_both_1	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+issue_top_both_2	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+issue_top_both_3	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+issue_top_inside_0.5	builds	builds
+issue_top_inside_1	builds	builds
+issue_top_inside_2	builds	builds
+issue_top_inside_3	builds	builds
+issue_top_outside_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+issue_top_outside_1	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+issue_top_outside_2	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+issue_top_outside_3	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+lean_bottom_both_0.5	builds	builds
+lean_bottom_both_1	builds	builds
+lean_bottom_both_2	builds	builds
+lean_bottom_both_3	builds	builds
+lean_bottom_inside_0.5	builds	builds
+lean_bottom_inside_1	builds	builds
+lean_bottom_inside_2	builds	builds
+lean_bottom_inside_3	builds	builds
+lean_bottom_outside_0.5	builds	builds
+lean_bottom_outside_1	builds	builds
+lean_bottom_outside_2	builds	builds
+lean_bottom_outside_3	builds	builds
+lean_closed_both_0.5	builds	builds
+lean_closed_both_1	builds	builds
+lean_closed_both_2	builds	builds
+lean_closed_both_3	builds	builds
+lean_closed_inside_0.5	builds	builds
+lean_closed_inside_1	builds	builds
+lean_closed_inside_2	builds	builds
+lean_closed_inside_3	builds	builds
+lean_closed_outside_0.5	builds	builds
+lean_closed_outside_1	builds	builds
+lean_closed_outside_2	builds	builds
+lean_closed_outside_3	builds	builds
+lean_top_both_0.5	builds	builds
+lean_top_both_1	builds	builds
+lean_top_both_2	builds	builds
+lean_top_both_3	builds	builds
+lean_top_inside_0.5	builds	builds
+lean_top_inside_1	builds	builds
+lean_top_inside_2	builds	builds
+lean_top_inside_3	builds	builds
+lean_top_outside_0.5	builds	builds
+lean_top_outside_1	builds	builds
+lean_top_outside_2	builds	builds
+lean_top_outside_3	builds	builds
+spline3_bottom_both_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam
+spline3_bottom_both_1	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam
+spline3_bottom_both_2	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam
+spline3_bottom_both_3	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam
+spline3_bottom_inside_0.5	refused: SMLib shell: operation: the offset is refused at face 0: a gap in its offset's loops cannot be bridged within tolerance	refused: SMLib shell: operation: the offset is refused at face 0: a gap in its offset's loops cannot be bridged within tolerance
+spline3_bottom_inside_1	refused: SMLib shell: operation: the offset is refused at face 0: a gap in its offset's loops cannot be bridged within tolerance	refused: SMLib shell: operation: the offset is refused at face 0: a gap in its offset's loops cannot be bridged within tolerance
+spline3_bottom_inside_2	refused: SMLib shell: operation: the offset is refused at face 0: a gap in its offset's loops cannot be bridged within tolerance	refused: SMLib shell: operation: the offset is refused at face 0: a gap in its offset's loops cannot be bridged within tolerance
+spline3_bottom_inside_3	refused: SMLib shell: operation: the offset is refused at face 0: a gap in its offset's loops cannot be bridged within tolerance	refused: SMLib shell: operation: the offset is refused at face 0: a gap in its offset's loops cannot be bridged within tolerance
+spline3_bottom_outside_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam
+spline3_bottom_outside_1	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam
+spline3_bottom_outside_2	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam
+spline3_bottom_outside_3	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam
+spline3_closed_both_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam
+spline3_closed_both_1	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam
+spline3_closed_both_2	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam
+spline3_closed_both_3	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam
+spline3_closed_inside_0.5	refused: SMLib shell: operation: the offset is refused at face 0: a gap in its offset's loops cannot be bridged within tolerance	refused: SMLib shell: operation: the offset is refused at face 0: a gap in its offset's loops cannot be bridged within tolerance
+spline3_closed_inside_1	refused: SMLib shell: operation: the offset is refused at face 0: a gap in its offset's loops cannot be bridged within tolerance	refused: SMLib shell: operation: the offset is refused at face 0: a gap in its offset's loops cannot be bridged within tolerance
+spline3_closed_inside_2	refused: SMLib shell: operation: the offset is refused at face 0: a gap in its offset's loops cannot be bridged within tolerance	refused: SMLib shell: operation: the offset is refused at face 0: a gap in its offset's loops cannot be bridged within tolerance
+spline3_closed_inside_3	refused: SMLib shell: operation: the offset is refused at face 0: a gap in its offset's loops cannot be bridged within tolerance	refused: SMLib shell: operation: the offset is refused at face 0: a gap in its offset's loops cannot be bridged within tolerance
+spline3_closed_outside_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam
+spline3_closed_outside_1	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam
+spline3_closed_outside_2	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam
+spline3_closed_outside_3	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam
+spline3_top_both_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam
+spline3_top_both_1	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam
+spline3_top_both_2	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam
+spline3_top_both_3	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam
+spline3_top_inside_0.5	refused: SMLib shell: operation: the offset is refused at face 0: a gap in its offset's loops cannot be bridged within tolerance	refused: SMLib shell: operation: the offset is refused at face 0: a gap in its offset's loops cannot be bridged within tolerance
+spline3_top_inside_1	refused: SMLib shell: operation: the offset is refused at face 0: a gap in its offset's loops cannot be bridged within tolerance	refused: SMLib shell: operation: the offset is refused at face 0: a gap in its offset's loops cannot be bridged within tolerance
+spline3_top_inside_2	refused: SMLib shell: operation: the offset is refused at face 0: a gap in its offset's loops cannot be bridged within tolerance	refused: SMLib shell: operation: the offset is refused at face 0: a gap in its offset's loops cannot be bridged within tolerance
+spline3_top_inside_3	refused: SMLib shell: operation: the offset is refused at face 0: a gap in its offset's loops cannot be bridged within tolerance	refused: SMLib shell: operation: the offset is refused at face 0: a gap in its offset's loops cannot be bridged within tolerance
+spline3_top_outside_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam
+spline3_top_outside_1	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam
+spline3_top_outside_2	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam
+spline3_top_outside_3	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam	refused: SMLib offset faces: operation: the offset is refused at face 0: its surface opens across its seam
+waist_bottom_both_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+waist_bottom_both_1	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+waist_bottom_both_2	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+waist_bottom_both_3	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+waist_bottom_inside_0.5	builds	builds
+waist_bottom_inside_1	refused: SMLib shell: SMLib's check refuses the result: 4 failed tests:	refused: SMLib shell: SMLib's check refuses the result: 4 failed tests:
+waist_bottom_inside_2	refused: SMLib shell: SMLib's check refuses the result: 5 failed tests:	refused: SMLib shell: SMLib's check refuses the result: 5 failed tests:
+waist_bottom_inside_3	refused: SMLib shell: SMLib's check refuses the result: 7 failed tests:	refused: SMLib shell: SMLib's check refuses the result: 7 failed tests:
+waist_bottom_outside_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+waist_bottom_outside_1	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+waist_bottom_outside_2	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+waist_bottom_outside_3	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+waist_closed_both_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+waist_closed_both_1	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+waist_closed_both_2	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+waist_closed_both_3	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+waist_closed_inside_0.5	builds	builds
+waist_closed_inside_1	refused: SMLib shell: SMLib's check refuses the result: 2 failed tests:	refused: SMLib shell: SMLib's check refuses the result: 2 failed tests:
+waist_closed_inside_2	refused: SMLib shell: SMLib's check refuses the result: 4 failed tests:	refused: SMLib shell: SMLib's check refuses the result: 4 failed tests:
+waist_closed_inside_3	refused: SMLib shell: SMLib's check refuses the result: 8 failed tests:	refused: SMLib shell: SMLib's check refuses the result: 8 failed tests:
+waist_closed_outside_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+waist_closed_outside_1	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+waist_closed_outside_2	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+waist_closed_outside_3	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+waist_top_both_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+waist_top_both_1	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+waist_top_both_2	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+waist_top_both_3	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+waist_top_inside_0.5	builds	builds
+waist_top_inside_1	builds	builds
+waist_top_inside_2	builds	builds
+waist_top_inside_3	refused: SMLib shell: SMLib's check refuses the result: 8 failed tests:	refused: SMLib shell: SMLib's check refuses the result: 8 failed tests:
+waist_top_outside_0.5	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+waist_top_outside_1	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+waist_top_outside_2	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
+waist_top_outside_3	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound	refused: SMLib offset faces: operation: the offset is refused at face 0: how far its neighbours extend to meet it has no certified bound
