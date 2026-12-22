@@ -1,0 +1,157 @@
+{
+ "commands": [
+  {
+   "command": "component.create",
+   "params": {
+    "name": "Organiser"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 120,
+    "width": 60,
+    "height": 20,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "operation": "new",
+    "body_name": "Tray"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 50,
+    "width": 50,
+    "height": 18,
+    "corner": [
+     5,
+     5,
+     2
+    ],
+    "operation": "cut",
+    "targets": [
+     "Tray"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 30,
+    "width": 50,
+    "height": 18,
+    "corner": [
+     60,
+     5,
+     2
+    ],
+    "operation": "cut",
+    "targets": [
+     "Tray"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 10,
+    "height": 18,
+    "base": [
+     105,
+     30,
+     2
+    ],
+    "operation": "cut",
+    "targets": [
+     "Tray"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 46,
+    "width": 46,
+    "height": 14,
+    "corner": [
+     7,
+     7,
+     3
+    ],
+    "operation": "new",
+    "body_name": "InsertA"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 26,
+    "width": 46,
+    "height": 10,
+    "corner": [
+     62,
+     7,
+     3
+    ],
+    "operation": "new",
+    "body_name": "InsertB"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 8,
+    "height": 25,
+    "base": [
+     105,
+     30,
+     3
+    ],
+    "operation": "new",
+    "body_name": "PenCup"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 120,
+    "width": 60,
+    "height": 3,
+    "corner": [
+     0,
+     0,
+     40
+    ],
+    "operation": "new",
+    "body_name": "TrayLid"
+   }
+  },
+  {
+   "command": "component.activate",
+   "params": {
+    "component": "root"
+   }
+  },
+  {
+   "command": "file.send_to_slicer",
+   "params": {
+    "slicer": "bambu",
+    "bodies": [
+     "Tray",
+     "InsertA",
+     "InsertB",
+     "PenCup",
+     "TrayLid"
+    ],
+    "copy_to": "out/pr_e2_organiser",
+    "copy_overwrite": true,
+    "wait": "no",
+    "objects": "body"
+   }
+  }
+ ]
+}
