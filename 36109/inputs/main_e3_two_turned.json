@@ -1,0 +1,155 @@
+{
+ "commands": [
+  {
+   "command": "component.create",
+   "params": {
+    "name": "Base"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 50,
+    "width": 30,
+    "height": 6,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "operation": "new",
+    "body_name": "Plate"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 4,
+    "height": 20,
+    "base": [
+     25,
+     15,
+     6
+    ],
+    "operation": "new",
+    "body_name": "Peg"
+   }
+  },
+  {
+   "command": "component.activate",
+   "params": {
+    "component": "root"
+   }
+  },
+  {
+   "command": "component.create",
+   "params": {
+    "name": "Cap"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 30,
+    "width": 30,
+    "height": 12,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "operation": "new",
+    "body_name": "Shell"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 26,
+    "width": 26,
+    "height": 10,
+    "corner": [
+     2,
+     2,
+     0
+    ],
+    "operation": "cut",
+    "targets": [
+     "Shell"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 5,
+    "height": 8,
+    "base": [
+     15,
+     15,
+     14
+    ],
+    "operation": "new",
+    "body_name": "Knob"
+   }
+  },
+  {
+   "command": "component.activate",
+   "params": {
+    "component": "root"
+   }
+  },
+  {
+   "command": "occurrence.move",
+   "params": {
+    "occurrence": "Cap",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "angle": "90 deg",
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "translate": [
+     90,
+     10,
+     0
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 3,
+    "height": 30,
+    "base": [
+     -30,
+     0,
+     0
+    ],
+    "operation": "new",
+    "body_name": "Pin"
+   }
+  },
+  {
+   "command": "file.send_to_slicer",
+   "params": {
+    "slicer": "bambu",
+    "bodies": [
+     "Plate",
+     "Peg",
+     "Shell",
+     "Knob",
+     "Pin"
+    ],
+    "copy_to": "out/main_e3_two_turned",
+    "copy_overwrite": true,
+    "wait": "no"
+   }
+  }
+ ]
+}
