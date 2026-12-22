@@ -1,0 +1,76 @@
+{
+ "commands": [
+  {
+   "command": "component.create",
+   "params": {
+    "name": "Box"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 60,
+    "width": 40,
+    "height": 25,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "operation": "new",
+    "body_name": "Housing"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 56,
+    "width": 36,
+    "height": 23,
+    "corner": [
+     2,
+     2,
+     3
+    ],
+    "operation": "cut",
+    "targets": [
+     "Housing"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 60,
+    "width": 40,
+    "height": 2,
+    "corner": [
+     0,
+     0,
+     27
+    ],
+    "operation": "new",
+    "body_name": "Lid"
+   }
+  },
+  {
+   "command": "component.activate",
+   "params": {
+    "component": "root"
+   }
+  },
+  {
+   "command": "file.send_to_slicer",
+   "params": {
+    "slicer": "bambu",
+    "bodies": [
+     "Housing",
+     "Lid"
+    ],
+    "copy_to": "out/main_e1_lid",
+    "copy_overwrite": true,
+    "wait": "no"
+   }
+  }
+ ]
+}
