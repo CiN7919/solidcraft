@@ -1,0 +1,254 @@
+{
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "S1"
+   }
+  },
+  {
+   "command": "sketch.spline.fit_point",
+   "params": {
+    "points": [
+     [
+      40.625,
+      0.0
+     ],
+     [
+      32.476,
+      13.5
+     ],
+     [
+      17.1875,
+      21.4341
+     ],
+     [
+      0.0,
+      27.0
+     ],
+     [
+      -20.3125,
+      25.3312
+     ],
+     [
+      -32.476,
+      13.5
+     ],
+     [
+      -34.375,
+      0.0
+     ],
+     [
+      -32.476,
+      -13.5
+     ],
+     [
+      -20.3125,
+      -25.3312
+     ],
+     [
+      -0.0,
+      -27.0
+     ],
+     [
+      17.1875,
+      -21.4341
+     ],
+     [
+      32.476,
+      -13.5
+     ]
+    ],
+    "periodic": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      16
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    },
+    "name": "S2"
+   }
+  },
+  {
+   "command": "sketch.spline.fit_point",
+   "params": {
+    "points": [
+     [
+      33.4928,
+      0.0
+     ],
+     [
+      25.4952,
+      11.0398
+     ],
+     [
+      15.3339,
+      19.9193
+     ],
+     [
+      0.0,
+      25.1196
+     ],
+     [
+      -14.7197,
+      19.1214
+     ],
+     [
+      -26.5591,
+      11.5004
+     ],
+     [
+      -33.4928,
+      0.0
+     ],
+     [
+      -25.4952,
+      -11.0398
+     ],
+     [
+      -15.3339,
+      -19.9193
+     ],
+     [
+      -0.0,
+      -25.1196
+     ],
+     [
+      14.7197,
+      -19.1214
+     ],
+     [
+      26.5591,
+      -11.5004
+     ]
+    ],
+    "periodic": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0,
+      30.0
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      1,
+      0
+     ]
+    },
+    "name": "S3"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     0,
+     0
+    ],
+    "radius": 17
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "S1"
+     },
+     {
+      "sketch": "S2"
+     },
+     {
+      "sketch": "S3"
+     }
+    ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Body1",
+    "edges": [
+     [
+      -34.37500000000001,
+      3.785166624581393e-15,
+      0.0
+     ]
+    ],
+    "radius": 3
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  },
+  {
+   "command": "solid.shell",
+   "params": {
+    "body": "Body1",
+    "faces": [
+     [
+      0,
+      0,
+      0.0
+     ]
+    ],
+    "thickness": "2 mm",
+    "direction": "inside"
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  }
+ ]
+}
