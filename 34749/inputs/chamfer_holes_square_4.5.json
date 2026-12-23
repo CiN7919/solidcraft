@@ -1,0 +1,327 @@
+{
+ "commands": [
+  {
+   "command": "file.insert_step",
+   "params": {
+    "path": "shell_ruled_loft_circle_to_slot.step"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": 22,
+    "top_radius": 102,
+    "height": "80 mm",
+    "base": [
+     0,
+     0,
+     30
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "operation": "intersect",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  },
+  {
+   "command": "solid.shell",
+   "params": {
+    "body": "ruled loft",
+    "faces": [
+     [
+      0,
+      0,
+      30
+     ]
+    ],
+    "thickness": "4.5 mm",
+    "direction": "inside"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 1.75,
+    "height": 24,
+    "base": [
+     19.21737770681656,
+     26,
+     32.26037408666602
+    ],
+    "axis": [
+     0.8661456077652867,
+     0.0,
+     0.49979174277783145
+    ],
+    "operation": "cut",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 1.75,
+    "height": 24,
+    "base": [
+     19.21737770681656,
+     26,
+     27.73962591333398
+    ],
+    "axis": [
+     0.8661456077652867,
+     0.0,
+     -0.49979174277783145
+    ],
+    "operation": "cut",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 1.75,
+    "height": 24,
+    "base": [
+     -19.21737770681656,
+     26,
+     32.26037408666602
+    ],
+    "axis": [
+     -0.8661456077652867,
+     0.0,
+     0.49979174277783145
+    ],
+    "operation": "cut",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 1.75,
+    "height": 24,
+    "base": [
+     -19.21737770681656,
+     26,
+     27.73962591333398
+    ],
+    "axis": [
+     -0.8661456077652867,
+     0.0,
+     -0.49979174277783145
+    ],
+    "operation": "cut",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 2.5,
+    "height": 24,
+    "base": [
+     27.45946524241982,
+     58,
+     32.34149636723213
+    ],
+    "axis": [
+     0.7614716464650148,
+     0.0,
+     0.6481982193973226
+    ],
+    "operation": "cut",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 2.5,
+    "height": 24,
+    "base": [
+     27.45946524241982,
+     58,
+     27.65850363276787
+    ],
+    "axis": [
+     0.7614716464650148,
+     0.0,
+     -0.6481982193973226
+    ],
+    "operation": "cut",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 2.5,
+    "height": 24,
+    "base": [
+     -27.45946524241982,
+     58,
+     32.34149636723213
+    ],
+    "axis": [
+     -0.7614716464650148,
+     0.0,
+     0.6481982193973226
+    ],
+    "operation": "cut",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 2.5,
+    "height": 24,
+    "base": [
+     -27.45946524241982,
+     58,
+     27.65850363276787
+    ],
+    "axis": [
+     -0.7614716464650148,
+     0.0,
+     -0.6481982193973226
+    ],
+    "operation": "cut",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "body": "ruled loft",
+    "edges": [
+     [
+      30.394013813411963,
+      24.5815931955808,
+      37.52622292500276
+     ]
+    ],
+    "distance": 1.0
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "body": "ruled loft",
+    "edges": [
+     [
+      29.413182385436727,
+      24.57079233566938,
+      20.69039214141585
+     ]
+    ],
+    "distance": 1.0
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "body": "ruled loft",
+    "edges": [
+     [
+      -31.020703080522235,
+      27.433267810304276,
+      37.91195424099894
+     ]
+    ],
+    "distance": 1.0
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "body": "ruled loft",
+    "edges": [
+     [
+      -29.993357807995157,
+      27.443500238306726,
+      20.379324647978923
+     ]
+    ],
+    "distance": 1.0
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "ruled loft",
+    "edges": [
+     [
+      38.21307550172002,
+      55.98441964315342,
+      39.55315396673335
+     ]
+    ],
+    "radius": 1.0
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "ruled loft",
+    "edges": [
+     [
+      36.41717043491869,
+      55.95643280618573,
+      18.142128948314387
+     ]
+    ],
+    "radius": 1.0
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "ruled loft",
+    "edges": [
+     [
+      -38.986152629971436,
+      60.04572795061272,
+      40.2663724584551
+     ]
+    ],
+    "radius": 1.0
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "ruled loft",
+    "edges": [
+     [
+      -37.08931851380685,
+      60.07168576791668,
+      17.623485941456902
+     ]
+    ],
+    "radius": 1.0
+   }
+  }
+ ]
+}
