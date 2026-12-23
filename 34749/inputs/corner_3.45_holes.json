@@ -1,0 +1,158 @@
+{
+ "commands": [
+  {
+   "command": "file.insert_step",
+   "params": {
+    "path": "shell_ruled_loft_circle_to_slot.step"
+   }
+  },
+  {
+   "command": "solid.shell",
+   "params": {
+    "body": "ruled loft",
+    "faces": [
+     [
+      0,
+      0,
+      30
+     ]
+    ],
+    "thickness": "3.45 mm",
+    "direction": "inside"
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 3,
+    "height": 80,
+    "base": [
+     -24.5,
+     20,
+     -10
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 3,
+    "height": 80,
+    "base": [
+     24.5,
+     20,
+     -10
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 4,
+    "height": 80,
+    "base": [
+     -28.6,
+     38,
+     -10
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 4,
+    "height": 80,
+    "base": [
+     28.6,
+     38,
+     -10
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 3,
+    "height": 80,
+    "base": [
+     -33,
+     58,
+     -10
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 3,
+    "height": 80,
+    "base": [
+     33,
+     58,
+     -10
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -60,
+     -10,
+     30
+    ],
+    "length": "120 mm",
+    "width": "120 mm",
+    "height": "60 mm",
+    "operation": "cut",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  },
+  {
+   "command": "file.export_step",
+   "params": {
+    "path": "corner_3.45_holes.step"
+   }
+  }
+ ]
+}
