@@ -1,0 +1,353 @@
+{
+ "commands": [
+  {
+   "command": "file.insert_step",
+   "params": {
+    "path": "shell_ruled_loft_circle_to_slot.step"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": 22,
+    "top_radius": 102,
+    "height": "80 mm",
+    "base": [
+     0,
+     0,
+     30
+    ],
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "operation": "intersect",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  },
+  {
+   "command": "solid.shell",
+   "params": {
+    "body": "ruled loft",
+    "faces": [
+     [
+      0,
+      0,
+      30
+     ]
+    ],
+    "thickness": "4.5 mm",
+    "direction": "inside"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "W1"
+   }
+  },
+  {
+   "command": "sketch.spline.fit_point",
+   "params": {
+    "points": [
+     [
+      25.5,
+      18.0
+     ],
+     [
+      28.78854339226467,
+      23.25
+     ],
+     [
+      29.694238815542512,
+      28.5
+     ],
+     [
+      29.465011537925385,
+      33.75
+     ],
+     [
+      29.85,
+      39.0
+     ],
+     [
+      31.84001153792538,
+      44.25
+     ],
+     [
+      34.44423881554251,
+      49.5
+     ],
+     [
+      35.91354339226467,
+      54.75
+     ],
+     [
+      35.0,
+      60.0
+     ],
+     [
+      32.0,
+      60.0
+     ],
+     [
+      31.113543392264674,
+      54.75
+     ],
+     [
+      29.64423881554251,
+      49.5
+     ],
+     [
+      27.040011537925384,
+      44.25
+     ],
+     [
+      25.05,
+      39.0
+     ],
+     [
+      24.665011537925384,
+      33.75
+     ],
+     [
+      24.89423881554251,
+      28.5
+     ],
+     [
+      23.988543392264674,
+      23.25
+     ],
+     [
+      22.5,
+      18.0
+     ]
+    ],
+    "periodic": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "W1",
+    "distance": "70 mm",
+    "operation": "cut",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "W2"
+   }
+  },
+  {
+   "command": "sketch.spline.fit_point",
+   "params": {
+    "points": [
+     [
+      -25.5,
+      18.0
+     ],
+     [
+      -28.78854339226467,
+      23.25
+     ],
+     [
+      -29.694238815542512,
+      28.5
+     ],
+     [
+      -29.465011537925385,
+      33.75
+     ],
+     [
+      -29.85,
+      39.0
+     ],
+     [
+      -31.84001153792538,
+      44.25
+     ],
+     [
+      -34.44423881554251,
+      49.5
+     ],
+     [
+      -35.91354339226467,
+      54.75
+     ],
+     [
+      -35.0,
+      60.0
+     ],
+     [
+      -32.0,
+      60.0
+     ],
+     [
+      -31.113543392264674,
+      54.75
+     ],
+     [
+      -29.64423881554251,
+      49.5
+     ],
+     [
+      -27.040011537925384,
+      44.25
+     ],
+     [
+      -25.05,
+      39.0
+     ],
+     [
+      -24.665011537925384,
+      33.75
+     ],
+     [
+      -24.89423881554251,
+      28.5
+     ],
+     [
+      -23.988543392264674,
+      23.25
+     ],
+     [
+      -22.5,
+      18.0
+     ]
+    ],
+    "periodic": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "W2",
+    "distance": "70 mm",
+    "operation": "cut",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 3,
+    "height": 80,
+    "base": [
+     -12,
+     20,
+     -10
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 3,
+    "height": 80,
+    "base": [
+     12,
+     20,
+     -10
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 3,
+    "height": 80,
+    "base": [
+     -12,
+     40,
+     -10
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 3,
+    "height": 80,
+    "base": [
+     12,
+     40,
+     -10
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 3,
+    "height": 80,
+    "base": [
+     -12,
+     58,
+     -10
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 3,
+    "height": 80,
+    "base": [
+     12,
+     58,
+     -10
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  }
+ ]
+}
