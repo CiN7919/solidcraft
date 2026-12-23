@@ -1,0 +1,103 @@
+one_c3_t1_cham                 ok       volume 10127.000000, by hand 10127.000000, off 0.000000, bodies 1
+one_c3_t1_cham_top             ok       volume 7980.000000, by hand 7980.000000, off 0.000000, bodies 1
+one_c3_t1_cham_side            ok       volume 9120.000000, by hand 9120.000000, off 0.000000, bodies 1
+one_c3_t1_cham_top_side        ok       volume 6973.000000, by hand 6973.000000, off 0.000000, bodies 1
+one_c3_t1_top                  ok       volume 8125.480231, by hand 8125.480231, off 0.000000, bodies 1
+four_c3_t1_top                 ok       volume 8285.992688, by hand 8285.992688, off 0.000000, bodies 1
+four_c3_t1_top_4cham           ok       volume 7593.333333, by hand 7593.333333, off 0.000000, bodies 1
+four_c3_t1_1cham               ok       volume 9880.327297, by hand 9880.327297, off 0.000000, bodies 1
+four_c3_t1_2cham_opposite      ok       volume 9795.887013, by hand 9795.887013, off 0.000000, bodies 1
+four_c3_t1_2cham_corner        ok       volume 9744.659932, by hand 9744.659932, off 0.000000, bodies 1
+four_c3_t1_4cham               ok       volume 9518.666667, by hand 9518.666667, off 0.000000, bodies 2
+corner_c3_t1_1cham             ok       volume 9987.058237, by hand 9987.058237, off 0.000000, bodies 1
+corner_c3_t1_3cham             ok       volume 9784.500000, by hand 9784.500000, off 0.000000, bodies 1
+corner_c3_t1_top_3cham         ok       volume 7722.166667, by hand 7722.166667, off 0.000000, bodies 1
+one_c3_t2_cham                 ok       volume 19404.000000, by hand 19404.000000, off 0.000000, bodies 1
+one_c3_t2_cham_top             ok       volume 15390.000000, by hand 15390.000000, off -0.000000, bodies 1
+one_c3_t2_cham_side            ok       volume 17550.000000, by hand 17550.000000, off -0.000000, bodies 1
+one_c3_t2_cham_top_side        ok       volume 13518.000000, by hand 13518.000000, off -0.000000, bodies 1
+one_c3_t2_top                  ok       volume 15635.823376, by hand 15635.823376, off -0.000000, bodies 1
+four_c3_t2_top                 ok       volume 15961.613660, by hand 15961.613660, off 0.000000, bodies 1
+four_c3_t2_top_4cham           ok       volume 14778.666667, by hand 14778.666667, off 0.000000, bodies 1
+four_c3_t2_1cham               ok       volume 18963.317653, by hand 18963.317653, off 0.000000, bodies 1
+four_c3_t2_2cham_opposite      ok       volume 18907.216162, by hand 18907.216162, off 0.000000, bodies 1
+four_c3_t2_2cham_corner        REFUSED  : step 4 (solid.shell): invalid input: shell: the 2 mm walls would meet along a line (between a hole and the side, for example), which leaves no solid there; use a thinner or thicker wall, or move the feature 
+four_c3_t2_4cham               ok       volume 18720.000000, by hand 18720.000000, off 0.000000, bodies 1
+corner_c3_t2_1cham             ok       volume 19154.281410, by hand 19154.281410, off 0.000000, bodies 1
+corner_c3_t2_3cham             ok       volume 19019.250000, by hand 19019.250000, off 0.000000, bodies 1
+corner_c3_t2_top_3cham         ok       volume 15032.916667, by hand 15032.916667, off -0.000000, bodies 1
+one_c3_t3_cham                 ok       volume 27756.000000, by hand 27756.000000, off 0.000000, bodies 1
+one_c3_t3_cham_top             REFUSED  : step 4 (solid.shell): invalid input: shell: the kernel refused a wall of 3 mm: an edge of the wall closes to nothing, where the wall is as thick as the part is there (a thin crest or ridge, for example); a wall of 1.5 mm builds 
+one_c3_t3_cham_side            REFUSED  : step 4 (solid.shell): invalid input: shell: the kernel refused a wall of 3 mm: an edge of the wall closes to nothing, where the wall is as thick as the part is there (a thin crest or ridge, for example); a wall of 1.5 mm builds 
+one_c3_t3_cham_top_side        ok       volume 19647.000000, by hand 19647.000000, off 0.000000, bodies 1
+one_c3_t3_top                  ok       volume 22554.000000, by hand 22554.000000, off 0.000000, bodies 1
+four_c3_t3_top                 ok       volume 23046.176624, by hand 23046.176624, off 0.000000, bodies 1
+four_c3_t3_top_4cham           REFUSED  : step 4 (solid.shell): invalid input: shell: the kernel refused a wall of 3 mm: an edge of the wall closes to nothing, where the wall is as thick as the part is there (a thin crest or ridge, for example); a wall of 1.5 mm builds 
+four_c3_t3_1cham               ok       volume 27180.355847, by hand 27180.355847, off 0.000000, bodies 1
+four_c3_t3_2cham_opposite      ok       volume 27155.384417, by hand 27155.384417, off 0.000000, bodies 1
+four_c3_t3_2cham_corner        REFUSED  : step 4 (solid.shell): invalid input: shell: the 3 mm walls would meet along a line (between a hole and the side, for example), which leaves no solid there; use a thinner or thicker wall, or move the feature 
+four_c3_t3_4cham               ok       volume 27072.000000, by hand 27072.000000, off 0.000000, bodies 1
+corner_c3_t3_1cham             ok       volume 27430.832469, by hand 27430.832469, off 0.000000, bodies 1
+corner_c3_t3_3cham             ok       volume 27371.250000, by hand 27371.250000, off 0.000000, bodies 1
+corner_c3_t3_top_3cham         REFUSED  : step 4 (solid.shell): invalid input: shell: the kernel refused a wall of 3 mm: an edge of the wall closes to nothing, where the wall is as thick as the part is there (a thin crest or ridge, for example); a wall of 0.75 mm builds 
+one_c8_t1_cham                 ok       volume 9692.000000, by hand 9692.000000, off 0.000000, bodies 1
+one_c8_t1_cham_top             ok       volume 7735.000000, by hand 7735.000000, off 0.000000, bodies 1
+one_c8_t1_cham_side            ok       volume 8875.000000, by hand 8875.000000, off 0.000000, bodies 1
+one_c8_t1_cham_top_side        ok       volume 6918.000000, by hand 6918.000000, off 0.000000, bodies 1
+one_c8_t1_top                  ok       volume 8149.180808, by hand 8149.180808, off 0.000000, bodies 1
+four_c8_t1_top                 ok       volume 8369.079267, by hand 8369.079267, off 0.000000, bodies 1
+four_c8_t1_top_4cham           ok       volume 6613.333333, by hand 6613.333333, off 0.000000, bodies 1
+four_c8_t1_1cham               ok       volume 9020.779315, by hand 9020.779315, off 0.000000, bodies 1
+four_c8_t1_2cham_opposite      ok       volume 8737.135930, by hand 8737.135930, off 0.000000, bodies 1
+four_c8_t1_2cham_corner        ok       volume 8534.487493, by hand 8534.487493, off 0.000000, bodies 1
+four_c8_t1_4cham               ok       volume 7738.666667, by hand 7738.666667, off 0.000000, bodies 2
+corner_c8_t1_1cham             ok       volume 9308.423857, by hand 9308.423857, off 0.000000, bodies 1
+corner_c8_t1_3cham             ok       volume 8582.000000, by hand 8582.000000, off 0.000000, bodies 1
+corner_c8_t1_top_3cham         ok       volume 6959.666667, by hand 6959.666667, off 0.000000, bodies 1
+one_c8_t2_cham                 ok       volume 18592.000000, by hand 18592.000000, off 0.000000, bodies 1
+one_c8_t2_cham_top             ok       volume 14920.000000, by hand 14920.000000, off 0.000000, bodies 1
+one_c8_t2_cham_side            ok       volume 17080.000000, by hand 17080.000000, off 0.000000, bodies 1
+one_c8_t2_cham_top_side        ok       volume 13408.000000, by hand 13408.000000, off -0.000000, bodies 1
+one_c8_t2_top                  ok       volume 15674.940259, by hand 15674.940259, off 0.000000, bodies 1
+four_c8_t2_top                 ok       volume 16087.786817, by hand 16087.786817, off -0.000000, bodies 1
+four_c8_t2_top_4cham           ok       volume 12858.666667, by hand 12858.666667, off -0.000000, bodies 1
+four_c8_t2_1cham               ok       volume 17304.912745, by hand 17304.912745, off -0.000000, bodies 1
+four_c8_t2_2cham_opposite      ok       volume 16877.959017, by hand 16877.959017, off -0.000000, bodies 1
+four_c8_t2_2cham_corner        ok       volume 16532.142375, by hand 16532.142375, off -0.000000, bodies 1
+four_c8_t2_4cham               ok       volume 15253.333333, by hand 15253.333333, off -0.000000, bodies 2
+corner_c8_t2_1cham             ok       volume 17852.299374, by hand 17852.299374, off -0.000000, bodies 1
+corner_c8_t2_3cham             ok       volume 16704.000000, by hand 16704.000000, off -0.000000, bodies 1
+corner_c8_t2_top_3cham         ok       volume 13541.333333, by hand 13541.333333, off 0.000000, bodies 1
+one_c8_t3_cham                 ok       volume 26724.000000, by hand 26724.000000, off 0.000000, bodies 1
+one_c8_t3_cham_top             ok       volume 21573.000000, by hand 21573.000000, off 0.000000, bodies 1
+one_c8_t3_cham_side            ok       volume 24633.000000, by hand 24633.000000, off 0.000000, bodies 1
+one_c8_t3_cham_top_side        ok       volume 19482.000000, by hand 19482.000000, off 0.000000, bodies 1
+one_c8_t3_top                  ok       volume 22600.248917, by hand 22600.248917, off 0.000000, bodies 1
+four_c8_t3_top                 ok       volume 23175.436359, by hand 23175.436359, off 0.000000, bodies 1
+four_c8_t3_top_4cham           ok       volume 18744.000000, by hand 18744.000000, off 0.000000, bodies 1
+four_c8_t3_1cham               ok       volume 24869.086579, by hand 24869.086579, off 0.000000, bodies 1
+four_c8_t3_2cham_opposite      ok       volume 24414.469263, by hand 24414.469263, off 0.000000, bodies 1
+four_c8_t3_2cham_corner        ok       volume 24003.307791, by hand 24003.307791, off 0.000000, bodies 1
+four_c8_t3_4cham               ok       volume 22560.000000, by hand 22560.000000, off 0.000000, bodies 2
+corner_c8_t3_1cham             ok       volume 25654.940259, by hand 25654.940259, off 0.000000, bodies 1
+corner_c8_t3_3cham             ok       volume 24378.000000, by hand 24378.000000, off 0.000000, bodies 1
+corner_c8_t3_top_3cham         ok       volume 19755.000000, by hand 19755.000000, off 0.000000, bodies 1
+cyl_c3_t1_cone                 ok       volume 5465.324020, by hand 5465.324020, off 0.000000, bodies 2
+cyl_c3_t1_cone_top             ok       volume 4502.949470, by hand 4502.949470, off 0.000000, bodies 1
+cyl_c3_t1_top                  ok       volume 4926.689270, by hand 4926.689270, off 0.000000, bodies 1
+cyl_c3_t2_cone                 REFUSED  : step 4 (solid.shell): invalid input: shell: the kernel refused a wall of 2 mm: an edge of the wall closes to nothing, where the wall is as thick as the part is there (a thin crest or ridge, for example); a wall of 1 mm builds 
+cyl_c3_t2_cone_top             ok       volume 8716.872416, by hand 8716.872416, off 0.000000, bodies 1
+cyl_c3_t2_top                  ok       volume 9431.435447, by hand 9431.435447, off 0.000000, bodies 1
+cyl_c3_t3_cone                 REFUSED  : step 4 (solid.shell): invalid input: shell: the kernel refused a wall of 3 mm: an edge of the wall closes to nothing, where the wall is as thick as the part is there (a thin crest or ridge, for example); a wall of 0.75 mm builds 
+cyl_c3_t3_cone_top             REFUSED  : step 4 (solid.shell): invalid input: shell: the kernel refused a wall of 3 mm: an edge of the wall closes to nothing, where the wall is as thick as the part is there (a thin crest or ridge, for example); a wall of 1.5 mm builds 
+cyl_c3_t3_top                  ok       volume 13529.407482, by hand 13529.407482, off 0.000000, bodies 1
+cyl_c8_t1_cone                 ok       volume 4381.474554, by hand 4381.474554, off 0.000000, bodies 2
+cyl_c8_t1_cone_top             ok       volume 3890.338903, by hand 3890.338903, off 0.000000, bodies 1
+cyl_c8_t1_top                  ok       volume 4926.880802, by hand 4926.880802, off 0.000000, bodies 1
+cyl_c8_t2_cone                 ok       volume 8587.019920, by hand 8587.019920, off 0.000000, bodies 2
+cyl_c8_t2_cone_top             ok       volume 7523.067208, by hand 7523.067208, off 0.000000, bodies 1
+cyl_c8_t2_top                  ok       volume 9400.402585, by hand 9400.402585, off 0.000000, bodies 1
+cyl_c8_t3_cone                 ok       volume 12629.202467, by hand 12629.202467, off 0.000000, bodies 2
+cyl_c8_t3_cone_top             ok       volume 10904.468101, by hand 10904.468101, off 0.000000, bodies 1
+cyl_c8_t3_top                  ok       volume 13435.734299, by hand 13435.734299, off 0.000000, bodies 1
+main {'ok': 93, 'REFUSED': 9}
