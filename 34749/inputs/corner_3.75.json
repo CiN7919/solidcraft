@@ -1,0 +1,56 @@
+{
+ "commands": [
+  {
+   "command": "file.insert_step",
+   "params": {
+    "path": "shell_ruled_loft_circle_to_slot.step"
+   }
+  },
+  {
+   "command": "solid.shell",
+   "params": {
+    "body": "ruled loft",
+    "faces": [
+     [
+      0,
+      0,
+      30
+     ]
+    ],
+    "thickness": "3.75 mm",
+    "direction": "inside"
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -60,
+     -10,
+     30
+    ],
+    "length": "120 mm",
+    "width": "120 mm",
+    "height": "60 mm",
+    "operation": "cut",
+    "targets": [
+     "ruled loft"
+    ]
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  },
+  {
+   "command": "file.export_step",
+   "params": {
+    "path": "corner_3.75.step"
+   }
+  }
+ ]
+}
