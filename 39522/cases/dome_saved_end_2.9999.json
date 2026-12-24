@@ -1,0 +1,24 @@
+{
+ "commands": [
+  {
+   "command": "solid.shell",
+   "params": {
+    "body": "L",
+    "faces": [
+     [
+      182,
+      0,
+      -7.87
+     ]
+    ],
+    "thickness": "2.9999 mm",
+    "direction": "inside",
+    "tangent_chain": true
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  }
+ ]
+}

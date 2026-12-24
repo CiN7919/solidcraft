@@ -1,0 +1,28 @@
+{
+ "commands": [
+  {
+   "command": "timeline.compute_all",
+   "params": {}
+  },
+  {
+   "command": "solid.shell",
+   "params": {
+    "body": "L",
+    "faces": [
+     [
+      182,
+      0,
+      -7.87
+     ]
+    ],
+    "thickness": "3.1 mm",
+    "direction": "inside",
+    "tangent_chain": true
+   }
+  },
+  {
+   "command": "inspect.measure",
+   "params": {}
+  }
+ ]
+}
