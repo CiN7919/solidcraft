@@ -168,3 +168,29 @@ This follows Jackson's tolerant edge (§3.1), which needs a tolerance only as la
 | The healing that STEP import uses, on the finished body | both trims rebuilt within 3.9e-5 mm, and the check accepts the shell | it rebuilds a trim within its edge's own tolerance, raises none and splits no edge |
 | The same, with the planar faces merged afterwards as on `main` | refused by test #13 on the merged edge | the merge fits the joined edge's trim with the same kind of curl |
 | The same, with a planar merge that the check refuses not kept | **builds** | the merge is a tidy-up; skipping it loses nothing the shell built |
+
+## The attempts that were used, one by one
+
+The description holds the table of changes; this is the order in which each was found to be needed.
+
+- Moving the boundary start onto the surface: the dome at 1 and 0.5 mm.
+- Dropping repeated mitre pieces before the join (Krishnan's endpoint matching, Sources): the join through the tangent point then sees one piece per branch.
+- The iso-line bridge and the end-pole move at a step down: they closed all four corner gaps at 2.5 and 3 mm.
+- Joining nearly tangent edges where their copies part, first as a change of the default path, then as a second try.
+- Taking a second candidate bridge that runs along the first within the tolerance as the same bridge: 3.8 and 4 mm build. At both walls the two candidates were one section returned twice, 5e-7 and 9e-5 mm apart.
+- Covering a gap of at most 64 times the body's tolerance by the vertex's tolerance: the dome with any face open.
+- Joining the seams that the stitch leaves wider than the body's limit: the issue's file at 3.5 mm, the loft at 5 mm.
+- Starting the bridge's rail at the vertex's own (u, v), found by turning each certified-check change of a review round off in turn: only the rail's start made 3.5 mm refuse.
+- Taking the crossing nearest the edge's own copies: the four corners.
+- Splitting the dome's foot where its inset closes, with one corner for all three insets there: from 49 to 69 of its 75 walls.
+- Counting an open part thinner than the tolerance as closed, and intersecting the edges that end at such a corner 64 times finer: 72 of 75.
+- Taking one branch traced twice as one curve: all 75.
+- Leaning the sections onto the foot's ends, and cutting in the section of the corner itself: found on the flat block, whose answer is known by hand; the dome builds without the lean.
+
+## Three early attempts that were dropped
+
+| Attempt | Why it was dropped |
+|---|---|
+| Keep or replace both offset edges together | No effect: the failing edges never pass through it |
+| Average the two copies' control points | 3 mm went from 0.0200 to 0.0100 mm, still not under the body's tolerance; 2.5 mm was untouched (40 and 43 poles) |
+| The same after refining the knots to a common basis | 2.5 mm then failed in the face-use merge |
