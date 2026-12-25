@@ -690,9 +690,11 @@ mod tests {
                 },
                 10.5,
             ];
+            // the two flat ends are 0.5 mm apart, so the farthest point may be on either
             let far = found(&source, &turned(&longer, 256)).unwrap();
+            let ends = [10.0, 10.5].map(|end| (far.at.z - end).abs() < 1e-9);
             assert!(
-                far.distance >= 0.5 - 1e-9 && (far.at.z - 10.5).abs() < 1e-9,
+                far.distance >= 0.5 - 1e-9 && ends.contains(&true),
                 "{far:?}"
             );
         }
