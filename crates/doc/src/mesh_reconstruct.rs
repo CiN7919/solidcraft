@@ -246,6 +246,47 @@ mod tests {
         }
     }
 
+    /// A shaft with a rounded top edge in two rows of 45°, 64 steps round, and the same upside down. The shaft and the
+    /// first row are fitted as one torus, not as two cones on the shaft, since the second row turns as far as the first
+    /// about one centre. (#36372) That torus bulges where the mesh is straight, so Reconstruct refuses the solid:
+    /// `reconstruct_refuses_to_bulge_a_shaft_that_runs_into_a_round` in the engine's `mesh_convert` tests, where its
+    /// 19472.13 mm³ are worked out, and the 18844.72 mm³ of two cones.
+    #[test]
+    fn a_shaft_running_into_a_round_is_not_fitted_with_two_cones() {
+        let n = 64;
+        let rings = [(0.0, 19.4294), (10.1488, 19.4294), (15.185, 17.3434), (17.271, 12.3072)];
+        for upside_down in [false, true] {
+            let height = |z: f64| if upside_down { 17.271 - z } else { z };
+            let mut points: Vec<[f64; 3]> = Vec::new();
+            for (z, r) in rings {
+                points.extend((0..n).map(|i| {
+                    let a = std::f64::consts::TAU * f64::from(i) / f64::from(n);
+                    [r * a.det_cos(), r * a.det_sin(), height(z)]
+                }));
+            }
+            points.extend([[0.0, 0.0, height(0.0)], [0.0, 0.0, height(17.271)]]);
+            let mut triangles: Vec<[u32; 3]> = Vec::new();
+            for i in 0..n {
+                let k = (i + 1) % n;
+                for a in [0, n, 2 * n] {
+                    let b = a + n;
+                    triangles.extend([[a + i, a + k, b + k], [a + i, b + k, b + i]]);
+                }
+                triangles.extend([[4 * n, k, i], [4 * n + 1, 3 * n + i, 3 * n + k]]);
+            }
+            if upside_down {
+                triangles.iter_mut().for_each(|t| t.swap(1, 2));
+            }
+            let fitted = solidcraft_feature_mesh_fit::untessellator::reconstruct(&points, &triangles, 0.05).unwrap();
+            let of = |kind: fn(&FaceSurface) -> bool| fitted.brep.faces.iter().filter(|f| kind(&f.surface)).count();
+            let (planes, cones) = (of(|f| matches!(f, FaceSurface::Plane { .. })), of(|f| matches!(f, FaceSurface::Cone { .. })));
+            assert_eq!((planes, cones, fitted.brep.faces.len()), (2, 1, 4), "upside down {upside_down}");
+            let body = solidcraft_kernel::solid_from_faces(&solid(&fitted.brep)).unwrap();
+            let volume = solidcraft_kernel::measure(&body).unwrap().volume;
+            assert!((volume - 19_472.13).abs() < 0.5, "upside down {upside_down}: {volume}");
+        }
+    }
+
     /// Two balls of radius 8 and 7 joined 8.5 apart are 3159.47 mm³ and share 421.95 mm³. Their
     /// surface is about 1100 mm², so facets within 0.05 mm of it account for some 55 mm³: the part
     /// they share is refused, and the balls are not.

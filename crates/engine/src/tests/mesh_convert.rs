@@ -2919,9 +2919,14 @@ fn a_stack_of_cones_0_70_0_converted_too_big_says_so_when_opened() {
 /// distances to the second and third circle give `c` 0.0559 and `S` 20.0270. Then `π ∫ r² du` from -5.0744 to
 /// 10.1106 is 18017.92 mm³, and the last row's frustum, `π h (R² + R r + r²) / 3` with `h` 2.086, is 1454.21:
 /// 19472.13 mm³. The true round has 19262.63.
+///
+/// (#36372) So the shaft, straight in the mesh, would come back bulging: that torus is widest at `c + S` = 20.0829, 0.6535
+/// past the shaft's radius and 0.672 past the middle of its facets. That is another shape, so it is refused either way
+/// up, and the mesh stays as it was. That no two cones are read is kept by
+/// `a_shaft_running_into_a_round_is_not_fitted_with_two_cones` in solidcraft-doc's `mesh_reconstruct`.
 #[cfg(feature = "mesh-convert")]
 #[test]
-fn reconstruct_leaves_a_shaft_running_into_a_round_without_two_cones() {
+fn reconstruct_refuses_to_bulge_a_shaft_that_runs_into_a_round() {
     let n = 64u32;
     let rings: [(f64, f64); 4] = [(0.0, 19.4294), (10.1488, 19.4294), (15.185, 17.3434), (17.271, 12.3072)];
     for upside_down in [false, true] {
@@ -2961,20 +2966,13 @@ fn reconstruct_leaves_a_shaft_running_into_a_round_without_two_cones() {
         let mut doc = Document::default();
         doc.add_feature(FeatureKind::MeshImport { file: "shaft.stl".into(), meshes: vec![mesh] }, Some("Imported mesh")).unwrap();
         let mut s = Session::new(doc);
-        run(&mut s, "mesh.convert", json!({"body": "Mesh", "method": "reconstruct", "tolerance": "0.05 mm"}));
-        assert_no_errors(&s);
-        {
-            let state = s.model.state();
-            let solid = &state.body("Mesh").unwrap().body;
-            assert!(!solid.is_mesh());
-            assert!(solid.validity().is_empty());
-            let measurement = solidcraft_kernel::measure(solid).unwrap();
-            let faces = &measurement.merged.face_types;
-            assert_eq!((faces.get("plane"), faces.get("cone"), faces.values().sum::<usize>()), (Some(&2), Some(&1), 4), "{faces:?}");
-        }
-        let got = volume(&mut s);
-        assert!((got - 19_472.13).abs() < 0.5, "upside down {upside_down}: {got}");
-        let notes: Vec<_> = s.model.results.iter().filter_map(|r| r.warning.clone()).collect();
-        assert!(notes.is_empty(), "{notes:?}");
+        let before = s.doc.to_json();
+        let params = json!({"body": "Mesh", "method": "reconstruct", "tolerance": "0.05 mm"});
+        let refused = s.execute("mesh.convert", &params).unwrap_err().to_string();
+        let far: f64 = refused.split(" mm off the mesh").next().and_then(|t| t.rsplit(' ').next()).and_then(|d| d.parse().ok()).expect(&refused);
+        assert!((0.65..0.68).contains(&far), "upside down {upside_down}: {refused}");
+        assert!(refused.contains("convert the mesh with the Standard method instead"), "{refused}");
+        assert_eq!(s.doc.to_json(), before, "upside down {upside_down}");
+        assert!(s.model.state().body("Mesh").unwrap().body.is_mesh());
     }
 }

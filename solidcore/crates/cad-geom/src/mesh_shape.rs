@@ -29,6 +29,11 @@ const FLAT_BEND: f64 = 0.1;
 /// The most facets at one corner that are compared with each other: more meet only at a cone's tip and in the middle of
 /// a flat end, where comparing each with each would cost their number squared.
 const MANY: usize = 64;
+/// Two sides of a round's row whose directions differ by this much at most, degrees, are its two ends.
+const ALONG: f64 = 10.0;
+/// A facet that runs this many times as far as another it meets at a corner alone is of another part of the shape, a
+/// wall beside a fillet's first row. Within one round a kernel's triangles are closer in size.
+const UNEVEN: f64 = 1.5;
 
 /// Corners closer than this part of the mesh's diagonal are one, as the fitter joins them: a file may write a
 /// shared corner once for each facet, with the last digits rounded apart.
@@ -306,7 +311,8 @@ struct Bends {
     /// How far a round may stand off each facet, by the mesh alone: 0 where the facet bends against no neighbour, or
     /// only by an edge of the part. Where two facets `h` wide bend by `b` along the side they share, the arc through them
     /// turns at most `2 b` in either, and stands at most `h / 2 * tan(b / 2)` off its middle; `h` is the narrower one's
-    /// ([`Bends::wide`]), since a wide plane running into a fillet is no part of its arc. Bends across a facet's sides
+    /// ([`Bends::wide`]), since a wide plane running into a fillet is no part of its arc. The wider one has what is left
+    /// of the bend ([`Bends::left`]) where the narrower turns on past its other side. Bends across a facet's sides
     /// add up (a sphere's facet has three). It is no less than the bends at its corners say ([`Bends::at_corners`]),
     /// and the halves of one flat piece have the larger of theirs: pinned by
     /// `a_ball_with_a_short_last_row_is_the_shape_of_its_mesh`.
@@ -375,6 +381,42 @@ impl Bends {
         over.flatten().fold(0.0, |wide: f64, i| wide.max(off(i)))
     }
 
+    /// The bend between two facets, in radians.
+    fn bend(&self, s: u32, t: u32) -> f64 {
+        let normals = self.facet(s).zip(self.facet(t));
+        normals.map_or(0.0, |((_, one), (_, other))| {
+            crate::det::atan2(one.cross(*other).len(), one.dot(*other))
+        })
+    }
+
+    /// The part of the bend between facet `f` and a wider one, over the side from `from` to `to`, that the wider one
+    /// turns by; none where `f` ends the round. An arc's facets turn as far as they are wide, and two of them bend by
+    /// half of what both turn. So `f`'s bend against the next one, on its far side, says how far `f` turns by itself:
+    /// where a shaft runs into a fillet in even rows, that is all of the bend, and the shaft is straight. Pinned by
+    /// `a_shaft_that_bulges_where_its_mesh_is_straight_is_found`.
+    fn left(&self, f: u32, from: u32, to: u32, wide: f64) -> Option<f64> {
+        let at = |i: u32| self.places.get(i as usize).copied();
+        let along = |x: u32, y: u32| Some(at(y)? - at(x)?);
+        let over = along(from, to)?;
+        let least = crate::det::cos(ALONG.to_radians());
+        let own = std::iter::once(f).chain(self.within_bend(f, FLAT_BEND));
+        let sides = own.filter_map(|t| self.facet(t).map(|&([a, b, c], _)| (t, [a, b, c])));
+        let sides = sides.flat_map(|(t, [a, b, c])| [(t, a, b), (t, b, c), (t, c, a)]);
+        let next = sides
+            .filter(|&(_, x, y)| (x, y) != (from, to) && (x, y) != (to, from))
+            .find_map(|(t, x, y)| {
+                let side = along(x, y)?;
+                let beside = side.dot(over).abs() >= least * side.len() * over.len();
+                let next = beside.then(|| self.beside(t, x, y)).flatten()?;
+                let bend = self.bend(f, next);
+                let round = bend > FLAT_BEND.to_radians() && bend <= SMOOTH_BEND.to_radians();
+                round.then(|| (bend, self.wide(next, x, y)))
+            });
+        let (bend, next) = next?;
+        let turns = bend * wide / (wide + next);
+        Some((self.bend(f, self.beside(f, from, to)?) - turns).max(0.0))
+    }
+
     /// What the bends of facet `t` against the facets it meets at a corner allow, the most any of them does. A kernel
     /// meshes a round with triangles of all shapes: two that span one step of it side by side may have a third between
     /// them, so each side turns but a part of the way, while the round stands off the longest side by the whole step.
@@ -408,8 +450,11 @@ impl Bends {
             // (the two bend about the line their planes meet in)
             let axis = normal.cross(other);
             let sin = axis.len();
-            let wide = runs(t, axis.cross(normal) / sin).min(runs(f, axis.cross(other) / sin));
-            Some(0.5 * wide * sin / (1.0 + cos))
+            let [own, its] = [
+                runs(t, axis.cross(normal) / sin),
+                runs(f, axis.cross(other) / sin),
+            ];
+            (own <= UNEVEN * its).then(|| 0.5 * own.min(its) * sin / (1.0 + cos))
         });
         stands.fold(0.0, f64::max)
     }
@@ -536,14 +581,20 @@ impl Bends {
                 if cos < smooth {
                     continue;
                 }
-                let wide = [s, t].map(|t| bends.wide(t, i, to));
-                let wide = wide.into_iter().fold(f64::INFINITY, f64::min);
+                let [one_wide, other_wide] = [s, t].map(|t| bends.wide(t, i, to));
                 // tan(b / 2) is sin b / (1 + cos b): from cos b alone, two facets in one plane would seem to bend by its
                 // rounding, some 1e-8
-                let stands = 0.5 * wide * one.cross(*other).len() / (1.0 + cos);
-                for t in [s, t] {
-                    if let Some(own) = chord.get_mut(t as usize) {
-                        *own += stands;
+                let half = one.cross(*other).len() / (1.0 + cos);
+                let both = 0.5 * one_wide.min(other_wide) * half;
+                for (t, own, f, its) in [(s, one_wide, t, other_wide), (t, other_wide, s, one_wide)]
+                {
+                    let left = (own > its).then(|| bends.left(f, i, to, its)).flatten();
+                    // twice what an arc that turns by `left` at its end stands off its chord, as `both` is twice it
+                    // where the two are as wide
+                    let stands =
+                        left.map_or(both, |left| both.min(own * crate::det::tan(left / 2.0)));
+                    if let Some(chord) = chord.get_mut(t as usize) {
+                        *chord += stands;
                     }
                 }
             }
@@ -1007,33 +1058,86 @@ mod tests {
         facets.map(turn).collect()
     }
 
+    /// (#36372) What differs by just over the tolerance is found, however much the facets there are allowed: the corners
+    /// of a mesh are on the part itself. Each of the three shapes above, its round 1.1 times the reach too large, and as
+    /// it is taken at 0.9 times.
+    fn is_held(off: impl Fn(f64) -> Option<Stray>, tolerance: f64) {
+        let reach = tolerance + CHORD * tolerance;
+        assert_eq!(off(0.9 * reach), None);
+        let over = off(1.1 * reach).unwrap();
+        assert!(
+            (over.distance - 1.1 * reach).abs() < 0.1 * reach,
+            "{over:?}"
+        );
+    }
+
+    /// (#36372) A straight shaft of 64 steps, radius 19.4294 and 10.1488 long, with its edge rounded in two rows of 45
+    /// degrees. Its first two rows also lie on a torus, by any three circles about one axis: `r = c + sqrt(S^2 - u^2)`
+    /// about the middle of the shaft with `c` 0.0559 and `S` 20.0270, which bulges `c + S - 19.4294` = 0.6535 mm past a
+    /// shaft that is straight, 0.6719 mm off the middles of its facets. The next row turns as far as the first, so the
+    /// first turns by all of its bend, and none is left for the shaft: the bulge is found at a wider tolerance too.
+    #[test]
+    fn a_shaft_that_bulges_where_its_mesh_is_straight_is_found() {
+        let source = turned(
+            &[
+                [0.0, 0.0],
+                [19.4294, 0.0],
+                [19.4294, 10.1488],
+                [17.3434, 15.185],
+                [12.3072, 17.271],
+                [0.0, 17.271],
+            ],
+            64,
+        );
+        let rows = (0..=60).map(|i| {
+            let z = 15.185 * f64::from(i) / 60.0;
+            let u = z - 5.0744;
+            [0.0559 + (20.0270f64 * 20.0270 - u * u).sqrt(), z]
+        });
+        let outline: Vec<_> = std::iter::once([0.0, 0.0])
+            .chain(rows)
+            .chain([[12.3072, 17.271], [0.0, 17.271]])
+            .collect();
+        let bulged = turned(&outline, 128);
+        for tolerance in [0.05, 0.1, 0.4] {
+            let off = stray(&source, &bulged, tolerance, &InTurn).unwrap();
+            let off = off.unwrap_or_else(|| panic!("taken at {tolerance}"));
+            assert!(
+                (off.distance - 0.672).abs() < 0.005,
+                "{off:?} at {tolerance}"
+            );
+        }
+    }
+
     /// (#36372) A ball cut by two planes, 24 steps round, rings at latitudes 45, 60 and 65.4 degrees. The ball stands
     /// 0.1723 mm off the middles of the wide row, whose halves lie in one plane; the half on the lower ring bends
     /// against the narrow row nowhere, and by its own sides alone would allow 0.1707.
     #[test]
     fn a_ball_with_a_short_last_row_is_the_shape_of_its_mesh() {
-        let ball = |latitudes: &[f64], sides: u32| {
+        let ball = |radius: f64, latitudes: &[f64], sides: u32| {
             let rings = latitudes.iter().map(|latitude| {
                 let (up, out) = latitude.to_radians().det_sin_cos();
-                [14.71 * out, 14.71 * up]
+                [radius * out, radius * up]
             });
             let rings: Vec<_> = rings.collect();
             let ends = [rings[rings.len() - 1][1], rings[0][1]].map(|z| [0.0, z]);
             turned(&[rings, ends.to_vec()].concat(), sides)
         };
-        let source = ball(&[45.0, 60.0, 65.4], 24);
+        let source = ball(14.71, &[45.0, 60.0, 65.4], 24);
         let rows: Vec<f64> = (0..=68).map(|i| 45.0 + 0.3 * f64::from(i)).collect();
-        let made = ball(&rows, 240);
-        let off = |made: &Mesh| stray(&source, made, 0.05, &InTurn).unwrap();
-        assert_eq!(off(&made), None);
-        // the same ball 0.4 mm up is another shape
-        let up = with(Mesh::default(), &made, Vec3::new(0.0, 0.0, 0.4));
-        assert!(off(&up).is_some_and(|stray| stray.distance > 0.2));
+        is_held(
+            |by| stray(&source, &ball(14.71 + by, &rows, 240), 0.05, &InTurn).unwrap(),
+            0.05,
+        );
+        assert_eq!(
+            stray(&source, &ball(14.71, &rows, 240), 0.05, &InTurn),
+            Ok(None)
+        );
     }
 
     /// (#36372) A pin of radius 7 in eight steps whose triangles are of all shapes, as a kernel meshes a round: each ring
     /// starts at another part of a step than the one below. The round stands 0.533 mm off the middle of a ring's side,
-    /// more than the bends over some facets' own sides allow; it is the shape of its mesh. Slid 1 mm sideways it is not.
+    /// more than the bends over some facets' own sides allow; it is the shape of its mesh.
     #[test]
     fn a_round_of_uneven_triangles_is_the_shape_of_its_mesh() {
         let rings = [(0.0, 0.0), (7.4, -0.57), (18.9, -0.95), (20.0, -1.57)];
@@ -1048,9 +1152,7 @@ mod tests {
         }
         let source = soup(&facets);
         assert_eq!(found(&source, &pin(7.0, 20.0, 256)), None);
-        let aside = Vec3::new(1.0, 0.0, 0.0);
-        let slid = with(Mesh::default(), &pin(7.0, 20.0, 256), aside);
-        assert!(found(&source, &slid).is_some_and(|stray| stray.distance > 0.9));
+        is_held(|by| found(&source, &pin(7.0 + by, 20.0, 256)), TOLERANCE);
     }
 
     /// (#36372, #39246) A three-sided nut whose flat ends are filled from the corners outside and the bore's inside in
@@ -1110,15 +1212,18 @@ mod tests {
             });
             at.collect()
         };
-        let [rim, over] = [0.0, 8.0].map(|z| ring(96, 4.0, z, 0.0));
-        let nut = solid(&[
-            wall(&rim, &over, true),
-            wall(&around(0.0), &around(8.0), false),
-            wall(&around(0.0), &rim, false),
-            wall(&around(8.0), &over, false),
-        ]);
+        let nut = |radius: f64| {
+            let [rim, over] = [0.0, 8.0].map(|z| ring(96, radius, z, 0.0));
+            solid(&[
+                wall(&rim, &over, true),
+                wall(&around(0.0), &around(8.0), false),
+                wall(&around(0.0), &rim, false),
+                wall(&around(8.0), &over, false),
+            ])
+        };
         let off = |made: &Mesh| stray(&source, made, 0.05, &InTurn).unwrap();
-        assert_eq!(off(&nut), None);
+        assert_eq!(off(&nut(4.0)), None);
+        is_held(|by| off(&nut(4.0 + by)), 0.05);
         let [below, above] = [0.0, 8.0].map(|z| [Vec3::new(0.0, 0.0, z)]);
         let filled = solid(&[
             Vec::new(),
