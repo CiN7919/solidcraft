@@ -24,6 +24,8 @@ pub const CHORD: f64 = 0.25;
 /// The sharpest bend between two facets still taken for one round's (degrees): the eight sides of the coarsest
 /// round a mesh is likely to hold bend 45.
 const SMOOTH_BEND: f64 = 50.0;
+/// Facets that bend by this much at most, degrees, lie in one plane: a file rounds their corners.
+const FLAT_BEND: f64 = 0.1;
 
 /// Corners closer than this part of the mesh's diagonal are one, as the fitter joins them: a file may write a
 /// shared corner once for each facet, with the last digits rounded apart.
@@ -278,8 +280,8 @@ fn flat_faces(made: &Mesh, pieces: &impl Pieces) -> Result<Vec<bool>, Stopped> {
     Ok(faces.into_iter().map(|(_, flat)| flat).collect())
 }
 
-/// A facet's corners by place, its unit normal and twice its area.
-type Facet = ([u32; 3], Vec3, f64);
+/// A facet's corners by place and its unit normal.
+type Facet = ([u32; 3], Vec3);
 
 /// The facets of a mesh, how they meet, and how far a round may stand off each.
 struct Bends {
@@ -291,9 +293,9 @@ struct Bends {
     ends: Vec<usize>,
     /// How far a round may stand off each facet, by the mesh alone: 0 where the facet bends against no neighbour, or
     /// only by an edge of the part. Where two facets `h` wide bend by `b` along the side they share, the arc through them
-    /// turns at most `2 b` in either, and stands at most `h / 2 * tan(b / 2)` off its middle; `h` is the narrower one's,
-    /// since a wide plane running into a fillet is no part of its arc. Bends across a facet's sides add up (a sphere's
-    /// facet has three).
+    /// turns at most `2 b` in either, and stands at most `h / 2 * tan(b / 2)` off its middle; `h` is the narrower one's
+    /// ([`Bends::wide`]), since a wide plane running into a fillet is no part of its arc. Bends across a facet's sides
+    /// add up (a sphere's facet has three).
     chord: Vec<f64>,
     /// Points closer than this are one ([`JOIN`]).
     join: f64,
@@ -309,6 +311,36 @@ impl Bends {
             .unwrap_or(&[])
     }
 
+    /// How far facet `t`, whose sides are sorted, runs from its side between the places `from` and `to`, with what lies
+    /// in its plane across its other two sides: a cone's wall is split into halves as wide as its two ends are, and the
+    /// round stands off both by what it stands off the wide end. Pinned by
+    /// `a_cone_of_few_sides_is_the_shape_of_its_round`.
+    fn wide(&self, places: &[Vec3], t: u32, from: u32, to: u32) -> f64 {
+        let facet = |t: u32| self.facets.get(t as usize).and_then(Option::as_ref);
+        let at = |i: u32| places.get(i as usize).copied();
+        let (Some(&([a, b, c], normal)), Some(start), Some(end)) = (facet(t), at(from), at(to))
+        else {
+            return 0.0;
+        };
+        let along = end - start;
+        let off = |i: u32| at(i).map_or(0.0, |p| along.cross(p - start).len() / along.len());
+        let beside = [(a, b), (b, c), (c, a)]
+            .into_iter()
+            .filter(|&(x, y)| (x, y) != (from, to) && (x, y) != (to, from));
+        let flat = crate::det::cos(FLAT_BEND.to_radians());
+        let over = beside.filter_map(|(x, y)| {
+            let own = self.at(x);
+            let first = own.partition_point(|&(end, _)| end < y);
+            let mut both = own.iter().skip(first).take_while(|&&(end, _)| end == y);
+            let &([a, b, c], other) = facet(both.find(|&&(_, f)| f != t)?.1)?;
+            (normal.dot(other) >= flat).then_some([a, b, c])
+        });
+        [a, b, c]
+            .into_iter()
+            .chain(over.flatten())
+            .fold(0.0, |wide: f64, i| wide.max(off(i)))
+    }
+
     /// Whether `p`, nearest facet `t` of `mesh` among those of rounds, stands over the facets as a round between their
     /// corners does: off each facet it is nearest to by `allowed` and that facet's chord at most. Past a side where the
     /// round ends, that holds it to the plane it ends at, on the far side from `t`: the arc of a rim lies in the plane of
@@ -317,15 +349,14 @@ impl Bends {
     fn hold(&self, mesh: &Mesh, t: u32, p: Vec3, allowed: f64) -> bool {
         let facet = |t: u32| self.facets.get(t as usize).and_then(Option::as_ref);
         let reach = |t: u32| allowed + self.chord.get(t as usize).copied().unwrap_or(0.0);
-        let (Some(&([a, b, c], normal, _)), Some(at)) = (facet(t), corners(mesh, t as usize))
-        else {
+        let (Some(&([a, b, c], normal)), Some(at)) = (facet(t), corners(mesh, t as usize)) else {
             return false;
         };
         let [pa, pb, pc] = at;
         let near = closest_on_triangle(p, pa, pb, pc);
         let by = p - near;
         let beside = |other: u32| {
-            facet(other).is_none_or(|(_, normal, _)| {
+            facet(other).is_none_or(|(_, normal)| {
                 // how far `t` runs from the other facet's plane, on the side it is on
                 let runs = at.iter().map(|&c| normal.dot(c - near));
                 let runs = runs.fold(0.0, |far: f64, d| if d.abs() > far.abs() { d } else { far });
@@ -360,7 +391,7 @@ impl Bends {
             let across = (pb - pa).cross(pc - pa);
             let area = across.len();
             let whole = area > 0.0 && a != b && b != c && a != c;
-            whole.then(|| ([a, b, c], across / area, area))
+            whole.then(|| ([a, b, c], across / area))
         })?;
         // a counting sort, whose passes can stop on their way
         let sides_of = |f: &Facet| {
@@ -398,14 +429,24 @@ impl Bends {
         let mut chord = vec![0.0; facets.len()];
         let mut start = 0;
         // (`next` is by now where each place's sides end)
-        for ((i, from), &end) in (0u32..).zip(&places).zip(&next) {
-            let Some(own) = sides.get_mut(start..end) else {
-                continue;
-            };
+        for &end in &next {
+            if let Some(own) = sides.get_mut(start..end) {
+                steps.take(own.len())?;
+                // the two of a shared side come to stand beside each other
+                own.sort_unstable();
+            }
             start = end;
+        }
+        let bends = Bends {
+            facets,
+            sides,
+            ends: next,
+            chord: Vec::new(),
+            join,
+        };
+        for i in 0..places.len() as u32 {
+            let own = bends.at(i);
             steps.take(own.len())?;
-            // the two of a shared side come to stand beside each other
-            own.sort_unstable();
             for pair in own.windows(2) {
                 let &[(to, s), (other, t)] = pair else {
                     continue;
@@ -414,18 +455,16 @@ impl Bends {
                 if to != other || to < i {
                     continue;
                 }
-                let facet = |t: u32| facets.get(t as usize).and_then(Option::as_ref);
-                let (Some((_, one, area)), Some((_, other, its))) = (facet(s), facet(t)) else {
-                    continue;
-                };
-                let Some(end) = places.get(to as usize) else {
+                let facet = |t: u32| bends.facets.get(t as usize).and_then(Option::as_ref);
+                let (Some((_, one)), Some((_, other))) = (facet(s), facet(t)) else {
                     continue;
                 };
                 let cos = one.dot(*other);
                 if cos < smooth {
                     continue;
                 }
-                let wide = area.min(*its) / from.dist(*end);
+                let wide = [s, t].map(|t| bends.wide(&places, t, i, to));
+                let wide = wide.into_iter().fold(f64::INFINITY, f64::min);
                 // tan(b / 2) is sin b / (1 + cos b): from cos b alone, two facets in one plane would seem to bend by its
                 // rounding, some 1e-8
                 let stands = 0.5 * wide * one.cross(*other).len() / (1.0 + cos);
@@ -436,13 +475,7 @@ impl Bends {
                 }
             }
         }
-        Ok(Bends {
-            facets,
-            sides,
-            ends: next,
-            chord,
-            join,
-        })
+        Ok(Bends { chord, ..bends })
     }
 }
 
