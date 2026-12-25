@@ -98,7 +98,7 @@ impl<'p, P: Pieces> Steps<'p, P> {
 /// Between a round and the facets that stand for it, a point may be as far off as those facets are chords of it.
 /// That holds for the points there alone, on either side: the middle of a facet, the round over it, and the strip a
 /// flat end has between the round's rim and the polygon the mesh has for it. It holds across the facets, not past
-/// where they end ([`Bends::hold`]): a round 1 mm longer than its mesh is 1 mm off. A corner of `source` is on the
+/// where they end ([`Bends::hold`]): a round longer than its mesh is off, by as far as its rim is from the facets. A corner of `source` is on the
 /// part itself, so none of it is allowed there.
 ///
 /// # Errors

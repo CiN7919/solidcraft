@@ -225,7 +225,10 @@ mod tests {
     /// (#36372) A coarse mesh's facets are chords of the curved face they came from: a pin of 8 or 12 sides rebuilt round
     /// stands up to 0.76 mm off them by design and is the mesh's shape, its flat ends with it. A pin 2 mm larger
     /// is not: it is off by more than the facets' own bends can say. Nor is one 0.05 mm longer: that allowance is for the
-    /// round's middle, not for the mesh's corners.
+    /// round beside its facets, not past where they end. The longer pin's rim is `s` out from the facet's end, `s` the
+    /// height of the arc over its chord, and 0.05 mm above it, so its farthest point is `hypot(s, 0.05)` from the mesh. The
+    /// points taken on the rim are 0.0447 rad apart at most with the middles of their chords between them, for a chord error
+    /// of 0.0025 mm, so the nearest one to the arc's middle loses no more than 0.0032 mm of that.
     #[test]
     fn a_coarse_meshs_own_chords_are_not_a_change_of_shape() {
         let up = Vec3::new(0.0, 0.0, 1.0);
@@ -237,7 +240,9 @@ mod tests {
             let larger = stray(&round(12.0, 20.0), &source, 0.01).unwrap().unwrap();
             assert!((larger.distance - 2.0 - sagitta).abs() < 1e-2, "{sides} sides: {} against {}", larger.distance, 2.0 + sagitta);
             let longer = stray(&round(10.0, 20.05), &source, 0.01).unwrap().unwrap();
-            assert!((longer.distance - 0.05).abs() < 1e-9, "{sides} sides: {}", longer.distance);
+            let rim = (sagitta * sagitta + 0.05 * 0.05).sqrt();
+            assert!((longer.at.z - 20.05).abs() < 1e-9, "{sides} sides: {:?}", longer.at);
+            assert!(longer.distance <= rim + 1e-9 && longer.distance >= rim - 0.0032, "{sides} sides: {} against {rim}", longer.distance);
         }
     }
 
