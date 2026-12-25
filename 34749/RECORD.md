@@ -40,6 +40,8 @@ Each issue's own script, plus the walls and directions its latest comments name,
 
 ## More pictures: the walls of the loft, the issue's file and the dome
 
+The scripts of these pictures: [`cases/examples2`](https://github.com/CiN7919/solidcraft/tree/pr-34749-media/34749/cases/examples2), [`cases/examples3`](https://github.com/CiN7919/solidcraft/tree/pr-34749-media/34749/cases/examples3).
+
 ### The loft at 5 mm
 
 Shelled with its round end open, then cut in half. `main` refuses the shell, so the cut shows the solid body:
@@ -187,10 +189,40 @@ The description holds the table of changes; this is the order in which each was 
 - Taking one branch traced twice as one curve: all 75.
 - Leaning the sections onto the foot's ends, and cutting in the section of the corner itself: found on the flat block, whose answer is known by hand; the dome builds without the lean.
 
-## Three early attempts that were dropped
+## More attempts that were dropped
 
 | Attempt | Why it was dropped |
 |---|---|
 | Keep or replace both offset edges together | No effect: the failing edges never pass through it |
 | Average the two copies' control points | 3 mm went from 0.0200 to 0.0100 mm, still not under the body's tolerance; 2.5 mm was untouched (40 and 43 poles) |
 | The same after refining the knots to a common basis | 2.5 mm then failed in the face-use merge |
+| Find the seams to join by counting an edge's uses (two expected) | Every edge of a solid has four uses, two per face, so no seam was ever found. It counts faces now, and a test pins it |
+| Bound the seam's middle curve against each face | It gives no bound on an offset face, so every wide seam was left as it was. It is bounded against the face's surface now |
+| Join a straight piece at a step down | It takes half the curve's parameter range, and the stitch cannot merge the edge's two copies |
+| Heal cusps on every shell | It would change bodies that need no change |
+| Pass the switch as one of SMLib's opt-in `UpstreamFixes` | Those are fixes of upstream defects; this is a choice of construction for one retry |
+| Refuse every edge that runs along the raised edge from their common end, in the tube's clearance check | The loft at 5 mm was refused again, because the neighbouring faces' own copies of the raised edge run along it. Such an edge now passes only where it is proved to lie on the raised edge |
+| Refuse a vertex's growth for every edge within reach that ends at no copy of that vertex | 36 of the 755 shells were refused again (the dome and the loft): the edge that got in the way ends at a vertex already lying on the one to be grown. Such an edge now counts as meeting it |
+| Let a tolerance grow no farther than 0.00064 mm, or than a trim lay off its edge before | The loft with both ends open was refused again at 4.15 and 4.35 mm: edges there came with a wider tolerance than the body's and need up to 0.00114 mm. An edge may now take up to 64 times the tolerance stored on it, never a working tolerance of the offset, once that is found clear. A gap of 0.01 mm or more never passes: the check refuses an edge that wide (`Test #59`) |
+| Take the crossing whose curve is bounded at both ends (the choice before 5f95483bd7) | It builds 4.15 and 4.2 mm with both ends open, but takes the wrong curve at the four walls of item 9 |
+| Take them as one where the middles between them, or the whole band, lie on both surfaces | Two real curves can have a third midway between them, or next to nothing between them (both found by CodeRabbit) |
+| Take no bridge through any offset whose base has a fitted net | `main`'s test of a coiled rounded square with a chamfered rim was refused. A chamfer's net is fitted too, but its offset is bounded from the chamfer's definition (#20432), so a blend evaluated by its definition is left out of the rule |
+| Allow a larger gap where a collapsed edge is closed to a point | It hides a real gap |
+| Take the 64-times threshold from the loop's working tolerance | That is ten times the edges' own: vertices covered gaps of millimetres, the merge asked for tolerances of up to 2 mm, and the 1, 3.8 and 4 mm walls and two pyramid tests failed |
+| Tell repeats apart by sampling their distance | A sampled match is no proof |
+
+## The proof of item 13, and the first try of item 3, counted
+
+The proof that two traces are one curve was counted over all 755 shells, with the old way of asking and the new one side by side in one program:
+
+| | Before | Now |
+|---|---:|---:|
+| Questions asked, each with the same answer | 1,895 | 1,895 |
+| Gaps between a trace and a surface worked out | 707,081 | 12,188 |
+| Pieces of traces halved for them | 22,666,220 | 509,114 |
+
+Every nearly tangent edge joined on the first try, with no second one, over the same 755 shells: 544 build in place of 548. The four lost ones have a wall of 0.25 mm (two of the loft, two of the issue's file). 186 shells get another volume, by at most 4.1e-7 of it.
+
+## Ten shells timed again after `main` got a second try of its own
+
+Since then `main` tries a refused shell once more with its curves drawn the other way (#36869), and that try now comes before this PR's own. Ten of these shells were timed again, the head before that change and the one after it in turn, three runs each: six take at most 8 % longer or less time than before, and four that only this PR builds take longer. These are the loft at 4.2 mm with both ends open (7.0 s, now 18.3 s), at 3.75 mm (11.2 s, now 16.3 s) and at 3.8 mm (5.8 s, now 8.5 s) with the round end open, and the issue's file at 3.5 mm (12.6 s, now 16.6 s). Taken before 6925a20f2f.
