@@ -12,7 +12,9 @@
 //!
 //! **How it is decided.** A point of S at depth `h` under E, with outward normal `n`, moves to the
 //! depth `h + d n·e` (`e` the outward normal of E, `d` the wall), and lies beyond E' where
-//! `h < d (1 - n·e)`. For a radius that runs straight between its corners, S is rolled out by balls
+//! `h < d (1 - n·e)`. That inequality is the wall only where the point is under E: a point on
+//! the outward side has `h < 0`, which satisfies it without the wall holding the piece. For a
+//! radius that runs straight between its corners, S is rolled out by balls
 //! whose contacts keep one angle to the round's direction: `n·e` is one number all over S and `h`
 //! is greatest on its edge with the zone or with R. On the zone, a ball of centre depth `c` and
 //! radius `r`, `h = c - r n·e`, and the rule reads `c < d + (r - d) n·e`, which is linear in `n·e`
@@ -325,12 +327,17 @@ fn corner(
 /// planes. A foot of radius 100 under a groove, both turned about its axis, was left out by the corner
 /// alone where 0.17 mm of its inset by 3.34 still bounds the cavity (#39522 review).
 ///
-/// Pinned by `a_corner_leaves_out_no_piece_that_its_normal_keeps`.
+/// A point on the plane's outward side has a negative depth, which would meet the rule for every
+/// wall though the wall does not hold the piece there: it is not beyond (#40697).
+///
+/// Pinned by `a_corner_leaves_out_no_piece_that_its_normal_keeps` and
+/// `a_shell_keeps_a_g2_round_a_joined_box_does_not_hold`.
 fn beyond(depth: f64, moves: [f64; 2], wall: f64, margin: f64) -> bool {
     // (a NaN is no proof)
-    moves
-        .into_iter()
-        .all(|along| depth + wall * along <= wall - margin)
+    depth >= -margin
+        && moves
+            .into_iter()
+            .all(|along| depth + wall * along <= wall - margin)
 }
 
 /// Whether the plane's offset by `wall` passes the offsets of the whole piece and of its zone, up
