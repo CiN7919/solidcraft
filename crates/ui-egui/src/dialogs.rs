@@ -9261,7 +9261,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
             // the header's press and release went to the workspace tracker as a click that
             // picked nothing, which would clear the drags' Undo steps when it settles
             crate::dialog_drag_undo::drop_click(&mut d);
-            crate::dialog_window::toggle(&mut app.dialog_window, d.opened);
+            crate::dialog_window::press_button(&mut app.dialog_window, d.opened);
         }
         if let Some(size) = &sized {
             size.apply(ctx, resize, host.panel.width, host.panel.last_body_height(ctx), vp);

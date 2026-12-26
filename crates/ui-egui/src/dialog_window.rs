@@ -147,7 +147,7 @@ pub(crate) fn flip(window: &mut DialogWindow, opened: u64) {
 /// The header's button: the dialog opened as `opened` moves out, or docks. Docking drops what waits
 /// in the window, so it comes after the keys pressed before it, as the system's close button does
 /// (#34244 review).
-pub(crate) fn toggle(window: &mut DialogWindow, opened: u64) {
+pub(crate) fn press_button(window: &mut DialogWindow, opened: u64) {
     if window.popped == Some(opened) && answers_wait(window) {
         window.dock_later = true;
     } else {
@@ -1041,7 +1041,7 @@ mod tests {
         let (save, escape) = (press(egui::Key::S, egui::Modifiers::COMMAND), press(egui::Key::Escape, egui::Modifiers::NONE));
         let (ctx, chords) = (host(), Chords::default());
         let mut window = DialogWindow::default();
-        let mut pass = |window: &mut DialogWindow, events: &[egui::Event]| in_window(&ctx, events, &chords, window, |_| ((), None)).1.escape;
+        let pass = |window: &mut DialogWindow, events: &[egui::Event]| in_window(&ctx, events, &chords, window, |_| ((), None)).1.escape;
         assert!(pass(&mut window, std::slice::from_ref(&escape)), "nothing waits");
         assert!(!pass(&mut window, &[save, escape]), "Save comes first");
         assert_eq!((window.keys_out.len(), window.escape_later), (1, true));
@@ -1073,16 +1073,16 @@ mod tests {
         let ctx = host();
         for header in [true, false] {
             let mut window = DialogWindow::default();
-            toggle(&mut window, 3);
+            press_button(&mut window, 3);
             window.keys_out.push("F9".into());
             assert_eq!(answer(&mut window, Action::Ok), Action::None, "the click waits for the key");
             let mut info = egui::ViewportInfo::default();
             if header {
-                toggle(&mut window, 3);
+                press_button(&mut window, 3);
             } else {
                 info.events.push(egui::ViewportEvent::Close);
             }
-            let mut pass = |window: &mut DialogWindow, info| {
+            let pass = |window: &mut DialogWindow, info| {
                 in_window_with(&ctx, (&[], info), |_| {}, &Chords::default(), window, |_| ((), None));
             };
             pass(&mut window, info);
@@ -1095,8 +1095,8 @@ mod tests {
             assert_eq!((window.popped, window.dock_later), (None, false), "header: {header}");
         }
         let mut window = DialogWindow::default();
-        toggle(&mut window, 3);
-        toggle(&mut window, 3);
+        press_button(&mut window, 3);
+        press_button(&mut window, 3);
         assert_eq!(window.popped, None, "with nothing waiting it docks at once");
     }
 
