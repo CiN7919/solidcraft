@@ -336,7 +336,7 @@ fn owners<P: Ord>(
     })?;
     settle(&mut owner, &facets, exact)?;
     settle(&mut owner, &facets, |f| f.map(|i| at(i).map(&place)))?;
-    Some(owner.split_off(left.len()))
+    Some(owner.into_iter().skip(left.len()).collect())
 }
 
 /// Gives every piece of `facets` without an `owner` the one shell it meets, facets that have a key of
