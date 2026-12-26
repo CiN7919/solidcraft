@@ -938,7 +938,10 @@ pub(crate) fn rail_points(
             for (k, (a, p)) in anchors.iter().zip(points).enumerate() {
                 let Some(v) = mine.get(k).copied().flatten() else { continue };
                 let within = if exact { a.reach } else { a.reach.max(PATH_CHORD) };
-                let rail = at.iter().enumerate().any(|(j, w)| j != i && w.get(k) == Some(&Some(v)) && !(exact && w == mine));
+                let rail = at
+                    .iter()
+                    .enumerate()
+                    .any(|(j, w)| j != i && w.get(k) == Some(&Some(v)) && !(exact && w == mine && mine.iter().all(Option::is_some)));
                 let connector = connectors.iter().any(|c| {
                     held(k, c, within) == Some(v) && !(exact && mine.iter().enumerate().all(|(s, v)| v.is_some() && held(s, c, within) == *v))
                 });
