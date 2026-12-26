@@ -181,6 +181,8 @@ pub struct AppExit {
     pid: u32,
     name: String,
     path: String,
+    /// The answer of the send: an exit with an error replaces the status line that named the file's threads.
+    sent: Value,
     /// When to stop looking.
     until: web_time::Instant,
 }
@@ -451,8 +453,7 @@ fn begin_wait(app: &mut SolveApp, params: Value, result: &Value) {
     let spec = params["slicer"].as_str().unwrap_or_default().to_string();
     let Some(slicer) = slicers::resolve(&spec) else {
         // Started, but it can't be found again to be sent the file: say so rather than go quiet.
-        app.set_localized_status(tr!("ui.slicer_lost", slicer = &name, path = &path), true);
-        return;
+        return not_opened(app, &tr!("ui.slicer_lost", slicer = &name, path = &path), result);
     };
     // Same reading as `slicers::wait_for_ready`: when `busctl` is missing or fails, send; when it is
     // only slow, keep waiting.
@@ -492,7 +493,7 @@ pub fn tick_wait(app: &mut SolveApp, ctx: &egui::Context) {
         }
         report(app, &result);
     } else {
-        app.set_localized_status(tr!("ui.slicer_no_response", slicer = &wait.slicer.name, path = &path), true);
+        not_opened(app, &tr!("ui.slicer_no_response", slicer = &wait.slicer.name, path = &path), &wait.result);
     }
 }
 
@@ -1198,11 +1199,16 @@ fn thread_line(warning: &str) -> String {
     }
 }
 
-/// The status line for a file whose slicer or app would not start, because of `error`. The file is there to be
-/// opened by hand, so its threads are named, and one that went in otherwise than asked for must not go unread.
+/// The status line for a file whose slicer or app would not start, because of `error`.
 fn not_started(app: &mut SolveApp, error: &str, result: &Value) {
+    not_opened(app, &crate::i18n::tr_diagnostic(error), result);
+}
+
+/// The status line for a file that no program has open, `said` (in the user's language) naming why. The file is there to
+/// be opened by hand, so its threads are named, and one that went in otherwise than asked for must not go unread.
+fn not_opened(app: &mut SolveApp, said: &str, result: &Value) {
     let (threads, unread) = thread_lines(result);
-    let line = format!("{}{threads}", crate::i18n::tr_diagnostic(error));
+    let line = format!("{said}{threads}");
     if unread { app.set_localized_status_sticky(line) } else { app.set_localized_status(line, true) }
 }
 
@@ -1459,7 +1465,7 @@ fn send_to_app(app: &mut SolveApp, params: Value) {
     if let Some(pid) = started {
         let name = result.get("app").and_then(Value::as_str).unwrap_or_default().to_string();
         let path = result.get("path").and_then(Value::as_str).unwrap_or_default().to_string();
-        app.app_exit = Some(AppExit { pid, name, path, until: web_time::Instant::now() + EXIT_WINDOW });
+        app.app_exit = Some(AppExit { pid, name, path, sent: result, until: web_time::Instant::now() + EXIT_WINDOW });
     }
 }
 
@@ -1498,15 +1504,21 @@ fn report_app(app: &mut SolveApp, result: &Value) {
     }
 }
 
+/// The status line when the app that was started has ended: only an end with an error is said.
+fn app_ended(app: &mut SolveApp, started: &AppExit, exit: apps::Exit) {
+    if let Some(problem) = exit.problem(&started.name, &started.path) {
+        let _language = solidcraft_ui_text::scope(&app.preferences.language);
+        not_started(app, &problem, &started.sent);
+    }
+}
+
 /// Per frame: look for the exit of the app just started. One that ended with an error is said in
 /// the status line; one still running after a few seconds is left alone.
 pub fn tick_app_exit(app: &mut SolveApp, ctx: &egui::Context) {
     let Some(pid) = app.app_exit.as_ref().map(|w| w.pid) else { return };
     if let Some(exit) = apps::take_exit(pid) {
-        if let Some(w) = app.app_exit.take()
-            && let Some(problem) = exit.problem(&w.name, &w.path)
-        {
-            app.set_status(problem, true);
+        if let Some(w) = app.app_exit.take() {
+            app_ended(app, &w, exit);
         }
         return;
     }
@@ -2649,6 +2661,40 @@ mod tests {
             assert!(h.app.status_sticky_at.is_some(), "{key}: it must not go unread");
             say(&mut h.app, &json!({"path": "/tmp/out.3mf", key: "it did not start", "modelled_threads": 4}));
             assert!(h.app.status_sticky_at.is_none(), "{key}: every thread went in as asked for");
+        }
+    }
+
+    /// What takes the place of the line that named the threads names them again: a slicer that was started and cannot be
+    /// found, one that never got ready, and an app that ended with an error just after its start. The file is saved in all
+    /// three, and whoever opens it by hand has to know of a thread without its clearance.
+    #[test]
+    fn a_program_that_fails_after_its_start_leaves_the_threads_named() {
+        let mut h = crate::scenario::Harness::new();
+        let sent = |warnings: Value| json!({"starting": "Ghost Slicer", "path": "/tmp/part.3mf", "modelled_threads": 2, "warnings": warnings});
+        let own_size = "Taper is written at its own size, without the clearance: it seals along its taper";
+        type Fail = fn(&mut crate::scenario::Harness, &Value);
+        let lost: Fail = |h, sent| begin_wait(&mut h.app, json!({"slicer": "no such slicer anywhere"}), sent);
+        let never_ready: Fail = |h, sent| {
+            let (say, done) = std::sync::mpsc::channel();
+            say.send(false).unwrap();
+            let slicer = slicers::Slicer { id: "ghost".into(), name: "Ghost Slicer".into(), command: vec![], icon: None, prusa_major: None };
+            h.app.slicer_wait = Some(SlicerWait { done, slicer, result: sent.clone() });
+            tick_wait(&mut h.app, &egui::Context::default());
+            assert!(h.app.slicer_wait.is_none());
+        };
+        let ended: Fail = |h, sent| {
+            let (name, path) = ("Ghost Slicer".to_string(), "/tmp/part.3mf".to_string());
+            let started = AppExit { pid: 0, name, path, sent: sent.clone(), until: web_time::Instant::now() };
+            app_ended(&mut h.app, &started, apps::Exit { code: Some(3) });
+        };
+        for (what, fail) in [("lost", lost), ("never ready", never_ready), ("ended with an error", ended)] {
+            fail(&mut h, &sent(json!([own_size])));
+            let (status, _, error) = h.app.status.clone().unwrap();
+            assert!(error && status.contains("Ghost Slicer") && status.contains("/tmp/part.3mf"), "{what}: {status}");
+            assert!(status.ends_with(&format!("modeled for the file: 2\n{own_size}")), "{what}: {status}");
+            assert!(h.app.status_sticky_at.is_some(), "{what}: it must not go unread");
+            fail(&mut h, &sent(json!([])));
+            assert!(h.app.status_sticky_at.is_none(), "{what}: every thread went in as asked for");
         }
     }
 
