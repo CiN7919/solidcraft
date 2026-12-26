@@ -2702,6 +2702,7 @@ mod tests {
     /// about something else stays as it is.
     #[test]
     fn a_thread_warning_is_said_in_the_language_of_the_window() {
+        crate::i18n::install();
         let reply = json!({"modelled_threads": 1, "warnings": [
             "Rod: face 2 is narrow",
             "My rod is written at its own size, without the clearance: modelling it failed (no room)",
