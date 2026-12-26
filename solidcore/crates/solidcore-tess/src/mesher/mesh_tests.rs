@@ -3014,7 +3014,7 @@ fn an_edge_that_bows_into_the_box_is_held_to_its_tolerance() {
     let points = vec![[0.0; 3], [-7.0 / 3.0, 0.01 / 3.0, 0.0], [10.0 / 3.0, 0.02 / 3.0, 0.0], [1.0, 0.01, 0.0]];
     b.edges[edge].curve = brep::Curve::Spline { knots: vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0], points };
     b.edges[edge].interval = [0.0, 1.0];
-    let [from, to] = b.edges[edge].vertices;
+    let [from, to] = b.edges[edge].vertices.map(|v| v as usize);
     (b.vertices[from].point, b.vertices[to].point) = ([0.0; 3], [1.0, 0.01, 0.0]);
     let sampled = |x: f64| {
         let within = cad_geom::Aabb3 { min: P::new(x - 0.02, -0.02, -0.02), max: P::new(x + 0.02, 0.02, 0.02) };
