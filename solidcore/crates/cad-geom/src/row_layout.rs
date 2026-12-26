@@ -84,7 +84,8 @@ pub fn on_the_bed(boxes: &[Aabb3], gap: f64) -> Option<Vec<Vec3>> {
     let sizes: Vec<Vec2> = boxes.iter().map(footprint).collect();
     let layout = rows(&sizes, gap)?;
     let to = boxes.iter().zip(layout.centres).map(|(b, at)| {
-        let (x, y) = (0.5 * (b.min.x + b.max.x), 0.5 * (b.min.y + b.max.y));
+        // each end halved first: the sum of two very large ends is past the largest number
+        let (x, y) = (0.5 * b.min.x + 0.5 * b.max.x, 0.5 * b.min.y + 0.5 * b.max.y);
         Vec3::new(at.x - x, at.y - y, -b.min.z)
     });
     Some(to.collect())
@@ -196,6 +197,16 @@ mod tests {
             assert_eq!(one(Vec3::new(0.0, 0.0, z), far), None, "from z = {z}");
         }
         assert_eq!(one(o, Vec3::new(1.0, 1.0, f64::NAN)), None);
+        // the sum of the ends is past the largest number here; their middle is not
+        let huge = on_the_bed(
+            &[Aabb3 {
+                min: Vec3::new(9e307, 0.0, 0.0),
+                max: Vec3::new(1e308, 1.0, 1.0),
+            }],
+            5.0,
+        );
+        let by = huge.expect("a box with finite ends")[0];
+        assert!((by.x / -9.5e307 - 1.0).abs() < 1e-12, "{by:?}");
     }
 
     /// Four equal squares go two by two: a 2 x 2 square of 10 mm boxes and one 5 mm gap is

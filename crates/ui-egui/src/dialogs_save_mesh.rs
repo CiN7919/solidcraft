@@ -1065,7 +1065,7 @@ pub fn run(app: &mut SolveApp, k: &SaveMesh, inputs: &[SelInput]) -> Result<(), 
     if !app.policy.locks("save_mesh_quality") {
         app.preferences.save_mesh_quality = QUALITIES.get(k.quality).map_or("standard", |q| q.1).into();
     }
-    app.preferences.save_mesh_side_by_side = k.side_by_side;
+    crate::prefs::remember_send_choice(app, |p| p.save_mesh_side_by_side = k.side_by_side);
     app.preferences.save_mesh_flat_faces = FLAT_FACES.get(k.flat_faces).map_or("shaped", |f| f.1).into();
     // The file dialog answers later; the dialog closes meanwhile, as for every export.
     app.pick_save(&format!("{name}.{ext}"), &[ext], move |app, path| {
@@ -1515,6 +1515,26 @@ mod tests {
         h.app.start("file.save_mesh");
         let Some(Kind::SaveMesh(k)) = h.app.dialog.as_ref().map(|d| d.kind.clone()) else { panic!("no window") };
         assert!(k.side_by_side, "remembered for the next file");
+    }
+
+    /// (#36380 review) The choice of a file saved while Preferences is open is still there after its Cancel,
+    /// which puts back what the window opened with.
+    #[test]
+    fn cancel_in_preferences_keeps_the_layout_a_save_chose() {
+        crate::i18n::install();
+        let mut h = crate::scenario::Harness::new();
+        h.app.run("solid.box", json!({"length": 2, "width": 3, "height": 4, "body_name": "Base"})).unwrap();
+        let Some((Kind::SaveMesh(mut k), mut inputs)) = start(&h.app, "file.save_mesh") else { panic!("Save As Mesh did not open") };
+        assert!(!k.side_by_side, "off by default");
+        inputs[0].items = body_picks(&h.app, false);
+        k.side_by_side = true;
+        h.call("ui.prefs", json!({"open": "Layout"}));
+        h.frames(2);
+        h.app.services.pick_save = Some(Box::new(|_, _| Box::pin(std::future::ready(None))));
+        run(&mut h.app, &k, &inputs).unwrap();
+        h.call("ui.prefs", json!({"button": "cancel"}));
+        assert!(!h.app.prefs_window.shell.open, "Cancel closed Preferences");
+        assert!(h.app.preferences.save_mesh_side_by_side, "Cancel keeps the save's choice");
     }
 
     /// Flat faces: Compact saves each flat face from its outline alone, so a 2 × 3 × 4 box is its 12
