@@ -12,13 +12,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use solidcore_faceted::mesh_reduce::volume::Volume;
+use solidcore_kernel::Result;
 use solidcore_kernel::kernel::Kernel;
 use solidcore_kernel::math::Vec3;
-use solidcore_kernel::Result;
 
-use super::faceted::{check_crossings, winding, ShellBox};
+use super::faceted::{ShellBox, check_crossings, winding};
 use super::geometry::normalize;
-use super::{invalid, mesh_size, ReconstructionError, TriMesh};
+use super::{ReconstructionError, TriMesh, invalid, mesh_size};
 
 /// Where a mesh is not closed as written, corners this share of its diagonal apart are one, as the
 /// fitter joins them (untessellator's `weld`): what it reads as one body is one part here too.
