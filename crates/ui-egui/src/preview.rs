@@ -972,8 +972,7 @@ impl PreviewState {
         };
         // Not a size named only because the blend stays on its faces there: a larger one may build
         // (#36093), so a drag does not stop at it.
-        let error = error.filter(|e| solidcraft_engine::kernel::stays_on_its_faces_at(e).is_none());
-        if let (Some(setup), Some(fit)) = (setup, error.and_then(solidcraft_engine::kernel::named_blend_fit)) {
+        if let (Some(setup), Some(fit)) = (setup, error.and_then(solidcraft_engine::kernel::largest_blend_fit)) {
             self.fit = Some((setup, fit));
         }
     }

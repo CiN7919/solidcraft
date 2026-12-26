@@ -61,6 +61,11 @@ fn a_failure_given_a_size_is_known_by_the_refusal_s_own_reason() {
         assert!(refused(Some(why)).is_a_failure_given_a_size(), "{why:?}");
         assert!(why.sized_on_its_faces(), "{why:?}");
         assert_eq!(
+            refused(Some(why)).remedy(),
+            Some(crate::error::Remedy::Resize { fit: None }),
+            "no bound: {why:?}"
+        );
+        assert_eq!(
             side_face_across_seam(&refused(Some(why))),
             why == R::PastFacesEndNotBuilt,
             "{why:?}"

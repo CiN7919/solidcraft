@@ -8,7 +8,7 @@
 use cad_refusals::{DatumRefusal, DomeRefusal};
 
 use crate::BackendError;
-use crate::fit::{BlendFit, largest_fit_note, named_blend_fit, named_fit, names_largest_fit, trimmed_mm};
+use crate::fit::{BlendFit, largest_blend_fit, largest_fit_note, leading_fit, names_largest_fit, trimmed_mm};
 use crate::refusals::{CallError, HealFailure, LipRefusal, RepairRefusal};
 
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
@@ -208,18 +208,21 @@ impl KernelError {
         matches!(self, KernelError::Wrapper { error, .. } if error.operation_failed)
     }
 
-    /// The largest fitting size in mm named by a [`KernelError::TooLarge`] refusal, if any.
+    /// The largest fitting size in mm named by a [`KernelError::TooLarge`] refusal, if any. A size at
+    /// which the blend only stays on its faces is not one: larger ones may build
+    /// ([`crate::fit::stays_on_its_faces_at`]).
     pub fn largest_fit(&self) -> Option<f64> {
         match self {
-            KernelError::TooLarge(why) => named_fit(why),
+            KernelError::TooLarge(why) => leading_fit(why),
             _ => None,
         }
     }
 
-    /// The typed largest fitting size named by a [`KernelError::TooLarge`] refusal, if any.
+    /// The typed largest fitting size named by a [`KernelError::TooLarge`] refusal, if any
+    /// ([`Self::largest_fit`]).
     pub fn blend_fit(&self) -> Option<BlendFit> {
         match self {
-            KernelError::TooLarge(why) => named_blend_fit(why),
+            KernelError::TooLarge(why) => largest_blend_fit(why),
             _ => None,
         }
     }
@@ -235,7 +238,7 @@ impl From<KernelError> for BackendError {
             // The same words the record check gave before this had its own variant.
             KernelError::CoordinateCeiling => BackendError::Invalid(solidcore_record::brep::Invalid(BREP_COORDINATE_CEILING).to_string()),
             KernelError::TooLarge(why) => {
-                let largest = named_fit(&why);
+                let largest = leading_fit(&why);
                 BackendError::TooLarge { why, largest }
             }
             KernelError::Internal(m) => BackendError::Internal(m),
@@ -348,6 +351,18 @@ mod tests {
         assert_eq!(cut.failed_and("; hint"), KernelError::GrazingCut { detail: "Bad CurveCusp; hint".into(), target_id: 11, face: 2 });
         let sized = KernelError::TooLarge(format!("the round leaves the face; {}", largest_fit_note("radius", 3.0)));
         assert_eq!((sized.largest_fit(), sized.blend_fit()), (Some(3.0), Some(BlendFit::Radius(3.0))));
+    }
+
+    /// #36093 review: a size at which the blend only stays on its faces is not read as the largest
+    /// that fits, here or across the interface, and its words come back whole.
+    #[test]
+    fn a_size_that_stays_on_its_faces_is_not_the_largest_that_fits() {
+        let note = crate::fit::on_its_faces(crate::fit::built_fit_note("radius", 0.29));
+        let stays = KernelError::TooLarge(format!("the round runs past its faces; {note}"));
+        assert_eq!((stays.largest_fit(), stays.blend_fit()), (None, None));
+        let sent = BackendError::from(stays.clone());
+        assert!(matches!(&sent, BackendError::TooLarge { largest: None, .. }), "{sent:?}");
+        assert_eq!(KernelError::from(sent), stays);
     }
 
     /// The way to the interface's kinds and back keeps the words a user reads.

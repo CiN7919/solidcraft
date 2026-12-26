@@ -677,7 +677,7 @@ pub(crate) fn or_refused<T>(e: KernelError, instead: impl FnOnce() -> Result<Opt
     match instead() {
         Ok(Some(built)) => Ok(built),
         _ if cancelled() => Err(crate::watch::cancelled_error("blend")),
-        Err(KernelError::Failed(_)) if matches!(&e, KernelError::TooLarge(_)) && e.largest_fit().is_some() => {
+        Err(KernelError::Failed(_)) if matches!(&e, KernelError::TooLarge(why) if named_fit(why).is_some()) => {
             // The size is not the last word where the fallback failed without the proofs: with
             // them it can build, so the evaluation must still run the blend again (#39163).
             if crate::rigor::rigor() == crate::rigor::Rigor::Fast {

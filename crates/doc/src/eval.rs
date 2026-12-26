@@ -1703,16 +1703,29 @@ fn check_feature_body(body: &Body) -> kernel::Result<()> {
 /// confirmed sent ladders the wrong way: it could name a size that is itself refused. Where
 /// nothing tried builds and the smallest size failed as an operation, no size was shown to be
 /// the cause: the refusal is that failure ([`no_size_builds`]).
-fn with_largest_fit(
+///
+/// The size at which the blend stays on its faces, where the refusal says that it builds
+/// ([`kernel::builds_on_its_faces_at`]), does not lead the search, which can end without having tried
+/// it: it is tried then (`at`), and the refusal that names it stands where it builds (#36093 review).
+fn with_largest_fit<T>(
     why: String,
     size: &str,
     search: impl FnOnce() -> std::result::Result<kernel::FitSearch, kernel::KernelError>,
+    at: impl FnOnce(f64) -> std::result::Result<T, kernel::KernelError>,
 ) -> kernel::KernelError {
     if EVAL_VALIDATION.get() == kernel::Validation::Off {
         kernel::not_recordable();
         return kernel::KernelError::TooLarge(without_unusable_fit(&why, f64::INFINITY));
     }
-    match search() {
+    let found = search();
+    if let (Ok(kernel::FitSearch { found: None, .. }), Some(on_its_faces)) = (&found, kernel::builds_on_its_faces_at(&why)) {
+        match at(on_its_faces) {
+            Ok(_) => return kernel::KernelError::TooLarge(why),
+            Err(e) if kernel::watch::cancelled() => return e,
+            Err(e) => log::debug!("the {size} at which the blend stays on its faces: {e}"),
+        }
+    }
+    match found {
         Ok(kernel::FitSearch { found: Some((largest, _)), .. }) if kernel::names_largest_fit(&why) => {
             kernel::KernelError::TooLarge(kernel::with_fit_note(&why, size, largest))
         }
@@ -5039,9 +5052,10 @@ impl FeatureResult {
         self.fingerprint = fingerprint;
     }
 
-    /// The largest fitting size reported by a blend refusal on this feature, if any.
+    /// The largest fitting size reported by a blend refusal on this feature, if any. None where the
+    /// refusal only names a size at which the blend stays on its faces: larger ones may build.
     pub fn largest_fit(&self) -> Option<kernel::BlendFit> {
-        self.error.as_deref().and_then(kernel::named_blend_fit)
+        self.error.as_deref().and_then(kernel::largest_blend_fit)
     }
 }
 
@@ -15554,18 +15568,61 @@ mod largest_fit_tests {
 
     const WHY: &str = "the fillet is larger than the faces beside its edges allow; the largest radius that fits is 1.6 mm";
 
+    /// A refusal that names no size at which the blend stays on its faces has none to try.
+    fn untried(at: f64) -> std::result::Result<(), kernel::KernelError> {
+        panic!("{at} was tried")
+    }
+
+    /// #36093 review: a refusal that says the chamfer builds at the distance at which it stays on its
+    /// faces keeps it where the search ends on nothing, and no longer says that no size tried builds.
+    /// It is kept only where it builds: refused there, the refusal says what the search met. A search
+    /// that built a size names that one.
+    #[test]
+    fn a_distance_that_builds_on_its_faces_outlasts_a_search_that_found_none() {
+        let why = "the chamfer runs past its faces; it builds at a distance of 0.29 mm, where it stays on its faces; a larger one may build too";
+        let refused = || kernel::KernelError::Failed("the trim leaks".into());
+        let said = |search: kernel::FitSearch, builds: bool| {
+            let mut tried = None;
+            let e = with_largest_fit(
+                why.into(),
+                "distance",
+                || Ok(search),
+                |at| {
+                    tried = Some(at);
+                    if builds { Ok(()) } else { Err(refused()) }
+                },
+            );
+            (e, tried)
+        };
+        let none = |smallest| kernel::FitSearch { found: None, smallest_refused: Some((0.001, smallest)), tried: 22 };
+        for smallest in [refused(), kernel::KernelError::TooLarge("the trim leaks".into())] {
+            assert_eq!(said(none(smallest), true), (kernel::KernelError::TooLarge(why.into()), Some(0.29)));
+        }
+        let (e, tried) = said(none(kernel::KernelError::TooLarge("the trim leaks".into())), false);
+        assert_eq!(tried, Some(0.29));
+        assert!(kernel::named_fit(&e.to_string()).is_none(), "{e}");
+        assert!(e.to_string().contains("none of the 22 sizes tried builds"), "{e}");
+        let larger = kernel::FitSearch {
+            found: Some((3.68, kernel::box_solid(Vec3::ZERO, Vec3::new(1.0, 1.0, 1.0)).unwrap())),
+            smallest_refused: None,
+            tried: 9,
+        };
+        let (e, tried) = said(larger, true);
+        assert_eq!((kernel::named_fit(&e.to_string()), tried), (Some(3.68), None), "{e}");
+    }
+
     /// Nothing smaller builds: the unverified estimate is gone, and the message says what the
     /// smallest candidate met.
     #[test]
     fn a_size_nothing_built_is_not_named() {
-        let e = with_largest_fit(WHY.into(), "radius", || {
+        let search = || {
             Ok(kernel::FitSearch {
                 found: None,
                 smallest_refused: Some((0.001, kernel::KernelError::TooLarge("the trim leaks; the largest radius that fits is 0.0004 mm".into()))),
                 tried: 14,
             })
-        })
-        .to_string();
+        };
+        let e = with_largest_fit(WHY.into(), "radius", search, untried).to_string();
         assert!(!e.contains("that fits is"), "{e}");
         assert!(!e.contains("no smaller"), "{e}");
         assert!(e.contains("none of the 14 sizes tried builds (the smallest, 0.001 mm: "), "{e}");
@@ -15577,9 +15634,9 @@ mod largest_fit_tests {
     #[test]
     fn a_failure_at_every_size_tried_is_that_failure_not_too_large() {
         let failure = "the blend failed (status 1001): Fillet Surface Computation Failure";
-        let e = with_largest_fit(WHY.into(), "distance", || {
-            Ok(kernel::FitSearch { found: None, smallest_refused: Some((0.0001, kernel::KernelError::Failed(failure.into()))), tried: 18 })
-        });
+        let search =
+            || Ok(kernel::FitSearch { found: None, smallest_refused: Some((0.0001, kernel::KernelError::Failed(failure.into()))), tried: 18 });
+        let e = with_largest_fit(WHY.into(), "distance", search, untried);
         assert_eq!(e, kernel::KernelError::Failed(format!("no distance tried builds (18 tried, down to 0.0001 mm): {failure}")));
     }
 
@@ -15587,7 +15644,7 @@ mod largest_fit_tests {
     /// estimate.
     #[test]
     fn a_search_stopped_by_another_failure_says_it() {
-        let e = with_largest_fit(WHY.into(), "radius", || Err(kernel::KernelError::Failed("the corner".into()))).to_string();
+        let e = with_largest_fit(WHY.into(), "radius", || Err(kernel::KernelError::Failed("the corner".into())), untried).to_string();
         assert!(!e.contains("that fits is"), "{e}");
         assert!(e.contains("a smaller radius fails otherwise: "), "{e}");
     }
@@ -15605,7 +15662,7 @@ mod largest_fit_tests {
             fn progress(&self, _: &'static str, _: usize, _: usize) {}
         }
         let stop = || kernel::KernelError::Failed("the search cancelled".into());
-        let both = || (with_largest_fit(WHY.into(), "radius", || Err(stop())), search_or_cancel(Err(stop())).map(|found| found.is_some()));
+        let both = || (with_largest_fit(WHY.into(), "radius", || Err(stop()), untried), search_or_cancel(Err(stop())).map(|found| found.is_some()));
         let (refused, failed) = both();
         assert!(matches!(&refused, kernel::KernelError::TooLarge(why) if why.contains("a smaller radius fails otherwise")), "{refused}");
         assert_eq!(failed, Ok(false));
@@ -38114,7 +38171,10 @@ fn chamfer_with(
             {
                 let builds = |fits: Option<f64>| match (fits, s) {
                     (Some(fits), kernel::ChamferSide::Angle(a)) => kernel::chamfer_angle_builds(b, edges, fits, a, first),
-                    _ => false,
+                    (Some(fits), kernel::ChamferSide::Distance(second)) => {
+                        kernel::chamfer_sides_carrying_face(b, edges, fits, kernel::ChamferSide::Distance(second * fits / d), first).is_ok()
+                    }
+                    (None, _) => false,
                 };
                 if builds(kernel::leading_fit(&refused)) {
                     return Err(kernel::KernelError::TooLarge(refused).into());
@@ -38125,6 +38185,10 @@ fn chamfer_with(
                         kernel::ChamferSide::Distance(_) => format!("{why}; {}", kernel::scale_fit_note(scale)),
                         kernel::ChamferSide::Angle(_) => format!("{why}; {}", kernel::largest_fit_note("distance", d * scale)),
                     },
+                    // The size at which the chamfer stays on its faces does not lead the search, which
+                    // can end without having tried it (by an angle, without a size it proved): the
+                    // refusal that names it stands where it builds (#36093 review).
+                    _ if builds(kernel::stays_on_its_faces_at(&refused)) => refused,
                     Some(kernel::FitSearch {
                         found: None,
                         smallest_refused: Some((at, e @ (kernel::KernelError::Failed(_) | kernel::KernelError::Wrapper { .. }))),
@@ -38139,9 +38203,6 @@ fn chamfer_with(
                         show_mm(at),
                         kernel::without_fit_note(&e.to_string())
                     ),
-                    // By an angle the search can end without a size it proved: the one at which the
-                    // chamfer stays on its faces is kept where it builds.
-                    _ if builds(kernel::stays_on_its_faces_at(&refused)) => refused,
                     _ => why,
                 };
                 return Err(kernel::KernelError::TooLarge(why).into());
@@ -38151,7 +38212,8 @@ fn chamfer_with(
         None => match kernel::chamfer_carrying_face(b, edges, d) {
             Err(kernel::KernelError::TooLarge(why)) => {
                 let hint = kernel::leading_fit(&why);
-                return Err(with_largest_fit(why, "distance", || kernel::chamfer_max_why(b, edges, d, hint)).into());
+                let search = || kernel::chamfer_max_why(b, edges, d, hint);
+                return Err(with_largest_fit(why, "distance", search, |d| kernel::chamfer_carrying_face(b, edges, d)).into());
             }
             // As the two-sided chamfer above: an equal chamfer wider than a face beside its edge
             // (a window's rim in a wall thinner than the chamfer) can fail inside the blend, naming

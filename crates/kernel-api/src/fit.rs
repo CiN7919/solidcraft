@@ -58,6 +58,12 @@ pub fn leading_fit(why: &str) -> Option<f64> {
     named_fit(why).filter(|_| !why.contains(ON_ITS_FACES))
 }
 
+/// The typed size a refusal names as the largest that fits: [`named_blend_fit`], but for one at which
+/// the blend only stays on its faces, which says nothing of larger ones (#36093 review).
+pub fn largest_blend_fit(why: &str) -> Option<BlendFit> {
+    named_blend_fit(why).filter(|_| !why.contains(ON_ITS_FACES))
+}
+
 /// What follows the size note in a refusal's words: `rest` after the note's " mm", without
 /// [`ON_ITS_FACES`], which is the note's.
 fn after_the_note(rest: &str) -> &str {
@@ -236,10 +242,12 @@ mod tests {
         assert_eq!(named_fit(&built), Some(0.29));
         assert_eq!(named_blend_fit(&built), Some(BlendFit::Radius(0.29)));
         assert_eq!((leading_fit(&built), stays_on_its_faces_at(&built)), (None, Some(0.29)));
+        assert_eq!(largest_blend_fit(&built), None, "a larger one may build");
         assert_eq!(with_fit_note(&built, "radius", 3.68), "the round runs past its faces; the largest radius that fits is 3.68 mm (edge 1)");
         assert_eq!(without_fit_note(&built), "the round runs past its faces (edge 1)");
         let plain = format!("the round leaves the face; {}", largest_fit_note("radius", 3.0));
         assert_eq!((leading_fit(&plain), stays_on_its_faces_at(&plain)), (Some(3.0), None));
+        assert_eq!(largest_blend_fit(&plain), Some(BlendFit::Radius(3.0)));
         assert_eq!((leading_fit("the operation failed"), stays_on_its_faces_at("the operation failed")), (None, None));
     }
 }

@@ -230,15 +230,16 @@ pub fn largest_that_fits_beside<B, E>(
     // them, until they are asked for.
     let mut tries_past = 0;
     let mut widths = Some(widths);
-    // The step on the grid at or below an estimate (a hair over, so 1.24 / 0.001 is 1240), for an
-    // estimate that says where the largest size lies: one at least 1% below the size refused. An
+    // The step on the grid at or below a size (a hair over, so 1.24 / 0.001 is 1240).
+    let step_under = |size: f64| (size / q * (1.0 + 1e-12)).floor() as u64;
+    // That step for an estimate that says where the largest size lies: one at least 1% below the
+    // size refused. An
     // estimate a margin below it (2.99 for 3: the kernel names the size less a margin where the
     // ball is as wide as a face it rolls on) says only that the size was refused, and the blend
     // just under such a limit can be the slowest to try: on the engine fuzzer's seed-2 design a
     // 2.99 mm round ran 834 s before it failed, where bisection's 1.5 mm took 2 s.
-    let lead = |estimate: f64, refused: f64| {
-        (estimate < 0.99 * refused).then(|| (estimate / q * (1.0 + 1e-12)).floor() as u64)
-    };
+    let lead =
+        |estimate: f64, refused: f64| (estimate < 0.99 * refused).then(|| step_under(estimate));
     let mut next_hint = hint.and_then(|e| lead(e, size));
     // Every size a refusal named.
     let mut all_named: BTreeSet<u64> = next_hint.into_iter().collect();
@@ -367,7 +368,10 @@ pub fn largest_that_fits_beside<B, E>(
                     FitRefusal::TooLarge { named } => Some(named),
                     FitRefusal::Failed => None,
                     FitRefusal::PastItsFaces { stays_at } => {
-                        let at = lead(stays_at, n as f64 * q);
+                        // Kept however close it is to the size refused (#36093 review): it leads no
+                        // search, and is a size at which the blend was made, not one worked out from
+                        // where it stops, as those are that `lead` passes over.
+                        let at = (stays_at < n as f64 * q).then(|| step_under(stays_at));
                         on_faces.extend(at);
                         all_named.extend(at);
                         None

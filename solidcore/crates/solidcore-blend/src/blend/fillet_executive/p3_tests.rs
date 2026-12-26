@@ -1897,4 +1897,8 @@ fn a_blend_is_past_a_bound_only_by_its_own_size() {
     let by_chord = fit(Some([2.0, 2.0]), Some(1.5));
     assert!(by_chord.is_past(1.4, FitKind::Chord) && !by_chord.is_past(1.5, FitKind::Chord));
     assert!(!fit(None, None).is_past(0.1, FitKind::Radius), "no offsets");
+    assert!(
+        !fit(None, None).is_past(0.1, FitKind::Scale),
+        "no offsets for a factor to scale"
+    );
 }

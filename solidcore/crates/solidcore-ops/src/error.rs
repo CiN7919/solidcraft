@@ -1078,9 +1078,13 @@ impl Error {
             | Error::Unported(..) => Some(Remedy::Unsupported),
             // the refusing check meets its own size (`builds` says whether the whole blend
             // did, which a weld bead's closed fit leaves false); 0 where a blend of one size was
-            // built at the kernel's estimate and refused, so no size is named
-            Error::TooLarge { size, kind, .. } => {
-                if *size == 0.0 {
+            // built at the kernel's estimate and refused, so no size is named. Nor is one named at
+            // which the blend only stays on its faces: larger ones can build, so it is no bound
+            // (SolidCraft #36093 review)
+            Error::TooLarge {
+                size, kind, why, ..
+            } => {
+                if *size == 0.0 || why.is_some_and(RoomReason::sized_on_its_faces) {
                     SOME_SIZE
                 } else {
                     resize(*size, kind.measure(), Bound::AtMost, true, None)

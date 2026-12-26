@@ -2701,7 +2701,7 @@ impl<O> SolverFit<O> {
         let own = match kind {
             FitKind::Radius => self.offsets.map(|[a, b]| smos_max(a.abs(), b.abs())),
             FitKind::Chord => self.chord,
-            FitKind::Scale => Some(1.0),
+            FitKind::Scale => self.offsets.map(|_| 1.0),
         };
         // the factor 1 is the edge's own size: its tolerance over the larger offset
         let slack = match (kind, self.offsets) {

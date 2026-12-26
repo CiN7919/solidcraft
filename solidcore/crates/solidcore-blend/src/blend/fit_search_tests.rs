@@ -250,6 +250,30 @@ fn a_size_told_to_stay_on_its_faces_that_fails_costs_one_blend() {
     assert!(told.len() <= untold.len() + 1, "{told:?} vs {untold:?}");
 }
 
+/// #36093 review: a size told to stay on its faces is tried before any smaller one however close it is
+/// to the size refused. A blend asked at 10 mm that builds only from 4.97 to 4.98 is refused at 5 mm,
+/// which tells of 4.98: 0.4% under it, where an estimate leads no search. It was dropped as one, and
+/// the search went on below without having tried it.
+#[test]
+fn a_size_that_stays_on_its_faces_just_under_the_one_refused_is_tried() {
+    let on = |refused: fn(u64) -> FitRefusal| {
+        searched(10.0, None, &[], move |n| {
+            (!(497..=498).contains(&n)).then(|| refused(n))
+        })
+    };
+    let (found, tried) = on(|n| match n {
+        500 => FitRefusal::PastItsFaces { stays_at: 4.98 },
+        _ => FitRefusal::Failed,
+    });
+    assert_eq!(found, Some(498), "{tried:?}");
+    let before = tried.iter().take_while(|n| **n != 498);
+    assert!(before.clone().all(|n| *n > 498), "{tried:?}");
+    // no size below the refused one: nothing is added
+    let (_, told) = on(|_| FitRefusal::PastItsFaces { stays_at: f64::NAN });
+    let (_, untold) = on(|_| FitRefusal::Failed);
+    assert_eq!(told, untold);
+}
+
 /// The largest size found under `size` by a blend that builds where `builds` says, started at
 /// `near`, and the sizes tried, in steps of the search's grid.
 fn search_near(
