@@ -416,16 +416,16 @@ impl Bends {
     /// What the bends of facet `t` against the facets it meets at a corner allow, the most any of them does. A kernel
     /// meshes a round with triangles of all shapes: two that span one step of it side by side may have a third between
     /// them, so each side turns but a part of the way, while the round stands off the longest side by the whole step.
-    /// Pinned by `a_round_of_uneven_triangles_is_the_shape_of_its_mesh`.
+    /// Pinned by `a_round_of_uneven_triangles_is_the_shape_of_its_mesh`, and that a flat end is no part of a round by
+    /// `a_cone_of_few_sides_is_the_shape_of_its_round`.
     fn at_corners(&self, t: u32) -> f64 {
         let Some(&(own, normal)) = self.facet(t) else {
             return 0.0;
         };
-        let runs = |t: u32, along: Vec3| {
+        let runs = |corners: [u32; 3], along: Vec3| {
             let at = |i: u32| self.places.get(i as usize).map(|p| p.dot(along));
-            let (low, high) = self
-                .piece(t)
-                .flatten()
+            let (low, high) = corners
+                .into_iter()
                 .filter_map(at)
                 .fold((f64::INFINITY, f64::NEG_INFINITY), |(low, high), d| {
                     (low.min(d), high.max(d))
@@ -433,22 +433,28 @@ impl Bends {
             high - low
         };
         let [flat, smooth] = [FLAT_BEND, SMOOTH_BEND].map(|b| crate::det::cos(b.to_radians()));
+        // What lies in one plane with others has its sides to go by: the triangles of a cone's flat end meet the walls
+        // beside their own at a corner too, and would be taken for a part of the round there.
+        let alone = |t: u32| self.within_bend(t, FLAT_BEND).next().is_none();
+        if !alone(t) {
+            return 0.0;
+        }
         let around = own.iter().map(|&place| self.at(place));
         let around = around
             .filter(|sides| sides.len() <= 2 * MANY)
             .flat_map(|sides| sides.iter().map(|&(_, f)| f));
         let stands = around.filter_map(|f| {
-            let &(_, other) = self.facet(f)?;
+            let &(others, other) = self.facet(f)?;
             let cos = normal.dot(other);
-            if cos < smooth || cos >= flat {
+            if cos < smooth || cos >= flat || !alone(f) {
                 return None;
             }
             // (the two bend about the line their planes meet in)
             let axis = normal.cross(other);
             let sin = axis.len();
             let [own, its] = [
-                runs(t, axis.cross(normal) / sin),
-                runs(f, axis.cross(other) / sin),
+                runs(own, axis.cross(normal) / sin),
+                runs(others, axis.cross(other) / sin),
             ];
             (own <= UNEVEN * its).then(|| 0.5 * own.min(its) * sin / (1.0 + cos))
         });
@@ -1055,14 +1061,14 @@ mod tests {
     }
 
     /// (#36372) What differs by just over the tolerance is found, however much the facets there are allowed: the corners
-    /// of a mesh are on the part itself. Each of the three shapes above, its round 1.1 times the reach too large, and as
-    /// it is taken at 0.9 times.
-    fn is_held(off: impl Fn(f64) -> Option<Stray>, tolerance: f64) {
+    /// of a mesh are on the part itself. A round 1.1 times the reach too large is refused, and one 0.9 times is taken. The
+    /// farthest point is a corner, or the middle of a facet that the round stands off by `stands` as it is.
+    fn is_held(off: impl Fn(f64) -> Option<Stray>, tolerance: f64, stands: f64) {
         let reach = tolerance + CHORD * tolerance;
         assert_eq!(off(0.9 * reach), None);
         let over = off(1.1 * reach).unwrap();
         assert!(
-            (over.distance - 1.1 * reach).abs() < 0.1 * reach,
+            over.distance > reach && over.distance < 1.2 * reach + stands,
             "{over:?}"
         );
     }
@@ -1124,6 +1130,7 @@ mod tests {
         is_held(
             |by| stray(&source, &ball(14.71 + by, &rows, 240), 0.05, &InTurn).unwrap(),
             0.05,
+            0.1723,
         );
         assert_eq!(
             stray(&source, &ball(14.71, &rows, 240), 0.05, &InTurn),
@@ -1148,7 +1155,11 @@ mod tests {
         }
         let source = soup(&facets);
         assert_eq!(found(&source, &pin(7.0, 20.0, 256)), None);
-        is_held(|by| found(&source, &pin(7.0 + by, 20.0, 256)), TOLERANCE);
+        is_held(
+            |by| found(&source, &pin(7.0 + by, 20.0, 256)),
+            TOLERANCE,
+            0.0,
+        );
     }
 
     /// (#36372, #39246) A three-sided nut whose flat ends are filled from the corners outside and the bore's inside in
@@ -1219,7 +1230,7 @@ mod tests {
         };
         let off = |made: &Mesh| stray(&source, made, 0.05, &InTurn).unwrap();
         assert_eq!(off(&nut(4.0)), None);
-        is_held(|by| off(&nut(4.0 + by)), 0.05);
+        is_held(|by| off(&nut(4.0 + by)), 0.05, 0.0);
         let [below, above] = [0.0, 8.0].map(|z| [Vec3::new(0.0, 0.0, z)]);
         let filled = solid(&[
             Vec::new(),
