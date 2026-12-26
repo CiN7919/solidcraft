@@ -2722,6 +2722,71 @@ fn a_revolved_circle_turns_on_no_farther_than_a_quarter_of_its_open_turn() {
     }
 }
 
+/// A revolved quarter circle of radius 6 leaves three quarters of its circle open, 9 pi. Its two
+/// ends asked 20 each, 40 together, are carried on a quarter of that each, 9 pi / 4, said so,
+/// where the second was refused as over a turn; asked 10 each, or 12 at one end alone, they are
+/// carried on in full. The net it had is kept bit for bit and every point is still on the torus.
+/// It is the round of a slot's rim at the end of another round (#19788).
+#[test]
+fn a_revolved_arc_asked_past_its_open_turn_at_both_ends_takes_a_quarter_at_each() {
+    let kk = k();
+    let s = revolved_quarter_circle(&kk, 0.0, 90.0);
+    let round = round_sides(&s);
+    let ends: Vec<BoxSide> = BoxSide::ALL
+        .into_iter()
+        .filter(|b| !round.contains(b))
+        .collect();
+    let [first, _] = ends[..] else {
+        panic!("{ends:?}");
+    };
+    for (asked, distance, want, held) in [
+        (&ends[..], 20.0, 2.25 * PI, true),
+        (&ends[..], 10.0, 10.0, false),
+        (&[first][..], 12.0, 12.0, false),
+        (&[first][..], 100.0, 2.25 * PI, true),
+    ] {
+        let e = s
+            .extended_sides(&kk, asked, Continuity::Natural, distance)
+            .unwrap();
+        for (side, done) in BoxSide::ALL.into_iter().zip(e.sides) {
+            let across = match done {
+                SideExtension::NotAsked if !asked.contains(&side) => continue,
+                SideExtension::UpToLimit(a) if held => a,
+                SideExtension::Extended(a) if !held => a,
+                other => panic!("{side:?} asked {distance}: {other:?}"),
+            };
+            assert!(
+                (across.enclosure.mid() - want).abs() <= 1e-6 * want,
+                "{side:?} asked {distance}: {across:?}, by hand {want}"
+            );
+        }
+        let d = dom(&s);
+        let grown = dom(&e.surface);
+        for i in 0..=8 {
+            for j in 0..=8 {
+                let (u, v) = (f64::from(i) / 8.0, f64::from(j) / 8.0);
+                let at = |d: &Extent2d| {
+                    Point2::new(
+                        d.min().x + u * (d.max().x - d.min().x),
+                        d.min().y + v * (d.max().y - d.min().y),
+                    )
+                };
+                let kept = e.surface.evaluate_point(&kk, at(&d)).unwrap()
+                    - s.evaluate_point(&kk, at(&d)).unwrap();
+                assert!(kept.length() <= 1e-12, "asked {distance}: {kept:?}");
+                let x = e.surface.evaluate_point(&kk, at(&grown)).unwrap();
+                // The tube is wider than its circle: past the axis its points lie across it.
+                let r = det::hypot(x.x, x.y);
+                let off = [r, -r]
+                    .map(|r| (det::hypot(r - 4.0, x.z - 4.0) - 6.0).abs())
+                    .into_iter()
+                    .fold(f64::INFINITY, f64::min);
+                assert!(off <= 1e-10, "asked {distance}: {off}");
+            }
+        }
+    }
+}
+
 /// An offset surface of a revolved quarter circle (the shell's offset of the round) turns on
 /// round the axis as its base does: the offset, by the same distance, of its base turned on
 /// the torus.

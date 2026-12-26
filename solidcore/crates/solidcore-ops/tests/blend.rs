@@ -608,9 +608,17 @@ fn a_slotted_sphere_with_rounded_rims_can_round_its_floor_ring() {
 /// to the rim round's own tube (radius 2 about the circle at x = half + 2 on the ball of
 /// radius R - 2) continued under the floor, integrated by Gauss-Legendre quadrature. So a
 /// round that stops at the vertices, or runs past the tube, does not match it.
+///
+/// The rim's round is the end face there, and it is carried on by 7.5 times the new radius on
+/// both sides of its section. With a rim of radius q, half = the slot's half width and R the
+/// ball's radius, that section leaves the turn `2 pi - acos(-(half + q) / (R - q))` open, so
+/// from `q (2 pi - acos(..)) / 15` on the two sides together asked for more than there is and
+/// the round was refused: 0.5744 on the reported ball, 1.158 on the one rounded at 4. Each has
+/// a size below and one above.
 #[test]
 fn the_floor_ring_of_a_slotted_ball_rounds_after_its_rims() {
     use solidcore_ops::boolean::boolean;
+    use solidcore_ops::stitch::join_edges_at;
     use solidcore_ops::{make_sphere, BooleanOp};
 
     all_fixes();
@@ -620,25 +628,56 @@ fn the_floor_ring_of_a_slotted_ball_rounds_after_its_rims() {
             50.0,
             16.876_173_756_638_09,
             22.0,
-            [(0.5, 0.664_161), (2.0, 10.759_331), (3.0, 24.558_624)],
+            2.0,
+            &[
+                (0.5, 0.664_161),
+                (0.574, 0.875_355),
+                (0.575, 0.878_409),
+                (2.0, 10.759_331),
+                (3.0, 24.558_624),
+            ][..],
         ),
         (
             25.0,
             7.5,
             16.0,
-            [(0.5, 0.163_112), (2.0, 2.689_612), (3.0, 6.240_449)],
+            2.0,
+            &[(0.5, 0.163_112), (2.0, 2.689_612), (3.0, 6.240_449)][..],
+        ),
+        (
+            40.0,
+            9.0,
+            5.0,
+            4.0,
+            &[(1.1, 5.409_585), (1.2, 6.433_487), (3.0, 40.498_351)][..],
         ),
     ];
-    for (ball, half, floor, rounds) in cases {
+    for (ball, half, floor, rim, rounds) in cases {
         let ball: f64 = ball;
-        for (radius, takes) in rounds {
+        for &(radius, takes) in rounds {
             let stock = make_sphere([0.0; 3], ball).unwrap();
             let tool = make_box(
                 [-half, -2.0 * ball, floor],
                 [2.0 * half, 4.0 * ball, 2.0 * ball],
             )
             .unwrap();
-            let body = boolean(stock, tool, BooleanOp::Subtract).unwrap().unwrap();
+            let cut = boolean(stock, tool, BooleanOp::Subtract).unwrap().unwrap();
+            // The ball's seam splits one end of the ring at x = 0. Its two edges are joined, so
+            // one pick takes the whole end, as in the app.
+            let reach = (ball * ball - floor * floor).sqrt();
+            let order = cut.own_order();
+            let split: Vec<usize> = (0..cut.counts().unwrap()[2])
+                .filter(|&v| {
+                    [reach, -reach].into_iter().any(|y| {
+                        cut.vertex_distance(&order, v, [0.0, y, floor])
+                            .unwrap()
+                            .value
+                            < 1.0e-6
+                    })
+                })
+                .collect();
+            assert_eq!(split.len(), 1);
+            let (body, _) = join_edges_at(&cut, &order, &split).unwrap();
             let seeds = [-half, half].map(|x| {
                 let z = (ball * ball - x * x - 25.0_f64).sqrt();
                 edge_at(&body, [x, 5.0, z])
@@ -646,11 +685,10 @@ fn the_floor_ring_of_a_slotted_ball_rounds_after_its_rims() {
             let rims = tangent_chain(&body, None, &seeds, &[], 2.0_f64.to_radians())
                 .unwrap()
                 .members;
-            blend(&body, Blend::Round, &rims, &[2.0], &[], Corners::Filled).unwrap();
+            blend(&body, Blend::Round, &rims, &[rim], &[], Corners::Filled).unwrap();
             let before = volume(&body);
             let faces = body.counts().unwrap()[0];
 
-            let reach = (ball * ball - floor * floor).sqrt();
             for (done, y) in [reach, -reach].into_iter().enumerate() {
                 let edge = edge_at(&body, [0.0, y, floor]);
                 let made = blend(

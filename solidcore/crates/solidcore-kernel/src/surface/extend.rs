@@ -119,7 +119,7 @@ use crate::nurbs::math::{CPoint, RealMatrix, NOW};
 use crate::nurbs::srf_basic::{Direction, Surface as Net};
 use crate::nurbs::srf_tool::p1::insert_knot;
 use crate::surface::implicit::AnalyticSupport;
-use crate::surface::offset_surface::{OffsetSurface, SS_UNKNOWN};
+use crate::surface::offset_surface::{generator_is_circle, OffsetSurface, SS_UNKNOWN};
 use crate::surface::side::{Across, BoxSide};
 use crate::surface::surface::{Surface, SurfaceKind};
 
@@ -590,9 +590,13 @@ pub(super) enum Turn {
 
 impl Surface {
     /// Where Natural closes a full turn on the edge rows of side `side` of the form's box
-    /// `dom`, the length measured at `at`'s middle ([`turn_across`]), on a B-spline's own net:
-    /// `None` for any other kind (an analytic's turn is its label's, [`Surface::continued`])
-    /// and where the side is not its form's clamped end.
+    /// `dom`, the length measured at `at`'s middle ([`turn_across`]), on a B-spline's own net.
+    /// On a revolution of one circle arc, past an end of the arc: the length of the circle it
+    /// leaves open, from the arc itself. The rows cannot tell it there: past one arc of equal end
+    /// weights the continuation comes no farther than the point opposite the arc's middle, so
+    /// its turn is never in reach until the other end is carried on, and then what is left was
+    /// taken already (#19788). `None` for any other kind (an analytic's turn is its label's,
+    /// [`Surface::continued`]) and where the side is not its form's clamped end.
     pub(super) fn natural_turn_across(
         &self,
         k: &Kernel,
@@ -600,6 +604,9 @@ impl Surface {
         at: &Extent2d,
         side: BoxSide,
     ) -> Result<Option<Turn>> {
+        if matches!(self.kind(), SurfaceKind::SurfOfRevolution(_)) {
+            return self.generator_turn_across(k, side);
+        }
         let SurfaceKind::BSpline(b) = self.kind() else {
             return Ok(None);
         };
@@ -618,6 +625,35 @@ impl Surface {
             return Ok(None);
         }
         turn_across(k, net, &source, at, side)
+    }
+}
+
+impl Surface {
+    /// The length of its circle that a revolution's generator, an arc of it, leaves open, past
+    /// side `side` at an end of the arc: `None` where the side runs round the axis or the
+    /// generator is not proved an arc of one circle ([`generator_is_circle`], to 1e-9 of its size).
+    fn generator_turn_across(&self, k: &Kernel, side: BoxSide) -> Result<Option<Turn>> {
+        if round_the_axis(self, side) != Some(false) {
+            return Ok(None);
+        }
+        let SurfaceKind::SurfOfRevolution(rev) = self.kind_with_nurb(k)? else {
+            return Ok(None);
+        };
+        let Some((centre, angle)) = generator_is_circle(rev) else {
+            return Ok(None);
+        };
+        let Some(end) = rev
+            .base()
+            .gw_nurb()
+            .and_then(|n| n.cpts().first().and_then(|r| r.first()).copied())
+        else {
+            return Ok(None);
+        };
+        let w = if end.w == NOW { 1.0 } else { end.w };
+        let radius = (Vec3::new(end.x / w, end.y / w, end.z / w) - centre).length();
+        let open = radius * (2.0 * std::f64::consts::PI - angle);
+        let slack = 1e-8 * radius;
+        Ok((open > slack && open.is_finite()).then_some(Turn::Across(open - slack, open + slack)))
     }
 }
 

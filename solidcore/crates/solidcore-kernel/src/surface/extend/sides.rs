@@ -40,6 +40,9 @@
 //!   side's edge row is proved one ellipse's arc, the side is extended up to a quarter of the
 //!   turn the source leaves open there (the shorter of its two edge rows'), as an analytic's
 //!   round its axis, and said so; one proved a full turn already is closed (solidcore#3481).
+//!   A revolution's generator proved such an arc is held to that quarter only where the sides
+//!   asked at its ends would together take the whole turn left open, which was refused before
+//!   (#19788); a shorter distance is extended in full.
 //!
 //! - **Ball patches as themselves.** A ball patch (the sphere's triangle with a pole) is
 //!   extended by its own net continued Natural (the source bit for bit, every point still on
@@ -405,7 +408,11 @@ impl Surface {
             };
             // Natural round a B-spline's edge row that closes on an ellipse: up to a quarter of
             // the turn the source leaves open there, as an analytic's round its axis, and said
-            // so; a source proved a full turn there already is closed (solidcore#3481)
+            // so; a source proved a full turn there already is closed (solidcore#3481). A
+            // revolution's generator is held to it only where the sides asked at its ends
+            // would close the turn between them: refused until then (#19788, pinned by
+            // `a_revolved_arc_asked_past_its_open_turn_at_both_ends_takes_a_quarter_at_each`),
+            // so nothing it built before changes
             let mut ask = distance;
             if how == Continuity::Natural {
                 match own.natural_turn_across(k, &face, &face, source_side)? {
@@ -413,7 +420,16 @@ impl Surface {
                         *done = SideExtension::Closed;
                         continue;
                     }
-                    Some(Turn::Across(lower, _)) => ask = ask.min(0.25 * lower),
+                    Some(Turn::Across(lower, _)) => {
+                        let ends = BoxSide::ALL
+                            .iter()
+                            .filter(|s| s.is_u() == source_side.is_u() && asked.contains(s))
+                            .count();
+                        let closes = ends as f64 * distance >= lower;
+                        if closes || !matches!(own.kind(), SurfaceKind::SurfOfRevolution(_)) {
+                            ask = ask.min(0.25 * lower);
+                        }
+                    }
                     None => {}
                 }
             }
