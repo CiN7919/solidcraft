@@ -197,6 +197,19 @@ fn a_wall_as_wide_as_four_chamfers_opened_with_the_top_builds() {
     check(&chamfered_box(edges, open, 3.0), 71_136.0 - 54.0 * 34.0 * 27.0);
 }
 
+/// The three chamfers of one corner, opened with the top. `main` builds these walls, and so must the rule for a wall as wide
+/// as the chamfer: applied to every wider wall, it refused all three. The chamfers bound no part of the cavity.
+#[test]
+fn a_corner_of_three_chamfers_opened_with_the_top_keeps_the_walls_that_build() {
+    // the chamfers take 4.5 mm² along 40, 60 and 30 mm off the box, 585 mm³; at the corner they overlap in 20.25 of them
+    let edges = json!([[60, 20, 30], [30, 0, 30], [60, 0, 15]]);
+    let open = json!([[58.5, 20, 28.5], [30, 1.5, 28.5], [58.5, 1.5, 15], [30, 20, 30]]);
+    for wall in [3.05_f64, 3.5, 5.0] {
+        let cavity = (60.0 - 2.0 * wall) * (40.0 - 2.0 * wall) * (30.0 - wall);
+        check(&chamfered_box(edges.clone(), open.clone(), wall), 71_435.25 - cavity);
+    }
+}
+
 /// The same round the end of a cylinder of 20 mm radius, where the chamfer is a cone: a frustum of
 /// π (20² + 20 · 17 + 17²) mm³ ends the solid, and the cavity is a cylinder. Walls thicker than the chamfer were refused
 /// here as well.

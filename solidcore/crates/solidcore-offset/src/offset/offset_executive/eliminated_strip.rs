@@ -863,13 +863,18 @@ pub(super) fn beside_opening(
 
 /// Not upstream (solidcraft#40836): the plane strip `p` is itself an opening of the shell, a
 /// chamfer between a face N1 that is inset and another opening N2, and the inset by `d` of N1
-/// reaches the strip's edge with N2 or passes it. The two rails across which N1' then meets N2.
+/// runs through the strip's edge with N2. The two rails across which N1' then meets N2.
 ///
 /// The cavity lies on N1's inner side of N1', and the strip on the other, so the cavity does not
-/// come through `p`: kept, `p` would bound it along an edge without length (N1' through the
-/// rail) or not at all. The strip is told by its planes alone: they are parallel to one
-/// direction, so the rail has one distance from N1. `None` where `p` is no such strip, where N1'
-/// stops short of the rail, or where the opening N2 may close ([`leaves_opening`]).
+/// come through `p`: kept, `p` would bound it along an edge without length. The strip is told by
+/// its planes alone: they are parallel to one direction, so the rail has one distance from N1.
+/// `None` where `p` is no such strip, where N1' stops short of the rail, or where the opening N2
+/// may close ([`leaves_opening`]).
+///
+/// Also `None` where N1' passes the rail: there `p` meets N2 beyond N1', in an edge with a length,
+/// and the difference with the solid is right as it is. Left out there too, the strips of a corner
+/// with three chamfers met no other face and the shell was refused, at walls that had built.
+/// Pinned by `a_corner_of_three_chamfers_opened_with_the_top_keeps_the_walls_that_build`.
 ///
 /// # Errors
 ///
@@ -922,7 +927,7 @@ pub(super) fn open_strip(
             let (Some(r1), Some(r2)) = (rail_from(strip, n1, n2), rail_from(strip, n2, n1)) else {
                 continue;
             };
-            if !(r1 < -tolerance && r2 < -tolerance && r2 + d >= -tolerance) {
+            if !(r1 < -tolerance && r2 < -tolerance && (r2 + d).abs() <= tolerance) {
                 continue;
             }
             // two pairs of rails: not told which of them the cavity leaves

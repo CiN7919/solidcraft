@@ -4253,9 +4253,9 @@ impl OffsetExecutive {
     }
 
     /// Not upstream (solidcraft#40836): whether the open face `id` bounds no part of the cavity,
-    /// since the inset of the wall beside it runs through its edge with another opening, or past
-    /// it: a chamfer no wider than the wall, opened with the face beside it. It gets no copy
-    /// then, and its two neighbours are mated across it, as across a strip that an inset closes.
+    /// since the inset of the wall beside it runs through its edge with another opening: a chamfer
+    /// as wide as the wall, opened with the face beside it. It gets no copy then, and its two
+    /// neighbours are mated across it, as across a strip that an inset closes.
     /// A chamfer round an axis is recorded before (`eliminate_closed_bands`).
     ///
     /// # Errors
