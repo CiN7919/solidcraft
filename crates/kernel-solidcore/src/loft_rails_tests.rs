@@ -1463,7 +1463,8 @@ fn a_small_loft_follows_a_rail_that_hardly_bends() {
 /// A rail's curve that needs three chords to stay within 0.01 mm of it is drawn in more, and no
 /// chord of those is farther off (#17241): four chords of one length were 0.01025 off this curve,
 /// more than its rail is then taken to be off. An S-shaped curve and one that is a straight line
-/// have their four chords too.
+/// have their four chords too. So does one bent by its weights alone, whose homogeneous points lie
+/// evenly on a line: it was taken for straight, and its four chords were 0.14 off (#36832 review).
 #[test]
 fn a_rails_curve_drawn_in_more_chords_stays_within_them() {
     use crate::{PathSeg, PointPath, PointPiece, SpaceBezier, guide_rail_points};
@@ -1475,7 +1476,9 @@ fn a_rails_curve_drawn_in_more_chords_stays_within_them() {
     assert_eq!(bent.polyline(0.01).len(), 3);
     let s = SpaceBezier::cubic([v(0.0, 0.0), v(1.0, 0.045), v(2.0, -0.045), v(3.0, 0.0)]).unwrap();
     let straight = SpaceBezier::cubic([v(0.0, 0.0), v(1.0, 0.0), v(2.0, 0.0), v(3.0, 0.0)]).unwrap();
-    for (what, curve) in [("bent", bent), ("S", s), ("straight", straight)] {
+    let by_weights = [(0.0, 1.0), (1.0, 0.1), (2.0, 1.0)].map(|(x, w)| HPoint { x, y: 1.0, z: 0.0, w });
+    let by_weights = SpaceBezier::new(&by_weights).unwrap();
+    for (what, curve) in [("bent", bent), ("S", s), ("straight", straight), ("by weights", by_weights)] {
         let seg = PathSeg::Bezier(curve);
         let points = guide_rail_points(&PointPath { pieces: vec![PointPiece::Spans(vec![seg])] });
         assert!(points.len() > 4 && points[0].dist(seg.start()) < 1e-12 && points[points.len() - 1].dist(seg.end()) < 1e-12, "{what}: {points:?}");

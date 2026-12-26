@@ -16,8 +16,9 @@
 //! per piece or knot span.
 
 use super::{
-    length, length_to, match_loft_section_runs, nearest_closely, open::match_open_loft_sections,
-    runs, section_ends_meet, LoftSection, MatchedSection, SectionPoint, MIN_EDGE, OP,
+    dist, length, length_to, match_loft_section_runs, nearest_closely,
+    open::match_open_loft_sections, runs, section_ends_meet, LoftSection, MatchedSection,
+    SectionPoint, MIN_EDGE, OP,
 };
 use crate::error::{Result, SolidError};
 use crate::math::{Point2, Vec2, Vec3};
@@ -76,6 +77,11 @@ pub fn section_point_nearest(
 /// The distance is that of the point found. Pinned by
 /// `a_point_within_the_reach_of_a_vertex_is_that_vertex`.
 ///
+/// The lengths along the piece are sums over a few samples, which a conic of a large weight, bent
+/// all but wholly at its two ends, can throw far off. No length is less than the straight way, so
+/// that has to be within `reach` as well (#36832 review). Pinned by
+/// `a_point_far_from_a_vertex_stays_where_the_lengths_along_its_piece_are_wrong`.
+///
 /// # Errors
 /// `InvalidInput` for a point that is not finite or a `reach` that is not a number.
 pub fn section_point_within(
@@ -90,8 +96,12 @@ pub fn section_point_within(
         return Ok(None);
     };
     let fraction = section.segs.get(found.piece).map_or(found.fraction, |s| {
-        let before = length_to(s, found.fraction);
-        let after = length(s) - before;
+        let (along, at) = (length_to(s, found.fraction), s.point_at(found.fraction));
+        let straight = |end: f64| dist(s.point_at(end), at);
+        let (before, after) = (
+            along.max(straight(0.0)),
+            (length(s) - along).max(straight(1.0)),
+        );
         if before.min(after) > reach {
             found.fraction
         } else if before <= after {

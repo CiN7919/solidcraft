@@ -6374,6 +6374,38 @@ mod tests {
         assert!(nowhere.is_err(), "{nowhere:?}");
     }
 
+    /// (#36832 review) On a conic of weight 10000 the length up to a hundredth of its parameter came
+    /// out as 22.2 and the whole of it as 4.8, so what was left was less than nothing, and the point
+    /// there was taken for the end 22.3 away. It stays, and one beside each end is still that end.
+    #[test]
+    fn a_point_far_from_a_vertex_stays_where_the_lengths_along_its_piece_are_wrong() {
+        let conic = Seg2::Conic {
+            a: p(0.0, 0.0),
+            apex: p(10.0, 20.0),
+            b: p(20.0, 0.0),
+            w: 1e4,
+        };
+        let (up_to, all) = (length_to(&conic, 0.01), length(&conic));
+        assert!(up_to > 2.0 * all, "the sums are off here: {up_to}, {all}");
+        let section = at(0.0, vec![conic, line((20.0, 0.0), (0.0, 0.0))]);
+        let found = |t: f64| {
+            let q = conic.point_at(t);
+            points::section_point_within(&section, Vec3::new(q.x, q.y, 0.0), 0.01)
+                .unwrap()
+                .unwrap()
+        };
+        for t in [0.01, 0.3, 0.5, 0.99] {
+            let (there, gap) = found(t);
+            assert!(
+                there.piece == 0 && there.fraction > 0.0 && there.fraction < 1.0 && gap < 1e-6,
+                "at {t}: {there:?}, {gap} off"
+            );
+        }
+        for (t, end) in [(1e-9, 0.0), (1.0 - 1e-9, 1.0)] {
+            assert_eq!(found(t).0.fraction, end, "beside the end {end}");
+        }
+    }
+
     /// A 60 x 30 rectangle on z = 0 and a closed spline of five smooth cubic spans (one drawn
     /// curve, wound the other way) on z = 40. The spline's start pairs with the rectangle's
     /// start corner: the match shows one connector at each corner and nothing else, and every
