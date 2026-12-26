@@ -3691,7 +3691,8 @@ fn extrude_cut(
 /// [`extrude_cut`]): what names the walls a cut across a bend leaves (see
 /// `sheet_surface_cuts::CutSketch`). None for any other feature.
 pub(super) fn cut_sketch(vals: &BTreeMap<String, Value>, st: &ModelState, f: &Feature) -> Option<crate::sheet_surface_cuts::CutSketch> {
-    let FeatureKind::Extrude { sketch, .. } = &f.kind else { return None };
+    // Asked first: the profile of any other extrude would be worked out for nothing.
+    let FeatureKind::Extrude { sketch, operation: Operation::Cut, .. } = &f.kind else { return None };
     let cut = extrude_cut(vals, st, f, |extent, drawn| offset_profile(vals, extent, drawn, false, &mut None))
         .ok()
         .flatten()
@@ -3727,9 +3728,12 @@ pub(super) fn surface_prism_cut(
     targets: &[String],
     constructor: Option<&ExtrudeConstructor>,
 ) -> Result<Vec<String>> {
-    // Without its constructor the extrusion's own profile is not at hand: an offset one is left to
-    // the body's cut.
-    if constructor.is_none() && matches!(&f.kind, FeatureKind::Extrude { extent, .. } if extent.profile_offset.is_some()) {
+    // Without its constructor the extrusion's own profile is not at hand: one that is moved is left
+    // to the body's cut. An offset of zero moves nothing.
+    if constructor.is_none()
+        && let FeatureKind::Extrude { extent, .. } = &f.kind
+        && extent.profile_offset.as_deref().map(|e| val(vals, e, Kind::Length)).transpose()?.is_some_and(|d| d != 0.0)
+    {
         return Ok(Vec::new());
     }
     let Some(cut) = extrude_cut(vals, st, f, |_, _| Ok(constructor.and_then(|c| c.moved.clone())))? else { return Ok(Vec::new()) };

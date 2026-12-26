@@ -621,7 +621,9 @@ fn extrude_base(s: &Session, p: &Value) -> Option<(Vec3, Vec3)> {
     let ps = &ss.profiles;
     let selection = sketch_profiles(s, p, sid, "Extrude").ok()?;
     let picked = matches!(selection, ProfileSel::Points { .. });
-    let q = match selection {
+    // The profile a Profile Offset moves: the regions picked, joined where they touch.
+    let drawn = || solidcraft_doc::select_profiles(ss, &selection).map(|regions| solidcraft_sketch::merge_regions(&regions)).unwrap_or_default();
+    let q = match selection.clone() {
         ProfileSel::All => ps.first()?.region.interior_point(),
         ProfileSel::Indices { indices } => ps.get(*indices.first()?)?.region.interior_point(),
         ProfileSel::Points { points } => *points.first()?,
@@ -640,17 +642,18 @@ fn extrude_base(s: &Session, p: &Value) -> Option<(Vec3, Vec3)> {
             ps.get(*indices.first()?)?.region.interior_point()
         }
     };
-    Some((ss.plane.to_world(moved_profile_point(s, p, ps, q, picked)), ss.plane.normal()))
+    Some((ss.plane.to_world(moved_profile_point(s, p, &drawn, q, picked)), ss.plane.normal()))
 }
 
-/// The point `q` inside one of the `profiles`, or, with a Profile Offset, a point inside what the
-/// offset makes of that profile: the same one where it was `picked` and is still inside, else the
+/// The point `q` inside one of the regions `drawn` gives, or, with a Profile Offset, a point inside
+/// what the offset makes of that region (moved whole, as the feature moves it, so a side shared by
+/// two picked profiles does not count): the same one where it was `picked` and is still inside, else the
 /// one a profile drawn like that would give. An offset that cannot be built keeps `q`: the extrude
 /// refuses it.
-fn moved_profile_point(s: &Session, p: &Value, profiles: &[solidcraft_sketch::Profile], q: Vec2, picked: bool) -> Vec2 {
+fn moved_profile_point(s: &Session, p: &Value, drawn: &dyn Fn() -> Vec<cad_values::Region2>, q: Vec2, picked: bool) -> Vec2 {
     let Some(offset) = expr(p, "profile_offset").and_then(|e| built_length(s, &e).ok()).filter(|d| *d != 0.0) else { return q };
-    let Some(profile) = profiles.iter().find(|profile| profile.region.contains(q)) else { return q };
-    let Ok(moved) = solidcraft_sketch::offset_regions(std::slice::from_ref(&profile.region), offset) else { return q };
+    let Some(region) = drawn().into_iter().find(|region| region.contains(q)) else { return q };
+    let Ok(moved) = solidcraft_sketch::offset_regions(std::slice::from_ref(&region), offset) else { return q };
     if picked && moved.regions.iter().any(|r| r.contains(q)) {
         return q;
     }

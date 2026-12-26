@@ -549,6 +549,27 @@ fn auto_looks_from_the_moved_profile() {
     }
 }
 
+/// #36952 review: `operation: "auto"` moves the profiles picked as the feature does, joined where
+/// they touch. A strip 1 mm wide beside a plate 20 mm wide is one 21 mm profile: moved in by 0.6 it
+/// is 19.8 mm wide with its middle over the block. Moved alone the strip was gone, and the look was
+/// taken where it had been, beside the block.
+#[test]
+fn auto_moves_profiles_that_touch_as_one() {
+    let mut s = Session::default();
+    run(&mut s, "solid.box", json!({"length": 19, "width": 10, "height": 5, "corner": [2, 0, -5]}));
+    sketch(&mut s, "Pad", |s| {
+        run(s, "sketch.rectangle.two_point", json!({"p0": [0, 0], "p1": [1, 10]}));
+        run(s, "sketch.rectangle.two_point", json!({"p0": [1, 0], "p1": [21, 10]}));
+    });
+    let strip = s.model.state().sketch(s.doc.features.last().unwrap().id).unwrap().profiles.iter().position(|p| p.region.area() < 11.0).unwrap();
+    let auto = |profiles: Value, offset: f64| {
+        crate::auto_operation(&s, &json!({"sketch": "Pad", "distance": -3, "profiles": profiles, "profile_offset": offset})).unwrap()
+    };
+    assert_eq!(auto(json!([strip]), 0.0), Some("join"), "the strip alone is beside the block");
+    assert_eq!(auto(json!([strip, 1 - strip]), 0.0), Some("join"), "the first profile's middle, as before");
+    assert_eq!(auto(json!([strip, 1 - strip]), -0.6), Some("cut"));
+}
+
 /// What cannot be built is refused in words that say what to do, and leaves the design alone:
 /// an offset that takes the whole profile (with the most it can shrink by), one for a thin wall
 /// or a surface, and one that is no length.
