@@ -968,7 +968,8 @@ impl SlicerProject {
     ///
     /// [`IoError::Invalid`] for a file that is not a 3MF package, one with no print settings (a
     /// model that a slicer exported, or another program wrote) or settings that are not a JSON
-    /// object with a print setting in it, and one whose model names no slicer.
+    /// object with a print setting in it, one whose printer's bed is out of range, and one whose
+    /// model names no slicer.
     pub fn read(bytes: &[u8]) -> Result<Self> {
         if let Err(e) = crate::limits::check(crate::limits::Kind::Step, bytes.len() as u64) {
             return bad(format!("the preset: {e}"));
@@ -991,6 +992,7 @@ impl SlicerProject {
                 "the preset has no print settings ({PROJECT_SETTINGS} holds no printer, filament or process settings): open it in Bambu Studio or OrcaSlicer and save it as a project (File > Save Project), not as an exported model"
             ));
         }
+        let bed_centre = bed_centre(&json)?;
         let (application, version) = model_head(&mut zip)?;
         let Some(application) = application else {
             return bad(
@@ -1002,7 +1004,7 @@ impl SlicerProject {
             Some(info) => client_header(&info),
             None => Vec::new(),
         };
-        Ok(Self { settings, application, version, bed_centre: bed_centre(&json), client })
+        Ok(Self { settings, application, version, bed_centre, client })
     }
 }
 
@@ -1079,19 +1081,31 @@ fn add_to(open: &mut Option<(bool, String)>, piece: &str) {
 
 /// The middle of the printer's bed, from the project's `printable_area` (its corners, such as
 /// `"0x0"`, `"256x0"`, `"256x256"`, `"0x256"`); `None` when it gives none.
-fn bed_centre(settings: &serde_json::Value) -> Option<[f64; 2]> {
-    let corners = settings.get("printable_area")?.as_array()?;
+///
+/// Every build item is moved to it, so a corner that no coordinate of the file can hold (`inf`, or one
+/// past what an `f32` holds, as coordinates are written) is an error: with corners whose sum
+/// overflows, the export wrote an infinite move and said it was done, and no program could read the
+/// file (#34951 review).
+fn bed_centre(settings: &serde_json::Value) -> Result<Option<[f64; 2]>> {
+    let Some(corners) = settings.get("printable_area").and_then(serde_json::Value::as_array) else {
+        return Ok(None);
+    };
     let mut bounds = solidcraft_geom::Aabb3::EMPTY;
     for corner in corners {
         let Some((x, y)) = corner.as_str().and_then(|c| c.split_once('x')) else {
             continue;
         };
         if let (Ok(x), Ok(y)) = (x.trim().parse::<f64>(), y.trim().parse::<f64>()) {
+            if !((x as f32).is_finite() && (y as f32).is_finite()) {
+                return bad(format!(
+                    "the preset's printer bed is out of range (printable_area in {PROJECT_SETTINGS}): check the printer's bed shape in the slicer and save the project again"
+                ));
+            }
             bounds.add(Vec3::new(x, y, 0.0));
         }
     }
     let middle = bounds.center();
-    (!bounds.is_empty()).then_some([middle.x, middle.y])
+    Ok((!bounds.is_empty()).then_some([middle.x, middle.y]))
 }
 
 /// The project's slicer client header (`X-BBL-Client-Type`, `X-BBL-Client-Version`) from its
@@ -3565,6 +3579,28 @@ pub(crate) mod tests {
         for settings in [r#"{"filament_type": ["PETG"]}"#, r#"{"nozzle_diameter": ["", "0.4"]}"#, r#"{"layer_height": 0.2}"#] {
             assert!(SlicerProject::read(&with_part(&good, PROJECT_SETTINGS, settings.as_bytes())).is_ok(), "{settings}");
         }
+    }
+
+    /// #34951 review: a preset whose bed has no middle that a file can hold is refused, saying so:
+    /// corners whose sum overflows, corners past what a coordinate is written as, and corners that
+    /// are no numbers. Before, an export wrote an infinite move onto that bed and reported success,
+    /// and the file could not be read back. A large bed that a file can hold still reads.
+    #[test]
+    fn a_preset_whose_bed_is_out_of_range_is_refused() {
+        for area in [
+            r#"["1e308x0", "1e308x256"]"#,
+            r#"["0x-1e308", "256x-1e308"]"#,
+            r#"["0x0", "1e40x256"]"#,
+            r#"["infx0", "0x256"]"#,
+            r#"["-infx0", "infx256"]"#,
+        ] {
+            let err = SlicerProject::read(&slicer_project(Some(area))).unwrap_err().to_string();
+            assert!(err.contains("the preset's printer bed is out of range"), "{area}: {err}");
+        }
+        let large = SlicerProject::read(&slicer_project(Some(r#"["0x0", "1e6x0", "1e6x4e5", "0x4e5"]"#))).unwrap();
+        assert_eq!(large.bed_centre, Some([5e5, 2e5]));
+        // no corner that reads as one leaves the bed unknown, as before
+        assert_eq!(SlicerProject::read(&slicer_project(Some(r#"["wide"]"#))).unwrap().bed_centre, None);
     }
 
     /// `project` with the part `part` holding `data`.
