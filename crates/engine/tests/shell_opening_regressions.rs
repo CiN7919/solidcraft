@@ -183,7 +183,8 @@ fn a_wall_as_wide_as_a_chamfer_opened_with_the_top_builds() {
     for wall in [2.999_f64, 3.0, 3.001, 4.0] {
         let cavity = (60.0 - 2.0 * wall) * (40.0 - 2.0 * wall) * (30.0 - wall);
         // under 3 mm the chamfer still cuts a strip as wide as the difference off the cavity
-        let cut = (40.0 - 2.0 * wall) * (3.0 - wall).max(0.0).powi(2) / 2.0;
+        let left = (3.0 - wall).max(0.0);
+        let cut = (40.0 - 2.0 * wall) * left * left / 2.0;
         check(&chamfered_box(json!([[60, 20, 30]]), json!([[58.5, 20, 28.5], [30, 20, 30]]), wall), 72_000.0 - 180.0 - (cavity - cut));
     }
 }
@@ -221,6 +222,6 @@ fn a_wall_as_wide_as_a_cylinders_chamfer_opened_with_its_end_builds() {
         run(&mut s, "solid.chamfer", json!({"edges": [[20, 0, 30]], "distance": 3}));
         run(&mut s, "solid.shell", json!({"faces": [[18.5, 0, 28.5], [0, 0, 30]], "thickness": wall, "tangent_chain": false}));
         let solid = 400.0 * 27.0 + 400.0 + 340.0 + 289.0;
-        check(&s, std::f64::consts::PI * (solid - (20.0 - wall).powi(2) * (30.0 - wall)));
+        check(&s, std::f64::consts::PI * (solid - (20.0 - wall) * (20.0 - wall) * (30.0 - wall)));
     }
 }
