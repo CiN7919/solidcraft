@@ -14,7 +14,7 @@ use std::collections::HashMap;
 use cad_mesh::Mesh;
 use cad_values::Vec3;
 
-use crate::simplify::{closest_on_triangle, MeshDistance};
+use crate::simplify::{MeshDistance, closest_on_triangle};
 use crate::vec_geom::Vec3Geom as _;
 
 /// How fine the solid's own mesh is made for [`stray`], as a part of the tolerance. A chord mesh stands off its
@@ -200,11 +200,7 @@ pub fn stray(
 
 /// The one farther off; the first of two as far, so the answer goes by the order of the points and not by the threads.
 fn farther(a: Stray, b: Stray) -> Stray {
-    if b.distance > a.distance {
-        b
-    } else {
-        a
-    }
+    if b.distance > a.distance { b } else { a }
 }
 
 /// The nearest points of `mesh`, of the triangles whose index `keep` accepts.
