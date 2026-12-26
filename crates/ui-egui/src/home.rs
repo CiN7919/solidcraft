@@ -314,6 +314,8 @@ const ELSEWHERE: std::time::Duration = std::time::Duration::from_millis(100);
 struct Mark {
     path: std::path::PathBuf,
     held: std::fs::File,
+    /// Reading the design has begun: only then can the mark answer for it.
+    begun: bool,
     /// It says that the design has no picture, so it stays.
     answers: bool,
 }
@@ -346,35 +348,26 @@ impl Mark {
     }
 
     /// Locks the mark opened as `held` and counts the build. The window that had it may have deleted it since it was
-    /// opened, and a lock on a deleted file keeps nobody out and counts nothing. So `path` is opened once more: that
-    /// handle can be locked as well only when it is another file, which is then the mark. When it can't be, this
-    /// window's own lock is on it, or a third window's on a mark made since: only the first can be let go of and taken
-    /// again. A few times at most, for a drive whose locks do not hold between two handles.
+    /// opened, and a lock on a deleted file keeps nobody out and counts nothing. So the locked file must be the one at
+    /// `path`: only its holder deletes a mark, so it then stays there. If it is not, the file there now is taken, a few
+    /// times at most; when that is not enough, other windows are at the design, and it is asked for again later.
     fn hold(mut held: std::fs::File, path: std::path::PathBuf) -> Result<Self, NotBuilt> {
-        // A drive that has no locks still keeps the mark.
-        if matches!(held.try_lock(), Err(std::fs::TryLockError::WouldBlock)) {
-            return Err(NotBuilt::Elsewhere);
-        }
         for _ in 0..3 {
-            let Ok(now) = Self::open(&path) else { break };
-            let another = now.try_lock().is_ok();
-            if !another {
-                let _ = held.unlock();
-                if matches!(now.try_lock(), Err(std::fs::TryLockError::WouldBlock)) {
-                    return Err(NotBuilt::Elsewhere);
+            // A drive that has no locks still keeps the mark.
+            if matches!(held.try_lock(), Err(std::fs::TryLockError::WouldBlock)) {
+                return Err(NotBuilt::Elsewhere);
+            }
+            if is_at(&held, &path) {
+                let started = held.metadata().map_or(0, |m| m.len());
+                if started >= TRIES {
+                    return Err(NotBuilt::Done);
                 }
+                let _ = held.set_len(started + 1);
+                return Ok(Self { path, held, begun: false, answers: false });
             }
-            held = now;
-            if !another {
-                break;
-            }
+            held = Self::open(&path).map_err(|_| NotBuilt::Elsewhere)?;
         }
-        let started = held.metadata().map_or(0, |m| m.len());
-        if started >= TRIES {
-            return Err(NotBuilt::Done);
-        }
-        let _ = held.set_len(started + 1);
-        Ok(Self { path, held, answers: false })
+        Err(NotBuilt::Elsewhere)
     }
 
     /// The design has no picture: from now on the mark is the answer.
@@ -388,6 +381,14 @@ impl Mark {
         let _ = self.held.set_len(0);
         let _ = std::fs::remove_file(&self.path);
     }
+}
+
+/// Whether the open file `held` is the one at `path`, and not one deleted or replaced since. A drive that can't tell
+/// files apart is taken at its word.
+#[cfg(not(target_arch = "wasm32"))]
+fn is_at(held: &std::fs::File, path: &std::path::Path) -> bool {
+    let Ok(there) = same_file::Handle::from_path(path) else { return false };
+    held.try_clone().and_then(same_file::Handle::from_file).map_or(true, |held| held == there)
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -434,12 +435,23 @@ impl ColdPictures {
         Ok(())
     }
 
-    /// The design started last is done: with a `picture` it needs no mark, and neither does one the closing app cut
-    /// off. Deleted under the lock, so [`Self::close`] is not done before it is.
+    /// Reading the design started last begins now, unless its time is up or the app is closing. From here on its mark
+    /// can answer for it: a design never read (no memory for it by now, or the time ran out just before) keeps its chance.
+    fn begin(&self) -> bool {
+        let mut cold = self.lock();
+        let begins = !self.closing() && !cold.left.is_zero();
+        if let Some(mark) = &mut cold.mark {
+            mark.begun = begins;
+        }
+        begins
+    }
+
+    /// The design started last is done: with a `picture` it needs no mark, and neither does one never read, or one the
+    /// closing app cut off. Deleted under the lock, so [`Self::close`] is not done before it is.
     fn built(&self, picture: bool) {
         let mut cold = self.lock();
         let Some(mut mark) = cold.mark.take() else { return };
-        if picture || self.closing() && !mark.answers {
+        if picture || !mark.begun || self.closing() && !mark.answers {
             mark.delete();
         } else {
             mark.no_picture();
@@ -453,7 +465,7 @@ impl ColdPictures {
         cold.left = std::time::Duration::ZERO;
         stop.cancel();
         if !self.closing()
-            && let Some(mark) = &mut cold.mark
+            && let Some(mark) = cold.mark.as_mut().filter(|m| m.begun)
         {
             mark.no_picture();
         }
@@ -752,25 +764,31 @@ fn sample_picture(i: usize) -> Option<PreviewImage> {
 /// Build what a key stands for (on the web, which has no threads; elsewhere [`make_watched`]).
 #[cfg(any(test, target_arch = "wasm32"))]
 fn make(key: &str) -> Made {
-    make_unless(key, &|| false)
+    make_unless(key, &|| false, &|| true)
 }
 
 /// [`make`] on a picture thread watched by `stop` ([`HomeState::stop`]): once stopped, the
 /// design is built no further and no picture is drawn or cached.
 #[cfg(not(target_arch = "wasm32"))]
 fn make_watched(key: &str, stop: &std::sync::Arc<solidcraft_engine::doc::progress::Progress>) -> Made {
+    make_begun(key, stop, &|| true)
+}
+
+/// [`make_watched`], which reads a design only if `begin` lets it ([`ColdPictures::begin`]).
+#[cfg(not(target_arch = "wasm32"))]
+fn make_begun(key: &str, stop: &std::sync::Arc<solidcraft_engine::doc::progress::Progress>, begin: &dyn Fn() -> bool) -> Made {
     if stop.is_cancelled() {
         return (key.to_string(), None, None);
     }
     let made = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        solidcraft_engine::doc::progress::watch(stop.clone(), || make_unless(key, &|| stop.is_cancelled()))
+        solidcraft_engine::doc::progress::watch(stop.clone(), || make_unless(key, &|| stop.is_cancelled(), begin))
     }));
     made.unwrap_or_else(|_| (key.to_string(), None, None))
 }
 
 /// [`make`], with no picture once `stopped` says so: a build stopped part way is not the design,
-/// and its picture must not be cached as the design's.
-fn make_unless(key: &str, stopped: &dyn Fn() -> bool) -> Made {
+/// and its picture must not be cached as the design's. `begin` is asked right before a design is read.
+fn make_unless(key: &str, stopped: &dyn Fn() -> bool, begin: &dyn Fn() -> bool) -> Made {
     let sample = key.strip_prefix("sample:").and_then(|i| i.parse::<usize>().ok());
     if sample.is_none()
         && let Some(img) = picture(key)
@@ -789,7 +807,7 @@ fn make_unless(key: &str, stopped: &dyn Fn() -> bool) -> Made {
         // A recent STEP file that may need more memory than the machine can spare is not imported
         // for its picture: Home's card shows its placeholder, and opening it stays the person's choice (#28021).
         None if too_big_for_a_picture(key) => false,
-        None => s.execute("doc.open", &serde_json::json!({ "path": key })).is_ok(),
+        None => begin() && s.execute("doc.open", &serde_json::json!({ "path": key })).is_ok(),
     };
     if !built || stopped() {
         return (key.to_string(), None, None);
@@ -915,7 +933,7 @@ fn build_cold(
                 Err(NotBuilt::Done) => unbuilt(key, budget),
                 Ok(()) => {
                     // A picture another window has made meanwhile is read, not made again ([`make_unless`]).
-                    let made = make_watched(&key, stop);
+                    let made = make_begun(&key, stop, &|| budget.begin());
                     budget.built(made.1.is_some());
                     made
                 }
@@ -2447,7 +2465,7 @@ mod tests {
         cold.built(false);
         assert!(cold.start(Some(cut_off.clone())).is_err() && !cut_off.exists(), "none is written while closing");
         let cold = std::sync::Arc::new(ColdPictures::lasting(whole));
-        assert!(cold.start(Some(late.clone())).is_ok());
+        assert!(cold.start(Some(late.clone())).is_ok() && cold.begin());
         cold.time_up(&solidcraft_engine::doc::progress::Progress::default());
         closed(&cold);
         cold.built(false);
@@ -2465,7 +2483,7 @@ mod tests {
         for (name, build_ends_first) in [("deleted-by-the-close.none", false), ("deleted-by-the-build.none", true)] {
             let mark = dir.join(name);
             let cold = std::sync::Arc::new(ColdPictures::lasting(std::time::Duration::from_secs(600)));
-            assert!(cold.start(Some(mark.clone())).is_ok() && mark.exists());
+            assert!(cold.start(Some(mark.clone())).is_ok() && cold.begin() && mark.exists());
             // as `close` does before its thread gets to the mark
             cold.closing.store(true, std::sync::atomic::Ordering::Release);
             let stop = solidcraft_engine::doc::progress::Progress::default();
@@ -2497,7 +2515,7 @@ mod tests {
         // A launch that starts to build the design, and what it says of the design at its end.
         let start = || {
             let cold = std::sync::Arc::new(ColdPictures::default());
-            assert!(cold.start(Some(mark.clone())).is_ok() && mark.exists());
+            assert!(cold.start(Some(mark.clone())).is_ok() && cold.begin() && mark.exists());
             cold
         };
         // The process ends: the system lets go of the mark, and nothing else happens to it.
@@ -2607,7 +2625,7 @@ mod tests {
         let keys = cold_recents("two-windows", 1);
         let mark = no_picture_mark(&keys[0]).unwrap();
         let [first, second] = [ColdPictures::default(), ColdPictures::default()];
-        assert!(first.start(Some(mark.clone())).is_ok() && mark.exists());
+        assert!(first.start(Some(mark.clone())).is_ok() && first.begin() && mark.exists());
         assert_eq!(left_to_build(&keys, &own), (keys.clone(), 0), "the first window has not finished");
         assert_eq!(second.start(Some(mark.clone())), Err(NotBuilt::Elsewhere), "the second leaves it to the first");
         second.built(true);
@@ -2636,6 +2654,7 @@ mod tests {
             }
             let other = ColdPictures::default();
             assert_eq!(other.start(Some(mark.clone())), Ok(()));
+            assert!(other.begin());
             let (tx, rx) = std::sync::mpsc::channel();
             let made = card.clone();
             let own_time = std::sync::Arc::new(ColdPictures::default());
@@ -2702,6 +2721,50 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
+    /// A lock on a mark that is deleted or replaced by the time it is held is never counted (#36829 review): the file at
+    /// the path is the mark, and only the handle that is on it says so. Before, the last look at the path could lock a
+    /// file another window was deleting, and the build was counted where no launch looks.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn only_the_file_at_the_path_is_the_mark() {
+        let dir = std::env::temp_dir().join(format!("solidcraft-mark-at-path-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("design.none");
+        let held = Mark::open(&path).unwrap();
+        assert!(is_at(&held, &path));
+        std::fs::remove_file(&path).unwrap();
+        assert!(!is_at(&held, &path), "deleted");
+        let new = Mark::open(&path).unwrap();
+        assert!(!is_at(&held, &path) && is_at(&new, &path), "replaced by a file as long as it");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// The mark answers only for a design whose reading had begun (#36829 review). When there is no memory for it by
+    /// then, or its time ran out before, nothing is known of it, and a later launch tries it. Before, both were kept as
+    /// "no picture" until the file changed.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_design_that_was_never_read_is_not_answered_for() {
+        let keys = cold_recents("never-read", 1);
+        let mark = no_picture_mark(&keys[0]).unwrap();
+        let stop = std::sync::Arc::new(solidcraft_engine::doc::progress::Progress::default());
+        // The memory ran short after the design was started: the machine can spare 1 MB, and the file is over it.
+        let cold = ColdPictures::default();
+        assert!(cold.start(Some(mark.clone())).is_ok() && mark.exists());
+        let made = solidcraft_kernel::step_with_memory_to_spare(1, || make_begun(&keys[0], &stop, &|| cold.begin()));
+        assert!(made.1.is_none() && stop.features().1 == 0, "it was read");
+        cold.built(false);
+        assert!(!mark.exists(), "no memory for it just now");
+        // The time ran out between the two.
+        let cold = ColdPictures::default();
+        assert!(cold.start(Some(mark.clone())).is_ok() && mark.exists());
+        cold.time_up(&solidcraft_engine::doc::progress::Progress::default());
+        assert!(!cold.begin(), "it is not read any more");
+        cold.built(false);
+        assert!(!mark.exists(), "the time ran out before it was read");
+        std::fs::remove_file(&keys[0]).unwrap();
+    }
+
     /// A picture made elsewhere after the list was read is shown, though there is no time left to build anything
     /// (#36829 review): it needs none.
     #[cfg(not(target_arch = "wasm32"))]
@@ -2737,7 +2800,7 @@ mod tests {
         let keys = cold_recents("mark-in-use", 1);
         let mark = no_picture_mark(&keys[0]).unwrap();
         let cold = ColdPictures::default();
-        assert!(cold.start(Some(mark.clone())).is_ok());
+        assert!(cold.start(Some(mark.clone())).is_ok() && cold.begin());
         cold.built(false);
         let long_ago = std::time::SystemTime::now() - 2 * KEEP_PICTURES;
         std::fs::File::options().write(true).open(&mark).unwrap().set_modified(long_ago).unwrap();
