@@ -32306,6 +32306,10 @@ fn pattern_total_extent(
             }
             let frame = match placed {
                 Some((_, carry)) => references_kept_in(doc, st, src, component).map_or(carry, |at| crate::mat_mul(&carry, &at)),
+                // a hole on a picked face is kept in the frame of its body, whether a Move carried it or
+                // not: two holes of a placed part were measured 100 mm further apart than they are
+                // where only one of them was carried (#34880)
+                None if matches!(src.kind, FeatureKind::Hole { .. }) => kept_in(doc, st, component, src).unwrap_or(crate::IDENTITY),
                 None => tools_component(doc, src).and_then(|c| component_in(doc, component, c)).unwrap_or(crate::IDENTITY),
             };
             seeds.extend(tools.into_iter().map(|tool| (tool.body, frame)));
