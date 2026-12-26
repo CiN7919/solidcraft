@@ -258,9 +258,13 @@ struct Drawn {
 }
 
 impl Drawn {
-    /// `None` for no 2…100000 finite points with a length ([`crate::sweep_path::clean`]).
+    /// `None` for no 2…100000 finite points with a length ([`crate::sweep_path::clean`]), a point
+    /// that stands twice counted once, as a sweep counts its rails' (pinned by
+    /// `a_rail_of_as_many_points_as_one_may_have_is_followed_in_many_curves`).
     fn of(pts: &[Vec3]) -> Option<Drawn> {
-        let mut drawn = Drawn { pts: crate::sweep_path::clean(pts).ok()?, bulges: Vec::new() };
+        let mut once = pts.to_vec();
+        once.dedup();
+        let mut drawn = Drawn { pts: crate::sweep_path::clean(&once).ok()?, bulges: Vec::new() };
         drawn.pts.truncate(1);
         for curve in pts.chunk_by(|a, b| a != b) {
             let Ok(curve) = crate::sweep_path::clean(curve) else { continue };

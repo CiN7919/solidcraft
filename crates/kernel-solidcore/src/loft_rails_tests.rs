@@ -1432,6 +1432,28 @@ fn a_small_loft_follows_a_closed_rail() {
     }
 }
 
+/// A rail may have 100,000 points, and the point where one of its curves ends and the next begins,
+/// which stands twice, is one of them (#36832 review): 50 curves up a cylinder with as many points
+/// as a rail may have between them were refused for the 49 that stand twice. One more is refused.
+#[test]
+fn a_rail_of_as_many_points_as_one_may_have_is_followed_in_many_curves() {
+    let side = circle(10.0);
+    let (low, high) = (at(0.0), at(40.0));
+    let sections = [(low, side.segs.as_slice()), (high, side.segs.as_slice())];
+    let met = |count: u32| {
+        let up = |i: u32| Vec3::new(10.0, 0.0, 40.0 * f64::from(i) / f64::from(count - 1));
+        // A curve ends at every 2,000th point, but not at the rail's own two ends.
+        let twice = |i: u32| i > 0 && i + 1 < count && i.is_multiple_of(2000);
+        let rail: Vec<Vec3> = (0..count).flat_map(|i| std::iter::repeat_n(up(i), if twice(i) { 2 } else { 1 })).collect();
+        assert_eq!(rail.len(), count as usize + 49);
+        crate::loft_rails::rail_points(&sections, &[rail], &[])
+    };
+    let found = met(100_000).unwrap();
+    assert_eq!(found.iter().map(Vec::len).collect::<Vec<_>>(), [2], "it meets both circles: {found:?}");
+    let refused = met(100_001).unwrap_err().to_string();
+    assert!(refused.contains("2…100000 finite points"), "{refused}");
+}
+
 /// Rails that bend less than their polyline shows, drawn exactly through the middle of three
 /// sections of a loft 1 mm tall (#17241): an arc 0.01 mm deep, which one chord follows, and an
 /// S-shaped curve whose two chords are one straight line, 0.004 mm off it at a quarter of its
