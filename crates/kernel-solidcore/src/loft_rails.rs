@@ -1115,20 +1115,26 @@ fn nearest_on(section: &[CurveN<4>], p: Vec3) -> Option<(f64, Vec3, f64)> {
     for (k, c) in section.iter().enumerate() {
         let d = |f: f64| point_at(c, f).map_or(f64::INFINITY, |q| q.dist(p));
         let Some(i) = (0..=SAMPLES).min_by(|a, b| d(*a as f64 / SAMPLES as f64).total_cmp(&d(*b as f64 / SAMPLES as f64))) else { continue };
-        let (mut lo, mut hi) = ((i as f64 - 1.0).max(0.0) / SAMPLES as f64, (i as f64 + 1.0).min(SAMPLES as f64) / SAMPLES as f64);
-        let g = 0.5 * (5f64.sqrt() - 1.0);
-        for _ in 0..80 {
-            let (a, b) = (hi - g * (hi - lo), lo + g * (hi - lo));
-            if d(a) < d(b) {
-                hi = b;
-            } else {
-                lo = a;
+        // Where the curve closes on itself, its first and last samples are one point, and the nearest
+        // may be on either side of it.
+        let ends = [0, SAMPLES];
+        let other = ends.into_iter().find(|j| ends.contains(&i) && *j != i);
+        for i in std::iter::once(i).chain(other) {
+            let (mut lo, mut hi) = ((i as f64 - 1.0).max(0.0) / SAMPLES as f64, (i as f64 + 1.0).min(SAMPLES as f64) / SAMPLES as f64);
+            let g = 0.5 * (5f64.sqrt() - 1.0);
+            for _ in 0..80 {
+                let (a, b) = (hi - g * (hi - lo), lo + g * (hi - lo));
+                if d(a) < d(b) {
+                    hi = b;
+                } else {
+                    lo = a;
+                }
             }
-        }
-        let f = 0.5 * (lo + hi);
-        let q = point_at(c, f)?;
-        if best.as_ref().is_none_or(|b| q.dist(p) < b.2) {
-            best = Some((k as f64 + f, q, q.dist(p)));
+            let f = 0.5 * (lo + hi);
+            let q = point_at(c, f)?;
+            if best.as_ref().is_none_or(|b| q.dist(p) < b.2) {
+                best = Some((k as f64 + f, q, q.dist(p)));
+            }
         }
     }
     best
@@ -1255,6 +1261,24 @@ mod unify_tests {
 
     fn plane(z: f64) -> Plane {
         Plane { origin: Vec3::new(0.0, 0.0, z), x: Vec3::X, y: Vec3::Y }
+    }
+
+    /// (#36832) The point nearest to a place just before the start of a curve that closes on itself
+    /// lies at the curve's end. Its first and last samples are one point, and only the first was
+    /// searched, so a rail 0.008 mm along a closed section from its start was measured to that start
+    /// and refused as beside the section.
+    #[test]
+    fn the_nearest_point_of_a_closed_curve_is_found_on_both_sides_of_its_start() {
+        let (start, up) = (Vec3::new(0.0, 0.0, 5.0), 1.0 / 3.0);
+        // A loop that leaves its start along +y and comes back to it along +y.
+        let ctrl = [start, start + Vec3::Y * 30.0, start + Vec3::new(40.0, 0.0, 0.0), start - Vec3::Y * 30.0, start];
+        let ctrl = ctrl.iter().map(|p| [p.x, p.y, p.z, 1.0]).collect();
+        let curve = CurveN::<4> { degree: 4, knots: [[0.0; 5], [1.0; 5]].concat(), ctrl };
+        for f in [1e-4, 0.01, up, 1.0 - up, 0.99, 1.0 - 1e-4] {
+            let p = point_at(&curve, f).unwrap();
+            let (g, on, d) = nearest_on(std::slice::from_ref(&curve), p).unwrap();
+            assert!(d < 1e-6 && (g - f).abs() < 1e-6, "at {f}: found {g}, {on:?}, {d} off");
+        }
     }
 
     /// Each unified curve is the curve it was, point for point along its parameter.
