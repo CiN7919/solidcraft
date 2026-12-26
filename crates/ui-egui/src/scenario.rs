@@ -186,6 +186,9 @@ pub struct Harness {
     /// How long the last frame lets the window rest before the next one.
     #[cfg(test)]
     repaint_delay: std::time::Duration,
+    /// What the last frame asked the system to do with its windows, by window.
+    #[cfg(test)]
+    window_commands: Vec<(egui::ViewportId, egui::ViewportCommand)>,
     /// The last frame's painted shapes.
     pub shapes: Vec<egui::epaint::ClippedShape>,
     /// The last frame's `raw.events` as seen inside the pass before `end_pass` clears them.
@@ -267,6 +270,8 @@ impl Harness {
             opened: Vec::new(),
             #[cfg(test)]
             repaint_delay: std::time::Duration::MAX,
+            #[cfg(test)]
+            window_commands: Vec::new(),
             shapes: Vec::new(),
             last_raw_events: Vec::new(),
             #[cfg(test)]
@@ -403,6 +408,7 @@ impl Harness {
         #[cfg(test)]
         {
             self.repaint_delay = out.viewport_output.get(&egui::ViewportId::ROOT).map_or(std::time::Duration::MAX, |v| v.repaint_delay);
+            self.window_commands = out.viewport_output.iter().flat_map(|(id, v)| v.commands.iter().map(|c| (*id, c.clone()))).collect();
         }
         self.shapes = out.shapes;
     }
@@ -473,6 +479,18 @@ impl Harness {
         for _ in 0..n {
             self.frame();
         }
+    }
+
+    /// For each of the next `n` frames, how often it gives the system's keyboard to window `id`.
+    #[cfg(test)]
+    pub(crate) fn focus_asked(&mut self, id: egui::ViewportId, n: usize) -> Vec<usize> {
+        let asked = |h: &Self| h.window_commands.iter().filter(|(to, c)| *to == id && matches!(c, egui::ViewportCommand::Focus)).count();
+        (0..n)
+            .map(|_| {
+                self.frame();
+                asked(self)
+            })
+            .collect()
     }
 
     /// Leaves the window alone for `seconds` after a frame: draws the frames it asks for when they

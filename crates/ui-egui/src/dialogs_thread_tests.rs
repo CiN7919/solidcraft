@@ -2127,12 +2127,14 @@ fn naming_a_thread_size_takes_the_keyboard_from_the_dialogs_own_window() {
         rows.saved.prompt = name.map(|name| crate::tool_form::presets::NamePrompt { name: name.into(), renaming: false });
     };
     prompt(&mut h, Some("Twelve"));
-    h.frames(2);
+    assert_eq!(h.focus_asked(egui::ViewportId::ROOT, 3), [1, 0, 0], "the system's keyboard moves to the main window, once");
     assert!(crate::thread_sizes::name_prompt_open(h.app.dialog.as_ref()), "the prompt is open");
     assert!(h.app.dialog_window.prompt_focused, "and the main window was given the keyboard for it");
     prompt(&mut h, None);
     h.frames(2);
     assert!(!h.app.dialog_window.prompt_focused, "the next prompt asks again");
+    prompt(&mut h, Some("Thirteen"));
+    assert_eq!(h.focus_asked(egui::ViewportId::ROOT, 2), [1, 0], "and gets it");
 }
 
 /// The three follow-ups of CodeRabbit's review of the stale-size fix (#6134 review). Each picks

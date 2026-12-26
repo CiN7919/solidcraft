@@ -98,8 +98,8 @@ fn weld_symbol_editor_opens_in_the_main_window_while_the_dialog_is_in_its_own() 
     assert!(!h.app.dialog_window.prompt_focused, "nothing to type in the main window yet");
     let Kind::Weld(state) = &mut d.kind else { panic!("the Weld dialog") };
     state.panel.symbol_open = true;
-    h.frames(3);
     // Its fields are typed in at once: without this the keys still went to the dialog's window.
+    assert_eq!(h.focus_asked(egui::ViewportId::ROOT, 3), [1, 0, 0], "the system's keyboard moves to the main window, once");
     assert!(h.app.dialog_window.prompt_focused, "the main window was given the keyboard");
     let editor = h.ctx.memory(|m| m.area_rect(egui::Id::unique("weld_symbol_editor"))).expect("an area of the main window");
     assert!(editor.width() > 2.0 * card, "as wide as three cards: {editor:?}, a card is {card}");

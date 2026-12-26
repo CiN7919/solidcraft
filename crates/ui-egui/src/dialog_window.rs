@@ -121,10 +121,11 @@ pub(crate) fn available(ctx: &egui::Context) -> bool {
     cfg!(not(target_arch = "wasm32")) && !ctx.embed_viewports()
 }
 
-/// Dialogs that can move out: a delete confirmation stays over the window it asks about, and a
-/// plugin's picker belongs to the plugin's own form.
+/// Dialogs that can move out: a delete confirmation stays over the window it asks about, a
+/// plugin's picker belongs to the plugin's own form, and the T-spline editor has no card to move,
+/// only its cage in the view.
 pub(crate) fn movable(kind: &Kind) -> bool {
-    !matches!(kind, Kind::ConfirmDelete { .. } | Kind::PluginPick { .. })
+    !matches!(kind, Kind::ConfirmDelete { .. } | Kind::PluginPick { .. } | Kind::TsplineEdit(_))
 }
 
 /// Whether `d` is drawn in its own window.
@@ -247,8 +248,8 @@ pub(crate) fn run_keys(app: &mut SolveApp, ctx: &egui::Context) {
         return;
     }
     let save_key = |shift| crate::keymap::key_name(egui::Key::S, egui::Modifiers { shift, ..egui::Modifiers::COMMAND });
-    // Each key meets the dialog it was pressed for: once an earlier key has answered, closed,
-    // docked or replaced it (a design Undo can close a feature editor), the dialog's other keys
+    // Dialog OK and Pop Out meet the dialog they were pressed for: once an earlier key has
+    // answered, closed, docked or replaced it (a design Undo can close a feature editor), they
     // are dropped.
     let still = |app: &SolveApp| app.dialog.as_ref().is_some_and(|d| d.opened == opened && shows(&app.dialog_window, d));
     let mut ended = false;
@@ -268,10 +269,6 @@ pub(crate) fn run_keys(app: &mut SolveApp, ctx: &egui::Context) {
             }
             continue;
         }
-        ended |= !still(app);
-        if ended {
-            continue;
-        }
         let commands = crate::keymap::commands_for(app, &key);
         let Some(id) = ["ui.dialog_ok", "ui.dialog_pop_out", "edit.undo", "edit.redo"].into_iter().find(|id| commands.contains(id)) else {
             continue;
@@ -284,15 +281,21 @@ pub(crate) fn run_keys(app: &mut SolveApp, ctx: &egui::Context) {
             _ => None,
         };
         if let Some(back) = back
-            && app.dialog.as_mut().is_some_and(|d| crate::dialog_drag_undo::step(d, back))
+            && app.dialog.as_mut().is_some_and(|d| d.opened == opened && crate::dialog_drag_undo::step(d, back))
         {
             continue;
         }
         // The design's Undo and Redo run to their end here, as Ctrl+Z does for the docked card: a
         // later OK of the queue must meet the design they leave, not one still being worked out
-        // beside the window (#34244 review).
+        // beside the window. Like Save they also run after a key that ended the dialog, as the main
+        // window's do after Dialog OK: a Save later in the queue must not keep the edit they take
+        // back (#34244 review).
         if back.is_some() {
             drop(app.run(id, serde_json::json!({})));
+            continue;
+        }
+        ended |= !still(app);
+        if ended {
             continue;
         }
         app.start(id);
@@ -635,8 +638,9 @@ pub(crate) fn show<R: Default>(
         ctx.request_repaint();
     }
     // The system's close button docks the dialog back; the command goes on. While a modal card of
-    // the app waits for its answer it does nothing, as the dialog's own buttons do (#34244 review).
-    if (close && !crate::ui_kit::Container::modal_input_blocked_here_or_root(ctx)) || window.dock_later {
+    // the app waits for its answer it does nothing, as the dialog's own buttons do, and one pressed
+    // before the card opened waits for that answer (#34244 review).
+    if (close || window.dock_later) && !crate::ui_kit::Container::modal_input_blocked_here_or_root(ctx) {
         window.dock_later = keys_wait(window);
         if !window.dock_later {
             window.popped = None;
@@ -967,6 +971,24 @@ mod tests {
         assert!(!movable(&Kind::PluginPick { dialog: 1 }));
     }
 
+    /// (#34244 review) The T-spline editor draws no card, only its cage in the view: Pop Out Dialog
+    /// says that it stays. Fails without the exception: the editor was marked as moved to a window
+    /// that nothing opened.
+    #[test]
+    fn the_tspline_editor_stays_in_the_view() {
+        let mut h = crate::scenario::Harness::new();
+        h.app.home.open = false;
+        h.ctx.set_embed_viewports(false);
+        h.app.run("surface.tspline", serde_json::json!({"size": [60, 60], "spans": [2, 2], "degree": 1})).expect("a T-spline");
+        let feature = h.app.session.doc.features.last().map(|f| f.id).expect("its feature");
+        crate::tspline_edit::open(&mut h.app, feature);
+        h.frames(2);
+        assert!(h.app.dialog.as_ref().is_some_and(|d| matches!(d.kind, Kind::TsplineEdit(_))), "the editor is open");
+        h.app.start("ui.dialog_pop_out");
+        assert!(h.app.dialog.as_ref().is_some_and(|d| !shows(&h.app.dialog_window, d)), "it stays in the view");
+        assert_eq!(status(&h), Some(crate::tr!(h.app, "ui.dialog_pop_out_stays")));
+    }
+
     /// Docking, or the window's close, ends its showing (#34244 review): a field it was to focus
     /// and keys not run yet are dropped, so the next window starts clean.
     #[test]
@@ -1073,6 +1095,19 @@ mod tests {
         assert_eq!(window.popped, Some(7), "the press under the modal docks nothing later");
         in_window_with(&ctx, (&[], closing()), |_| {}, &chords, &mut window, |_| ((), None));
         assert_eq!(window.popped, None);
+
+        // Pressed with a key that opens the card (Save As, say): the dialog docks after the answer.
+        flip(&mut window, 7);
+        in_window_with(&ctx, (&ok, closing()), |_| {}, &chords, &mut window, |_| ((), None));
+        window.keys_out.clear();
+        for _ in 0..3 {
+            in_window_with(&ctx, (&[], egui::ViewportInfo::default()), modal, &chords, &mut window, |_| ((), None));
+        }
+        assert_eq!(window.popped, Some(7), "the modal opened by the key is answered first");
+        for _ in 0..3 {
+            in_window(&ctx, &[], &chords, &mut window, |_| ((), None));
+        }
+        assert_eq!(window.popped, None, "and the press is not lost");
     }
 
     /// (#34244 review) With "a shortcut pressed again ends its tool" the main window's keymap skips
@@ -1183,10 +1218,10 @@ mod tests {
         h.app.dialog = away;
     }
 
-    /// (#34244 review) Dialog OK and then Ctrl+S in one batch: OK is only asked for, so the design
-    /// is saved too, as the main window's shortcuts go on to Save for a docked card. The dialog's
-    /// other keys end with it: the Undo between them undoes nothing. Fails when the queue stops at
-    /// OK: nothing was saved, and nothing said so.
+    /// (#34244 review) Dialog OK, Ctrl+Z and then Ctrl+S in one batch: OK is only asked for, so the
+    /// main window's shortcuts would go on to the design's Undo and to Save for a docked card, and
+    /// they do here. Fails when the queue stops at OK (nothing was saved, and nothing said so), and
+    /// when only Save runs after it (the box that was to be undone was saved).
     #[test]
     fn save_runs_after_a_dialog_ok_of_the_same_batch() {
         let mut h = box_dialog_out();
@@ -1200,7 +1235,7 @@ mod tests {
         let ctx = h.ctx.clone();
         run_keys_of_held(&mut h.app, &ctx);
         assert!(h.app.dialog.as_ref().is_some_and(|d| d.confirm), "OK is asked for");
-        assert_eq!(h.app.session.undo.len(), undo_depth, "the Undo after it belongs to nothing");
+        assert_eq!((h.app.session.undo.len(), h.app.session.doc.features.len()), (undo_depth - 1, 1), "the Undo after it is the design's");
         assert!(h.app.saving.is_some() || !h.app.session.is_dirty(), "and the design is being saved");
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
         // OK met the running save: it is refused as a docked card's is, the dialog says why, and OK
