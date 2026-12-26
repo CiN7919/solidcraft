@@ -553,6 +553,11 @@ impl ExactSketchCurves<'_> {
             .collect()
     }
 
+    /// Whether there is no curve to match at all: a sketch of more than 2,000 curves has none here.
+    pub(crate) fn is_empty(&self) -> bool {
+        self.segments.is_empty() && self.free_form.is_empty()
+    }
+
     /// Whether there are any analytic sketch curves for [`Self::find_all_along`] to match.
     pub(crate) fn has_analytic_candidates(&self) -> bool {
         !self.segments.is_empty()

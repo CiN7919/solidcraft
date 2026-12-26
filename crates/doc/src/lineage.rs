@@ -614,7 +614,9 @@ impl<'a> ProfileRoles<'a> {
         let curve = |segment: usize| -> Vec<String> {
             let (Some(curves), Some(segment)) = (curves.as_ref(), segments.get(segment)) else { return Vec::new() };
             let mut drawn: Vec<String> = Vec::new();
-            for piece in ThinWallRoles::drawn_of(self.thin, segment) {
+            // With no curve to match, what a side was moved from is not looked for.
+            let pieces = if curves.is_empty() { Vec::new() } else { ThinWallRoles::drawn_of(self.thin, segment) };
+            for piece in pieces {
                 let mut found = curves.find_all_along(&piece);
                 if found.is_empty() {
                     found.extend(curves.find_free_form(&piece));
