@@ -27,7 +27,10 @@
 //! ([`beyond`]). So a foot under a wall that leans out keeps its inset, though every point of it
 //! is within the wall of E: one 3 mm high, under a wall that leans out by 45 degrees, inset by 4 mm
 //! still reaches 0.66 mm above E'. It is read as a last piece where it is parted in two or more
-//! faces with one face above them all, as a strip is once `closing_strips` has split it.
+//! faces with one face above them all, as a strip is once `closing_strips` has split it. The face
+//! above meets every part of such a foot at a crease, so the parts go together or not at all
+//! ([`whole_feet`]): the rounded strip of a tube's side has a crease above it too, but the flat
+//! sides beside it stay, and no part of that foot goes.
 //!
 //! **What is built.** S and the zone join the executive's collapsed faces and get no offset. R'
 //! and E' are mated across them, and the edges of the two walls along S, which close to the points
@@ -35,7 +38,7 @@
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::consumed::{plane, Plane};
 use super::eliminated_strip::neighbour;
@@ -84,6 +87,26 @@ struct LastPiece {
     outer: EdgeId,
     /// Each edge along the round, with its vertex away from the plane and the one on it.
     along: [(EdgeId, VertexId, VertexId); 2],
+    /// The faces beside the piece that `before` meets at a crease ([`whole_feet`]).
+    creased: Vec<FaceId>,
+}
+
+/// Those of `found` whose neighbours past a crease are among them too, on the same plane and under
+/// the same face: the parts of one foot, which an inset passes as a whole. Where a side of the foot
+/// stays, its inset bounds the cavity next to the parts left out, and they stay as well.
+fn whole_feet(mut found: Vec<LastPiece>) -> Vec<LastPiece> {
+    loop {
+        let parts: BTreeSet<_> = found.iter().map(|l| (l.piece, l.before, l.end)).collect();
+        let before = found.len();
+        found.retain(|l| {
+            l.creased
+                .iter()
+                .all(|&f| parts.contains(&(f, l.before, l.end)))
+        });
+        if found.len() == before {
+            return found;
+        }
+    }
 }
 
 /// The edge uses of face `f`'s one loop; `None` for a face of more loops.
@@ -210,6 +233,7 @@ fn last_piece(
             continue;
         };
         let mut along = Vec::new();
+        let mut creased = Vec::new();
         for u in [left, right] {
             let Some((e, wall)) = neighbour(b, piece, u)? else {
                 break;
@@ -239,9 +263,10 @@ fn last_piece(
             if others.iter().any(|f| !known.contains(&Some(*f))) {
                 break;
             }
-            // the piece before is of the same round: smooth to the same wall
+            // the piece before is of the same round where it is smooth to the same wall; else the
+            // two are parts of one foot
             if !smooth_at(k, b, before, wall, near, tangency_degrees)? {
-                break;
+                creased.push(wall);
             }
             along.push((e, near, far));
         }
@@ -254,6 +279,7 @@ fn last_piece(
                 end,
                 outer,
                 along: [left, right],
+                creased,
             };
             return Ok(Some((found, at)));
         }
@@ -371,6 +397,7 @@ impl RoundEnds {
                 }
             }
         }
+        let found = whole_feet(found);
         let gone: Vec<FaceId> = found
             .iter()
             .flat_map(|l| [Some(l.piece), l.zone])

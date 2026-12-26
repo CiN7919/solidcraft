@@ -506,6 +506,9 @@ touch a further face.
 The piece before must run smoothly into the same two walls (`smooth_at`). The rounded side of a tube
 that ends flat just outside another tube leaves a strip with all the other marks, and a frame of
 lofted tubes was refused for it (`a_frame_of_lofted_tubes_is_hollowed_open_at_its_head`).
+A foot parted in two or more faces under one wall that leans out meets that wall at a crease all
+round, so there the parts go together or not at all (`whole_feet`,
+`a_parted_foot_under_a_wall_that_leans_out_keeps_its_inset`).
 
 A face that runs through the point where a dip's ball touches the face beside the round, a pocket's
 wall cut down there, is not tangent to the ball and can cross its zone once both have moved. Most

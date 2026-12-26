@@ -1178,7 +1178,7 @@ fn a_parted_foot_under_a_wall_that_leans_out_keeps_its_inset() {
     let solid = pi * radius * radius * foot + frustum(radius, radius + high, high);
     let mut failures = Vec::new();
     // the wall, whether the top is closed, and how many faces the shell has
-    for (t, closed, faces) in [(4.0, false, 9), (4.0, true, 10), (5.1, false, 9), (5.2, false, 7)] {
+    for (t, closed, faces) in [(4.0, false, 9), (4.0, true, 10), (5.1, false, 9), (5.13, false, 7), (5.2, false, 7), (6.0, false, 7)] {
         let case = format!("{t} mm, {}", if closed { "closed" } else { "open at the top" });
         let mut s = crate::session();
         for (z, name) in [(0.0, "Foot"), (foot, "Up")] {
