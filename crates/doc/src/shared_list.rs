@@ -235,6 +235,11 @@ impl<T> SharedSlice<T> {
         (Self::ref_cast(head), Self::ref_cast(tail))
     }
 
+    /// The items in runs of `size`, as a slice's `chunks` gives them.
+    pub fn chunks(&self, size: usize) -> impl Iterator<Item = &Self> {
+        self.0.chunks(size).map(Self::ref_cast)
+    }
+
     pub fn first(&self) -> Option<&T> {
         self.0.first().map(|item| &**item)
     }
@@ -269,6 +274,11 @@ impl<T: Clone> SharedSlice<T> {
     /// better written with [`SharedList::find_mut`] or [`SharedList::filter_mut`].
     pub fn iter_mut(&mut self) -> IterMut<'_, T> {
         IterMut(self.0.iter_mut())
+    }
+
+    /// As [`SharedSlice::chunks`], changeable: only an item a run is asked to change is copied.
+    pub fn chunks_mut(&mut self, size: usize) -> impl Iterator<Item = &mut Self> {
+        self.0.chunks_mut(size).map(Self::ref_cast_mut)
     }
 
     /// Give each item what `want` works out for it, where that is not what it has (`has`): the
