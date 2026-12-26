@@ -3118,6 +3118,11 @@ impl SolveApp {
                 "select.click_adds" => {
                     let on = v.get("on").and_then(Value::as_bool).unwrap_or(!self.preferences.selection_click_adds);
                     self.preferences.selection_click_adds = on;
+                    // Switched outside an open Preferences window, whose Cancel keeps it. A profile
+                    // applied there is that window's own change, and Cancel takes it back.
+                    if let Some(snapshot) = self.prefs_window.shell.snapshot_mut() {
+                        snapshot.set_click_adds(on);
+                    }
                     let text = if on { "prefs.selection_click_adds" } else { "select.click_adds_off" };
                     self.set_status(self.tr_by_id(text), false);
                 }

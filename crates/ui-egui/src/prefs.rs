@@ -1558,6 +1558,10 @@ impl Snapshot {
             profile: app.settings_profiles.active.clone(),
         }
     }
+    /// Add mode (#24826) as the selection menu or its command just set it, outside the dialog.
+    pub(crate) fn set_click_adds(&mut self, on: bool) {
+        self.prefs.selection_click_adds = on;
+    }
     /// Restore ordinary preferences after the panel transaction has succeeded.
     fn restore_other_preferences(self, app: &mut SolveApp) -> Result<(), String> {
         if self.prefs.graphics_backend != app.preferences.graphics_backend && app.services.graphics_path.is_some() {
@@ -1578,8 +1582,6 @@ impl Snapshot {
         // Library places change through their commands, not the dialog: Cancel keeps them too.
         let library_places = std::mem::take(&mut app.preferences.library_places);
         let my_library_folder = std::mem::take(&mut app.preferences.my_library_folder);
-        // Add mode is switched from the selection menu, not the dialog (#24826): Cancel keeps it too.
-        let selection_click_adds = app.preferences.selection_click_adds;
         // Saved thread sizes are saved from the Thread and Hole dialogs, not this one: Cancel
         // keeps a size saved while it was open.
         let thread_sizes = std::mem::take(&mut app.preferences.thread_sizes);
@@ -1588,7 +1590,6 @@ impl Snapshot {
         let library_favorites = std::mem::take(&mut app.preferences.library_favorites);
         let library_recent = std::mem::take(&mut app.preferences.library_recent);
         app.preferences = self.prefs;
-        app.preferences.selection_click_adds = selection_click_adds;
         app.policy.chosen = self.policy_chosen;
         app.policy.untouched = self.policy_untouched;
         app.preferences.plugin_grants = plugin_grants;
@@ -1700,7 +1701,6 @@ impl Snapshot {
             }
             held.library_places.clone_from(&app.preferences.library_places);
             held.my_library_folder.clone_from(&app.preferences.my_library_folder);
-            held.selection_click_adds = app.preferences.selection_click_adds;
             held.thread_sizes.clone_from(&app.preferences.thread_sizes);
             held.revision_drawn_last.clone_from(&app.preferences.revision_drawn_last);
             held.library_favorites.clone_from(&app.preferences.library_favorites);
@@ -1784,7 +1784,6 @@ pub(crate) fn held_overlay(app: &SolveApp) -> Option<serde_json::Map<String, ser
     prefs.view_window_setups.clone_from(&app.preferences.view_window_setups);
     prefs.library_places.clone_from(&app.preferences.library_places);
     prefs.my_library_folder.clone_from(&app.preferences.my_library_folder);
-    prefs.selection_click_adds = app.preferences.selection_click_adds;
     prefs.thread_sizes.clone_from(&app.preferences.thread_sizes);
     prefs.revision_drawn_last.clone_from(&app.preferences.revision_drawn_last);
     prefs.library_favorites.clone_from(&app.preferences.library_favorites);
@@ -7167,7 +7166,7 @@ mod tests {
         assert!(!app.preferences.selection_click_adds);
         control(&mut app, &json!({"open": "Sketch"})).unwrap();
         // What the selection menu's Add mode entry does (`selection_filter`, `Choice::ClickAdds`).
-        app.preferences.selection_click_adds = true;
+        app.run("select.click_adds", json!({"on": true})).unwrap();
         let snapshot = app.prefs_window.shell.snapshot().expect("the dialog holds a snapshot");
         assert!(snapshot.matches(&app), "Add mode from the menu is no unapplied change of the dialog");
         let saved = held_overlay(&app).expect("the dialog is open");
@@ -7178,6 +7177,13 @@ mod tests {
         );
         control(&mut app, &json!({"button": "cancel"})).unwrap();
         assert!(app.preferences.selection_click_adds, "Cancel keeps Add mode switched from the menu");
+        // A profile applied in the dialog writes the setting itself: Cancel takes that back.
+        control(&mut app, &json!({"open": "Sketch"})).unwrap();
+        app.preferences.selection_click_adds = false;
+        let snapshot = app.prefs_window.shell.snapshot().expect("the dialog holds a snapshot");
+        assert!(!snapshot.matches(&app), "Add mode from a profile is a change of the dialog");
+        control(&mut app, &json!({"button": "cancel"})).unwrap();
+        assert!(app.preferences.selection_click_adds, "Cancel takes back the Add mode of a profile applied in the dialog");
         // The page that shows the selection settings has no row for it, so its Defaults keep it.
         control(&mut app, &json!({"open": "Sketch", "button": "defaults"})).unwrap();
         assert!(app.preferences.selection_click_adds, "the Sketch page's Defaults keep Add mode");

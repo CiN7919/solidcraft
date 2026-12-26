@@ -3025,6 +3025,8 @@ fn background_only_refusal(id: &str) -> Option<String> {
                 | "ui.appBarCustomize"
                 // What a drag moves is the window's own choice, not a design's.
                 | "assembly.drag_scope"
+                // What a click in the view does is the window's setting too (#24826).
+                | "select.click_adds"
                 | "render.start"
                 | "render.export"
                 | "render.preflight"
