@@ -14523,6 +14523,11 @@ pub(crate) fn face_sel_shown_on(s: &Session, body: &str, p0: Vec3) -> Option<Sel
 
 /// [`face_sel`], searching only the body called `only` when given (a pick saved on that body).
 pub(crate) fn face_sel_on(s: &Session, only: Option<&str>, p0: Vec3) -> Option<Sel> {
+    face_sel_among(s, |b| only.is_none_or(|n| b.name == n), p0)
+}
+
+/// [`face_sel`], searching only the bodies `searched` takes.
+fn face_sel_among(s: &Session, searched: impl Fn(&solidcraft_engine::doc::ModelBody) -> bool, p0: Vec3) -> Option<Sel> {
     use solidcraft_engine::kernel::{self, FaceSurface};
 
     if !p0.is_finite() {
@@ -14531,7 +14536,7 @@ pub(crate) fn face_sel_on(s: &Session, only: Option<&str>, p0: Vec3) -> Option<S
     let st = crate::open_meshing::session_world(s);
     let frames = stored_frames(s);
     let mut best: Option<(f64, &solidcraft_engine::doc::ModelBody, usize, Vec3)> = None;
-    let bodies: Vec<_> = st.bodies.iter().filter(|b| only.is_none_or(|n| b.name == n)).map(|b| (b, stored_on(&frames, &b.name, p0))).collect();
+    let bodies: Vec<_> = st.bodies.iter().filter(|b| searched(b)).map(|b| (b, stored_on(&frames, &b.name, p0))).collect();
     // No face further than the tolerance below is taken (at most a body's chord tolerance and
     // rounding): twice the widest one. A body whose box lies further holds no such face, so its
     // triangles are not measured. A point that is not finite in some body's frame scans them all.
@@ -15371,14 +15376,24 @@ fn stand_on_face(
     // `a_cylinder_of_formulas_in_a_moved_component_keeps_them_when_edited`.
     let frame = feature_frame(s, f.component);
     let shown = (solidcraft_engine::doc::apply_point(&frame, saved.0), solidcraft_engine::doc::apply_vector(&frame, saved.1));
-    let (face, (base, now)) = match face_sel_shown(s, shown.0) {
+    let stands = |face: &Sel, now: Vec3| {
+        matches!(face, Sel::Face { body, index, .. } if planar_face(s, body, *index)
+            .is_some_and(|(_, n)| solidcraft_kernel::affine::distance_along([0.0; 3], [n.x, n.y, n.z], [now.x, now.y, now.z]) > 1.0 - 1e-9))
+    };
+    // Where faces of several bodies meet at the base, the one of the feature's own component it
+    // stands on: another component's body made earlier would else be shown as its Face, and its
+    // references be read on that body (#34880 review). Pinned by
+    // `a_cylinder_is_edited_on_its_own_part_where_another_body_shares_the_face`.
+    let own = {
+        let _world = WorldRefill::start();
+        face_sel_among(s, |b| b.component == f.component, shown.0).filter(|face| stands(face, shown.1))
+    };
+    let (face, (base, now)) = match own.or_else(|| face_sel_shown(s, shown.0)) {
         Some(face) => (Some(face), shown),
         None => (face_sel(s, saved.0), saved),
     };
-    if let Some(face @ Sel::Face { .. }) = face
-        && let Sel::Face { body, index, .. } = &face
-        && planar_face(s, body, *index)
-            .is_some_and(|(_, n)| solidcraft_kernel::affine::distance_along([0.0; 3], [n.x, n.y, n.z], [now.x, now.y, now.z]) > 1.0 - 1e-9)
+    if let Some(face) = face
+        && stands(&face, now)
         && let Kind::Primitive { at, .. } = &mut d.kind
     {
         *at = Some((base, Some(now)));

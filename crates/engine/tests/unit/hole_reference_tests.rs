@@ -855,6 +855,31 @@ fn a_total_length_measures_a_referenced_source_where_a_move_took_it() {
     }
 }
 
+/// #34880 review: two Single holes on one sketch point (50, 20), which an edit then placed 90 and
+/// 80 mm from the edge at x = 100, are measured where those references put them, x = 10 and 20,
+/// after a Move took the plate 30 mm up. Together they are 14 mm wide, so two copies over a Total
+/// Length of 34 mm stand 20 mm apart: the holes of the second at x = 30 and 40. Both were measured
+/// on the sketch point, 4 mm wide, which put them 30 mm apart, at x = 40 and 50.
+#[test]
+fn a_total_length_measures_holes_on_a_sketch_point_where_their_references_put_them() {
+    let mut s = Session::default();
+    run(&mut s, "solid.box", json!({"length": 100, "width": 40, "height": 10, "corner": [0, 0, 0], "body_name": "Plate"}));
+    run(&mut s, "sketch.create", json!({"plane": {"origin": [0, 0, 10], "x_dir": [1, 0, 0], "y_dir": [0, 1, 0]}, "name": "S"}));
+    run(&mut s, "sketch.point", json!({"point": [50, 20], "id": "q"}));
+    for name in ["A", "B"] {
+        let hole = json!({"sketch": "S", "points": ["q"], "single": true, "direction": [0, 0, -1], "diameter": 4, "depth": 6, "name": name});
+        run(&mut s, "solid.hole", hole);
+    }
+    for (name, distance) in [("A", "90"), ("B", "80")] {
+        run(&mut s, "timeline.edit", json!({"feature": name, "set": {"references": [{"edge": [100, 20, 10], "distance": distance}]}}));
+    }
+    run(&mut s, "solid.move", json!({"bodies": ["Plate"], "translate": [0, 0, 30]}));
+    let pattern = json!({"features": ["A", "B"], "dir1": [1, 0, 0], "count1": 2, "distance1": "count_total", "extent1": 34, "name": "P"});
+    run(&mut s, "solid.pattern.rectangular", pattern);
+    let bored: Vec<f64> = [10.0, 20.0, 30.0, 40.0, 50.0].into_iter().filter(|x| !solid_at(&s, Vec3::new(*x, 20.0, 39.0))).collect();
+    assert_eq!(bored, [10.0, 20.0, 30.0, 40.0], "the holes along the plate");
+}
+
 /// #34880 review: a boss or a hole placed by references on a plate in a component, which is then
 /// placed 100 mm along x and turned on its side, and the plate turned a quarter by a Move there. A
 /// pattern made in the root puts the copy on the plate, 8 mm along it from the boss, and so its
@@ -1978,6 +2003,25 @@ fn a_hole_in_the_air_placed_by_the_origin_says_how_far_its_start_moved() {
     let mut plain = plate();
     let r = run(&mut plain, "solid.hole", json!({"position": [10, 8, 20], "direction": [0, 0, -1], "depth": 4, "diameter": 5}));
     assert!(note(&r).contains("Start moved 10 mm to the first face along the axis."), "{r}");
+}
+
+/// #34880 review: in an inch design that sentence gives the distance in inches, as it does for a
+/// hole without references: from 1.5 in down to the plate's top at 1 in, 0.5 in. It said 12.7 mm.
+#[test]
+fn a_hole_in_the_air_placed_by_the_origin_says_its_start_in_the_designs_unit() {
+    let note = |references: Option<Value>| {
+        let mut s = Session::default();
+        run(&mut s, "document.units", json!({"units": "in"}));
+        run(&mut s, "solid.box", json!({"length": "2 in", "width": "2 in", "height": "1 in", "corner": [0, 0, 0], "body_name": "Plate"}));
+        let mut hole = json!({"position": [12.7, 12.7, 38.1], "direction": [0, 0, -1], "diameter": "0.25 in", "depth": "0.25 in"});
+        if let Some(references) = references {
+            hole["references"] = references;
+        }
+        run(&mut s, "solid.hole", hole)["note"].as_str().unwrap_or_default().to_string()
+    };
+    let placed = note(Some(json!([{"origin": true, "offset": ["1 in", "0.75 in"]}])));
+    assert_eq!(placed, "Start moved 0.5 in to the first face along the axis.");
+    assert_eq!(placed, note(None), "the same words as without references");
 }
 
 /// #34880 review: a hole that names no bodies is taken from the air onto the bodies it cuts, the

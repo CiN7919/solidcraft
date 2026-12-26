@@ -32478,9 +32478,15 @@ fn referenced_source_as_drawn(
     let (spots, dir) = hole_spots_before_moves(doc, vals, st, src, own, copier)?;
     let [spot] = spots.as_slice() else { return Ok(None) };
     let mut drawn = src.clone();
-    if let FeatureKind::Hole { position, at, direction, references, .. } = &mut drawn.kind {
+    if let FeatureKind::Hole { position, at, direction, points, references, .. } = &mut drawn.kind {
         position.0 = spot.at;
         *at = None;
+        // A Single hole on a sketch point takes references through `timeline.edit`, and its point
+        // is read before its position: kept, two such holes would be measured at the point itself.
+        // Pinned by `a_total_length_measures_holes_on_a_sketch_point_where_their_references_put_them`.
+        if points.as_ref().is_some_and(|p| p.single) {
+            *points = None;
+        }
         *direction = crate::dir_expr(dir);
         references.clear();
     }

@@ -9283,8 +9283,8 @@ pub(super) fn hole_with(s: &mut Session, p: &Value, cmd: &'static str, hardware:
     if let Some(d) = snapped
         && !reply.get("note").and_then(Value::as_str).is_some_and(|n| n.contains("Start moved"))
     {
-        let mm = format!("{d:.6}");
-        add_note(&mut reply, &format!("Start moved {} mm to the first face along the axis.", mm.trim_end_matches('0').trim_end_matches('.')));
+        let (_, shown) = s.doc.design_length(d);
+        add_note(&mut reply, &format!("Start moved {shown} to the first face along the axis."));
     }
     Ok(reply)
 }

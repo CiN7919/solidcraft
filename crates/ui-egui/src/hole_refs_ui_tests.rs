@@ -841,6 +841,40 @@ fn a_cylinder_in_a_moved_component_is_edited_on_its_own_face() {
     }
 }
 
+/// #34880 review: a cylinder or a cone on a part is edited on the part's own face where a body of
+/// the root, made earlier, has a face at the same place: the block Under stands from x = 100, where
+/// the component of the part Top is moved to, and both tops are at z = 10. The window showed the
+/// face of Under. OK then leaves the boss on Top.
+#[test]
+fn a_cylinder_is_edited_on_its_own_part_where_another_body_shares_the_face() {
+    for (command, params) in [
+        ("solid.cylinder", json!({"base": [20, 15, 10], "axis": [0, 0, 1], "radius": 2, "height": 5, "operation": "join"})),
+        ("solid.cone", json!({"base": [20, 15, 10], "axis": [0, 0, 1], "radius": 2, "top_radius": 1, "height": 5, "operation": "join"})),
+    ] {
+        let mut h = plate();
+        let under = json!({"length": 50, "width": 40, "height": 10, "corner": [100, 0, 0], "operation": "new", "body_name": "Under"});
+        h.app.run("solid.box", under).unwrap();
+        h.app.run("component.create", json!({"name": "Part", "grounded": false})).unwrap();
+        h.app.run("solid.box", json!({"length": 50, "width": 40, "height": 10, "corner": [0, 0, 0], "body_name": "Top"})).unwrap();
+        h.app.run(command, params).unwrap();
+        let id = h.app.session.doc.features.last().unwrap().id;
+        let occurrence = h.app.session.doc.occurrences[0].id;
+        h.app.run("occurrence.move", json!({"occurrence": occurrence, "translate": [100, 0, 0]})).unwrap();
+        h.settle();
+        h.step(&json!({"call": "ui.editFeature", "params": {"feature": id}})).unwrap();
+        h.frames(4);
+        let items = h.app.dialog.as_ref().unwrap().inputs[0].items.clone();
+        assert!(
+            matches!(items.as_slice(), [Sel::Face { body, .. }] if body.starts_with("Top")),
+            "{command}: the face of the part, not of the block at the same place: {items:?}"
+        );
+        h.step(&json!({"widget": "OK"})).unwrap();
+        assert!(h.app.dialog.is_none(), "{command}: OK closed the dialog: {:?}", h.app.dialog.as_ref().map(|d| &d.error));
+        let edited = h.app.session.doc.features.iter().find(|g| g.id == id).unwrap();
+        assert_eq!(edited.component, h.app.session.doc.occurrences[0].component, "{command}: it stays the part's");
+    }
+}
+
 /// #34880 review: a Cylinder whose base and axis hold parameters, in a component moved 100 mm
 /// along +x or turned a quarter about X, keeps them through Edit Feature and an OK with nothing
 /// changed: `bx` set to 30 mm then moves it on its part. Its saved base, in the part's frame, was
