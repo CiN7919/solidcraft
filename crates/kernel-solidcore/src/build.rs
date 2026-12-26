@@ -1459,7 +1459,7 @@ fn loft_with_rails_by(sections: &[(Plane, Loop2)], joins: LoftJoins, rails: &[Ve
     // Where each rail meets each section as given, for the matching: the rails turn the pairing of
     // smooth sections (#16528). A rail that misses a section is refused where the stations are
     // made, with the message it always had.
-    let guides = if joins.is_some() { rail_guides(sections, rails) } else { Vec::new() };
+    let guides = if joins.is_some() { rail_guides(sections, rails, &shape.connectors) } else { Vec::new() };
     let pins = Pins { connectors: &shape.connectors, guides: &guides };
     let (reversed, numbered, loops, first) = loft_start(sections, joins, pins)?;
     let runs = joins.is_some();
@@ -1488,13 +1488,14 @@ pub fn loft_end_frames(sections: &[(Plane, Loop2)], joins: &[bool], shape: &Loft
 
 /// Where each of one or two `rails` meets each closed section as given
 /// ([`crate::loft_rails::rail_points`]), none for a rail that misses a section or for more rails:
-/// the railed loft refuses those with its own message.
-pub(crate) fn rail_guides(sections: &[(Plane, Loop2)], rails: &[Vec<Vec3>]) -> Vec<Vec<crate::LoftPoint>> {
+/// the railed loft refuses those with its own message. `connectors` are the loft's own, which a
+/// rail beside them keeps clear of.
+pub(crate) fn rail_guides(sections: &[(Plane, Loop2)], rails: &[Vec<Vec3>], connectors: &[Vec<crate::LoftPoint>]) -> Vec<Vec<crate::LoftPoint>> {
     if !(1..=2).contains(&rails.len()) {
         return Vec::new();
     }
     let given: Vec<(Plane, &[Seg2])> = sections.iter().map(|(p, l)| (*p, l.segs.as_slice())).collect();
-    crate::loft_rails::rail_points(&given, rails).unwrap_or_default()
+    crate::loft_rails::rail_points(&given, rails, connectors).unwrap_or_default()
 }
 
 /// A loft through regions with matching hole counts. Hole walls are built alongside the

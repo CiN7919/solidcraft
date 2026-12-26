@@ -25,6 +25,7 @@
 //! those of an arc or a spline against it (#12512); a station's control points then go straight
 //! between the sections' and its weights with them, so the weights need not agree either.
 
+use cad_geom::profile::Seg2Geom;
 use solidcore_ops::sweep::railed::LoftFold;
 use solidcore_record::{Plane, Seg2, Vec3};
 use solidcraft_geom::bspline::{CurveN, HPoint};
@@ -878,11 +879,20 @@ fn rail(pts: &[Vec3], sections: &[Section], tol: f64, which: usize, given: &dyn 
 /// given by solidcore, so a loft's matching can take them before it cuts anything (#16528). A
 /// vertex of the section within the [`Anchor`]'s reach is the point
 /// ([`crate::loft_shape::loft_section_point_within`]), and one within [`PATH_CHORD`] too: a
-/// shorter piece would split the wall. That last allowance is dropped where it would take two
-/// rails to one vertex, which would read as rails that cross (pinned by
-/// `two_straight_rails_beside_one_corner_keep_their_own_points`). A rail that does not meet a
-/// section is [`rail`]'s error.
-pub(crate) fn rail_points(sections: &[(Plane, &[Seg2])], rails: &[Vec<Vec3>]) -> Result<Vec<Vec<crate::LoftPoint>>> {
+/// shorter piece would split the wall. That last allowance is dropped where it would take a rail to
+/// a vertex that another rail is at, or one of `connectors` (their points on the sections, as given)
+/// is at or beside: the two would share a point here and part on another section, which reads as
+/// rails that cross. Where they still share it here and not on every section, the reach is dropped
+/// too, and each keeps the point it was found at (pinned by
+/// `two_straight_rails_beside_one_corner_keep_their_own_points`,
+/// `two_curved_rails_beside_one_corner_keep_their_own_points` and
+/// `a_rail_beside_a_connector_keeps_its_own_point`). A rail that does not meet a section is
+/// [`rail`]'s error.
+pub(crate) fn rail_points(
+    sections: &[(Plane, &[Seg2])],
+    rails: &[Vec<Vec3>],
+    connectors: &[Vec<crate::LoftPoint>],
+) -> Result<Vec<Vec<crate::LoftPoint>>> {
     let fail = |m: &str| KernelError::Failed(format!("loft rails: {m}"));
     let secs =
         sections.iter().map(|(plane, segs)| Section::of(plane, segs, (0..segs.len()).map(|i| vec![i]).collect())).collect::<Result<Vec<_>>>()?;
@@ -908,18 +918,33 @@ pub(crate) fn rail_points(sections: &[(Plane, &[Seg2])], rails: &[Vec<Vec3>]) ->
         .iter()
         .map(|anchors| anchors.iter().enumerate().map(|(k, a)| point(k, a, a.reach.max(PATH_CHORD))).collect::<Result<Vec<_>>>())
         .collect::<Result<Vec<_>>>()?;
-    for (k, (_, segs)) in sections.iter().enumerate() {
-        // The section's vertex a point is at, the end of one piece being the start of the next.
-        let vertex = |p: &crate::LoftPoint| match p.fraction {
-            0.0 => Some(p.piece),
-            1.0 => Some(if p.piece + 1 == segs.len() { 0 } else { p.piece + 1 }),
-            _ => None,
-        };
-        let at: Vec<Option<usize>> = found.iter().map(|points| points.get(k).and_then(vertex)).collect();
+    // The section's vertex a point is at, the end of one piece being the start of the next.
+    let vertex = |k: usize, p: &crate::LoftPoint| match p.fraction {
+        0.0 => Some(p.piece),
+        1.0 => Some(if sections.get(k).is_some_and(|(_, segs)| p.piece + 1 == segs.len()) { 0 } else { p.piece + 1 }),
+        _ => None,
+    };
+    // The vertex a connector's point on section `k` is within `reach` of.
+    let held = |k: usize, points: &[crate::LoftPoint], reach: f64| {
+        let (p, (plane, segs)) = (points.get(k)?, sections.get(k)?);
+        let place = plane.to_world(segs.get(p.piece)?.point_at(p.fraction));
+        crate::loft_shape::loft_section_point_within(plane, segs, place, reach).ok()?.and_then(|p| vertex(k, &p))
+    };
+    // First without the allowance, then, where two still share a vertex of this section and not of every one, as found.
+    for exact in [false, true] {
+        let at: Vec<Vec<Option<usize>>> = found.iter().map(|points| points.iter().enumerate().map(|(k, p)| vertex(k, p)).collect()).collect();
         for (i, (anchors, points)) in met.iter().zip(&mut found).enumerate() {
-            let (Some(a), Some(p), Some(v)) = (anchors.get(k), points.get_mut(k), at.get(i).copied().flatten()) else { continue };
-            if at.iter().enumerate().any(|(j, w)| j != i && *w == Some(v)) {
-                *p = point(k, a, a.reach)?;
+            let Some(mine) = at.get(i) else { continue };
+            for (k, (a, p)) in anchors.iter().zip(points).enumerate() {
+                let Some(v) = mine.get(k).copied().flatten() else { continue };
+                let within = if exact { a.reach } else { a.reach.max(PATH_CHORD) };
+                let rail = at.iter().enumerate().any(|(j, w)| j != i && w.get(k) == Some(&Some(v)) && !(exact && w == mine));
+                let connector = connectors.iter().any(|c| {
+                    held(k, c, within) == Some(v) && !(exact && mine.iter().enumerate().all(|(s, v)| v.is_some() && held(s, c, within) == *v))
+                });
+                if rail || connector {
+                    *p = point(k, a, if exact { 0.0 } else { a.reach })?;
+                }
             }
         }
     }

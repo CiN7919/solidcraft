@@ -4384,7 +4384,7 @@ fn closed_sections(
         return Ok((plain, reversed));
     };
     let flat = flat_joins(sections, joins);
-    let guides = crate::build::rail_guides(&loops, rails);
+    let guides = crate::build::rail_guides(&loops, rails, connectors);
     closed_runs(&loops, &flat, Pins { connectors, guides: &guides }, |_, plane, s| crate::loft_rails::nurbs(&crate::freeform::segment(plane, s)?.0))
 }
 
@@ -4453,7 +4453,7 @@ pub fn loft_shown(sections: &[(Plane, Vec<Seg2>)], joins: &[Vec<bool>], rails: &
     let reversed = crate::build::loft_reversed(&loops)?;
     let numbered = loops.iter().map(|(p, _)| *p).zip(crate::numbered::number_loops(loops.iter().map(|(_, l)| l))).collect::<Vec<_>>();
     let flat = flat_joins(sections, joins);
-    let guides = crate::build::rail_guides(&loops, rails);
+    let guides = crate::build::rail_guides(&loops, rails, &shape.connectors);
     let pins = Pins { connectors: &shape.connectors, guides: &guides };
     Ok(crate::build::loft_numbered_runs_shown(&numbered, reversed, false, Some(&flat), pins)?.1)
 }

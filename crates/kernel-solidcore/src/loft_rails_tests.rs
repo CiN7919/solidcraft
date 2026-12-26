@@ -1249,7 +1249,7 @@ fn two_straight_rails_beside_one_corner_keep_their_own_points() {
     let sections = [(at(0.0), sq.segs.as_slice()), (at(1.0), sq.segs.as_slice())];
     let up = |x: f64, y: f64| vec![Vec3::new(x, y, 0.0), Vec3::new(x, y, 1.0)];
     let met = |rails: &[Vec<Vec3>]| -> Vec<Vec<(usize, f64)>> {
-        let found = crate::loft_rails::rail_points(&sections, rails).unwrap();
+        let found = crate::loft_rails::rail_points(&sections, rails, &[]).unwrap();
         found.iter().map(|points| points.iter().map(|p| (p.piece, p.fraction)).collect()).collect()
     };
     let (before, after) = (up(0.995, -1.0), up(1.0, -0.995));
@@ -1261,6 +1261,60 @@ fn two_straight_rails_beside_one_corner_keep_their_own_points() {
     }
     let corner = met(&[up(1.0, -1.0), up(1.0, -1.0)]);
     assert!(corner.iter().flatten().all(|p| matches!(*p, (0, 1.0) | (1, 0.0))), "{corner:?}");
+}
+
+/// The same for two arcs that start 0.002 mm to either side of one corner and part on the way up.
+/// What their polylines may be off them (0.006 mm) reaches the corner from both, so both were taken
+/// to it. Two arcs drawn through the corner on both sections still share it.
+#[test]
+fn two_curved_rails_beside_one_corner_keep_their_own_points() {
+    let sq = square(1.0);
+    let sections = [(at(0.0), sq.segs.as_slice()), (at(1.0), sq.segs.as_slice())];
+    // From `a` up to `b`, square to `side`, 0.1 mm off the straight line at its middle.
+    let arc = |a: Vec3, b: Vec3, side: Vec3| {
+        let (half, rise) = (0.5 * a.dist(b), 0.1);
+        let r = (half * half + rise * rise) / (2.0 * rise);
+        let across = side.cross(b - a) * (1.0 / a.dist(b));
+        let center = a.lerp(b, 0.5) + across * (r - rise);
+        let seg = crate::PathSeg::Arc { a, center, axis: side, angle: 2.0 * (half / r).det_asin() };
+        assert!(seg.end().dist(b) < 1e-9, "{:?}", seg.end());
+        crate::guide_rail_points(&crate::PointPath { pieces: vec![crate::PointPiece::Spans(vec![seg])] })
+    };
+    let met = |rails: &[Vec<Vec3>]| -> Vec<Vec<(usize, f64)>> {
+        let found = crate::loft_rails::rail_points(&sections, rails, &[]).unwrap();
+        found.iter().map(|points| points.iter().map(|p| (p.piece, p.fraction)).collect()).collect()
+    };
+    let before = arc(Vec3::new(0.998, -1.0, 0.0), Vec3::new(0.5, -1.0, 1.0), Vec3::Y);
+    let after = arc(Vec3::new(1.0, -0.998, 0.0), Vec3::new(1.0, -0.5, 1.0), Vec3::X);
+    assert_eq!(met(std::slice::from_ref(&before))[0][0], (0, 1.0), "alone it is taken to the corner");
+    let both = met(&[before, after]);
+    for (points, want) in both.iter().zip([[(0, 0.999), (0, 0.75)], [(1, 0.001), (1, 0.25)]]) {
+        assert!(points.iter().zip(want).all(|(p, w)| p.0 == w.0 && (p.1 - w.1).abs() < 1e-6), "{both:?}");
+    }
+    let (low, high) = (Vec3::new(1.0, -1.0, 0.0), Vec3::new(1.0, -1.0, 1.0));
+    let corner = met(&[arc(low, high, Vec3::Y), arc(low, high, Vec3::X)]);
+    assert!(corner.iter().flatten().all(|p| matches!(*p, (0, 1.0) | (1, 0.0))), "{corner:?}");
+}
+
+/// A straight rail 0.005 mm before a corner, and a connector at that corner that goes to another
+/// place on the next section: taken to the corner, the rail shared the connector's point there and
+/// the loft was refused as crossing. Beside a connector 0.002 mm before the corner it was taken past
+/// it. With the connector at another corner the rail still goes to its own.
+#[test]
+fn a_rail_beside_a_connector_keeps_its_own_point() {
+    let sq = square(1.0);
+    let sections = [(at(0.0), sq.segs.as_slice()), (at(1.0), sq.segs.as_slice())];
+    let rail = [vec![Vec3::new(0.995, -1.0, 0.0), Vec3::new(0.995, -1.0, 1.0)]];
+    let point = |piece: usize, fraction: f64| crate::LoftPoint { piece, fraction };
+    let met = |connector: [crate::LoftPoint; 2]| -> Vec<(usize, f64)> {
+        let found = crate::loft_rails::rail_points(&sections, &rail, &[connector.to_vec()]).unwrap();
+        found.iter().flatten().map(|p| (p.piece, p.fraction)).collect()
+    };
+    for first in [point(0, 1.0), point(1, 0.0), point(0, 0.999)] {
+        let found = met([first, point(1, 0.5)]);
+        assert!(found[0].0 == 0 && (found[0].1 - 0.9975).abs() < 1e-9 && found[1] == (0, 1.0), "{first:?}: {found:?}");
+    }
+    assert_eq!(met([point(2, 0.0), point(2, 0.0)]), [(0, 1.0); 2]);
 }
 
 /// A loft of three rings along an arc rail drawn exactly through the first point of each, the
