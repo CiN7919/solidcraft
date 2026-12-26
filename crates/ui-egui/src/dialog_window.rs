@@ -48,11 +48,16 @@ pub(crate) struct DialogWindow {
     /// the main window runs its shortcuts before the docked card reads Enter, so it is given to
     /// the dialog once those keys have run (#34244 review).
     pub(crate) enter_later: Option<bool>,
+    /// An Escape pressed while a key above still waits, which it must not take back: a Save or an
+    /// Undo of the design is not the draft's to cancel. The dialog gets it once those keys have run,
+    /// as the docked card reads Escape after the main window's shortcuts (#34244 review).
+    pub(crate) escape_later: bool,
     /// OK, Apply or Cancel clicked in the window while a key above still waits: it goes to the
     /// dialog once that key has run ([`answer`]).
     answer_later: Option<crate::ui_kit::Action>,
-    /// The system's close button was pressed while a key above still waits: the dialog docks once
-    /// it has run, so a Dialog OK pressed just before is not lost (#34244 review).
+    /// The system's close button or Dock Dialog was pressed while a key or a click above still
+    /// waits: the dialog docks once it has been answered, so an OK given just before is not lost
+    /// (#34244 review).
     dock_later: bool,
     /// A name prompt (Save Preset) of the dialog in its window is open, and the main window,
     /// where it is drawn, was given the system's keyboard for it.
@@ -139,6 +144,17 @@ pub(crate) fn flip(window: &mut DialogWindow, opened: u64) {
     end_showing(window);
 }
 
+/// The header's button: the dialog opened as `opened` moves out, or docks. Docking drops what waits
+/// in the window, so it comes after the keys pressed before it, as the system's close button does
+/// (#34244 review).
+pub(crate) fn toggle(window: &mut DialogWindow, opened: u64) {
+    if window.popped == Some(opened) && answers_wait(window) {
+        window.dock_later = true;
+    } else {
+        flip(window, opened);
+    }
+}
+
 /// Forgets what belonged to the window's showing that ends: its place given, its opening time (a
 /// later attempt gets the whole timeout), a field it was to focus, and keys not run yet.
 pub(crate) fn end_showing(window: &mut DialogWindow) {
@@ -151,12 +167,18 @@ pub(crate) fn end_showing(window: &mut DialogWindow) {
 
 /// Whether a key pressed in the window still waits for the app.
 fn keys_wait(window: &DialogWindow) -> bool {
-    !window.keys_out.is_empty() || window.enter_later.is_some()
+    !window.keys_out.is_empty() || window.enter_later.is_some() || window.escape_later
+}
+
+/// Whether a key pressed in the window, or a click on its OK, Apply or Cancel, still waits.
+fn answers_wait(window: &DialogWindow) -> bool {
+    keys_wait(window) || window.answer_later.is_some()
 }
 
 fn clear_keys(window: &mut DialogWindow) {
     window.keys_out.clear();
     window.enter_later = None;
+    window.escape_later = false;
     window.answer_later = None;
 }
 
@@ -634,15 +656,24 @@ pub(crate) fn show<R: Default>(
     {
         (keys.enter, keys.enter_pressed, keys.enter_shift) = (true, true, shift);
     }
-    if window.enter_later.is_some() {
+    // An Escape comes after the keys that wait, and is this frame's once they have run.
+    if window.keys_out.is_empty() {
+        keys.escape |= std::mem::take(&mut window.escape_later) && !chords.blocked;
+    } else if std::mem::take(&mut keys.escape) {
+        window.escape_later = true;
+    }
+    if window.enter_later.is_some() || window.escape_later {
         ctx.request_repaint();
     }
     // The system's close button docks the dialog back; the command goes on. While a modal card of
     // the app waits for its answer it does nothing, as the dialog's own buttons do, and one pressed
     // before the card opened waits for that answer (#34244 review).
     if (close || window.dock_later) && !crate::ui_kit::Container::modal_input_blocked_here_or_root(ctx) {
-        window.dock_later = keys_wait(window);
-        if !window.dock_later {
+        window.dock_later = answers_wait(window);
+        if window.dock_later {
+            // A click that waited goes to the dialog in this frame, after this: it docks in the next.
+            ctx.request_repaint();
+        } else {
             window.popped = None;
             end_showing(window);
         }
@@ -1000,6 +1031,73 @@ mod tests {
         window.opening = Some(1.9);
         flip(&mut window, 3);
         assert_eq!((window.popped, window.focus_next, window.keys_out.len(), window.opening), (None, None, 0, None));
+    }
+
+    /// (#34244 review) Ctrl+S and then Escape in one batch of the window: the Escape waits until the
+    /// key has run, and is the dialog's then; alone it is the dialog's at once. Fails when it is
+    /// given with the key still queued: the draft closed, and the key was dropped with it.
+    #[test]
+    fn an_escape_waits_for_the_keys_pressed_before_it() {
+        let (save, escape) = (press(egui::Key::S, egui::Modifiers::COMMAND), press(egui::Key::Escape, egui::Modifiers::NONE));
+        let (ctx, chords) = (host(), Chords::default());
+        let mut window = DialogWindow::default();
+        let mut pass = |window: &mut DialogWindow, events: &[egui::Event]| in_window(&ctx, events, &chords, window, |_| ((), None)).1.escape;
+        assert!(pass(&mut window, std::slice::from_ref(&escape)), "nothing waits");
+        assert!(!pass(&mut window, &[save, escape]), "Save comes first");
+        assert_eq!((window.keys_out.len(), window.escape_later), (1, true));
+        assert!(!pass(&mut window, &[]), "still waiting");
+        window.keys_out.clear();
+        assert!(pass(&mut window, &[]), "Save has run");
+        assert!(!pass(&mut window, &[]), "given once");
+    }
+
+    /// (#34244 review) The same through the app: the Undo pressed before Escape takes the design's
+    /// box back, and then the dialog closes.
+    #[test]
+    fn the_undo_pressed_before_an_escape_is_the_designs() {
+        let mut h = box_dialog_out();
+        assert_eq!(h.app.session.doc.features.len(), 1);
+        h.app.dialog_window.keys_out.push(crate::keymap::key_name(egui::Key::Z, egui::Modifiers::COMMAND));
+        h.app.dialog_window.escape_later = true;
+        h.frames(3);
+        assert!(h.app.session.doc.features.is_empty(), "the box is undone");
+        assert!(h.app.dialog.is_none(), "and the dialog cancelled");
+    }
+
+    /// (#34244 review) Dock Dialog pressed with a key still queued docks once it has run, and a
+    /// click on OK that waited is given to the dialog before the window's close docks it. Fails when
+    /// either docks at once, which dropped the key or the click.
+    #[test]
+    fn docking_waits_for_the_keys_and_the_click_before_it() {
+        use crate::ui_kit::Action;
+        let ctx = host();
+        for header in [true, false] {
+            let mut window = DialogWindow::default();
+            toggle(&mut window, 3);
+            window.keys_out.push("F9".into());
+            assert_eq!(answer(&mut window, Action::Ok), Action::None, "the click waits for the key");
+            let mut info = egui::ViewportInfo::default();
+            if header {
+                toggle(&mut window, 3);
+            } else {
+                info.events.push(egui::ViewportEvent::Close);
+            }
+            let mut pass = |window: &mut DialogWindow, info| {
+                in_window_with(&ctx, (&[], info), |_| {}, &Chords::default(), window, |_| ((), None));
+            };
+            pass(&mut window, info);
+            assert_eq!((window.popped, window.keys_out.len()), (Some(3), 1), "header: {header}");
+            window.keys_out.clear();
+            pass(&mut window, egui::ViewportInfo::default());
+            assert_eq!(window.popped, Some(3), "the click has not been given yet, header: {header}");
+            assert_eq!(answer(&mut window, Action::None), Action::Ok, "header: {header}");
+            pass(&mut window, egui::ViewportInfo::default());
+            assert_eq!((window.popped, window.dock_later), (None, false), "header: {header}");
+        }
+        let mut window = DialogWindow::default();
+        toggle(&mut window, 3);
+        toggle(&mut window, 3);
+        assert_eq!(window.popped, None, "with nothing waiting it docks at once");
     }
 
     /// Text typed in the window forgets the dialog's drags before Undo is read (#34244 review):

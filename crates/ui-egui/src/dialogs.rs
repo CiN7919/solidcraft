@@ -9231,6 +9231,8 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
             if std::mem::take(&mut window_keys.enter) | std::mem::take(&mut enter) {
                 app.dialog_window.enter_later = Some(window_keys.enter_shift);
             }
+            // And so does an Escape, which would otherwise close the dialog the key was pressed for.
+            app.dialog_window.escape_later |= std::mem::take(&mut window_keys.escape);
         }
         // OK, Apply or Cancel clicked in the window waits for the keys queued so far; the click of
         // an earlier frame whose keys have run since is this frame's. A modal card's answer comes
@@ -9259,7 +9261,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
             // the header's press and release went to the workspace tracker as a click that
             // picked nothing, which would clear the drags' Undo steps when it settles
             crate::dialog_drag_undo::drop_click(&mut d);
-            crate::dialog_window::flip(&mut app.dialog_window, d.opened);
+            crate::dialog_window::toggle(&mut app.dialog_window, d.opened);
         }
         if let Some(size) = &sized {
             size.apply(ctx, resize, host.panel.width, host.panel.last_body_height(ctx), vp);
