@@ -7773,8 +7773,8 @@ impl SolveApp {
                 }
             };
             // A chosen quit has asked about unsaved changes: one made now would be lost, in any tab.
-            if self.quit_under_way() && Self::is_mutating_existing_tab(&req) {
-                let _ = req.reply.send(json!({"ok": false, "error": "SolidCraft is closing: it takes no more changes"}));
+            if self.quit_under_way() && control_job::lost_by_a_quit(&req) {
+                let _ = req.reply.send(control_job::closing());
                 continue;
             }
             // Another tab's design is not the one being checked: its requests go there as usual,

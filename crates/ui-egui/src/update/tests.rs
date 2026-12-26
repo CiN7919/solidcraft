@@ -2759,6 +2759,61 @@ fn a_window_looking_for_programs_at_work_takes_no_edit() {
     assert!(h.app.run("solid.box", json!({"length": 1, "width": 1, "height": 1})).is_err());
 }
 
+/// Nor does a design in another tab change after a chosen quit: not by a change that was being
+/// computed for it, nor by one waiting in its own queue, where its assistant puts them.
+#[test]
+fn a_quit_takes_no_change_for_a_design_in_another_tab() {
+    let mut h = crate::scenario::Harness::new();
+    h.app.home.open = false;
+    h.app.preferences.file_operations_wait = false;
+    h.app.preferences.agent_off_thread = true;
+    crate::documents::open_tab(&mut h.app, solidcraft_engine::Session::default()).unwrap();
+    h.app.run("solid.box", json!({"length": 2, "width": 3, "height": 4})).unwrap();
+    h.app.run("file.save_as", json!({"path": h.dir.join("behind.sc").to_string_lossy()})).unwrap();
+    crate::view_memory::wait_for_pending().unwrap();
+    h.app.session.settle_feature_checks(true);
+    let (tab, document) = (h.app.docs.current_tab(), h.app.session.document_id.clone());
+    crate::documents::switch(&mut h.app, 0);
+    h.frames(2);
+    h.app.apply_off_thread = Some(std::time::Duration::ZERO);
+    let request = |command: &str, params: serde_json::Value| {
+        crate::control::ControlRequest::new("engine.execute", json!({"command": command, "params": params, "document": document}))
+    };
+    let a_box = || request("solid.box", json!({"corner": [20, 0, 0], "length": 5, "width": 5, "height": 5, "operation": "new_body"}));
+    let (tx, rx) = std::sync::mpsc::channel();
+    h.app.control_rx = Some(rx);
+    let (computed, computed_reply) = a_box();
+    tx.send(computed).unwrap();
+    let ctx = h.ctx.clone();
+    h.app.drain_control(&ctx);
+    let (queued, queued_reply) = a_box();
+    let (restore, restore_reply) = request("edit.restore_checkpoint", json!({"name": "before"}));
+    let (read, read_reply) = request("inspect.measure", json!({}));
+    let jobs = &mut h.app.docs.slot_for_tab_mut(tab).unwrap().jobs.chat_jobs;
+    assert!(jobs.job.is_some(), "the change is computed beside the window");
+    jobs.held.extend([queued, restore, read]);
+    crate::documents::request_quit(&mut h.app);
+    assert!(h.app.quit_under_way(), "both designs are saved: there is nothing to ask");
+    let mut answer = |reply: &std::sync::mpsc::Receiver<serde_json::Value>| {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
+        loop {
+            h.frames(1);
+            if let Ok(got) = reply.try_recv() {
+                break got;
+            }
+            assert!(std::time::Instant::now() < deadline, "answered");
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+    };
+    for reply in [&computed_reply, &queued_reply, &restore_reply] {
+        let got = answer(reply);
+        assert!(got["ok"] == false && got["error"].as_str().unwrap().contains("is closing"), "{got}");
+    }
+    assert_eq!(answer(&read_reply)["ok"], true, "a question about the design is still answered");
+    let behind = &h.app.docs.slot_for_tab_mut(tab).unwrap().session;
+    assert!(behind.doc.features.len() == 1 && !behind.is_dirty(), "the design behind is as it was saved");
+}
+
 /// With no update waiting, a quit looks for nothing except where there are Quick Look
 /// extensions to end (macOS): elsewhere the window closes at once.
 #[test]
