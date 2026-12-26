@@ -879,15 +879,18 @@ fn too_big_for_a_picture(key: &str) -> bool {
     solidcraft_engine::io::vfs::len(key).ok().and_then(|size| solidcraft_engine::io::limits::memory_short(key, size)).is_some()
 }
 
-/// Whether opening the file is refused for its size: past the largest size set in Preferences.
+/// Whether opening the file is refused for its size: past the largest size set in Preferences for its kind,
+/// told by its name as `doc.open` tells it.
 fn past_the_size_limit(key: &str) -> bool {
-    use solidcraft_engine::io::limits::Kind;
-    let design = std::path::Path::new(key)
-        .extension()
-        .and_then(|e| e.to_str())
-        .is_some_and(|e| ["sc", "solidcraft", "json"].iter().any(|d| e.eq_ignore_ascii_case(d)));
-    let limit = if design { Kind::Design } else { Kind::Step }.limit();
-    solidcraft_engine::io::vfs::len(key).is_ok_and(|size| size > limit)
+    use solidcraft_engine::io::{self, limits::Kind};
+    let kind = if io::is_design_path(key) || io::is_drawing_path(key) {
+        Kind::Design
+    } else if io::is_point_cloud_path(key) {
+        Kind::PointCloud
+    } else {
+        Kind::Step
+    };
+    io::vfs::len(key).is_ok_and(|size| size > kind.limit())
 }
 
 /// Send every readable picture before starting any cold model work. A portable picture in a
@@ -2932,26 +2935,31 @@ mod tests {
     }
 
     /// A file over the largest size to open is not begun, and so not marked (#36829 review): the size can be raised in
-    /// Preferences, and the design then gets its chance. One of the largest size is read.
+    /// Preferences, and the design then gets its chance. One of the largest size is read. Each kind of file has the limit
+    /// it is opened under: a part, an assembly and a drawing that of a design.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn a_recent_design_over_the_size_limit_is_not_begun() {
-        let path = std::env::temp_dir().join(format!("solidcraft-over-the-limit-{}.sc", std::process::id()));
-        let key = path.to_string_lossy().into_owned();
-        let limit = solidcraft_engine::io::limits::Kind::Design.limit();
+        use solidcraft_engine::io::limits::Kind;
         let stop = std::sync::Arc::new(solidcraft_engine::doc::progress::Progress::default());
-        for (size, begun) in [(limit + 1, false), (limit, true)] {
-            std::fs::File::create(&path).unwrap().set_len(size).unwrap();
-            let asked = std::cell::Cell::new(false);
-            // Asked, it answers no: nothing of the file is read here.
-            let made = make_begun(&key, &stop, &|| {
-                asked.set(true);
-                false
-            });
-            assert!(made.1.is_none());
-            assert_eq!(asked.get(), begun, "{size} bytes");
+        assert!(Kind::Design.limit() < Kind::Step.limit() && Kind::Step.limit() < Kind::PointCloud.limit(), "three limits to tell apart");
+        let designs = ["sc", "scprt", "scasm", "solidcraft", "json", "scdwg", "SCPRT"].map(|ext| (ext, Kind::Design));
+        for (ext, kind) in designs.into_iter().chain([("stl", Kind::Step), ("ply", Kind::PointCloud)]) {
+            let path = std::env::temp_dir().join(format!("solidcraft-over-the-limit-{}.{ext}", std::process::id()));
+            let key = path.to_string_lossy().into_owned();
+            for (size, begun) in [(kind.limit() + 1, false), (kind.limit(), true)] {
+                std::fs::File::create(&path).unwrap().set_len(size).unwrap();
+                let asked = std::cell::Cell::new(false);
+                // Asked, it answers no: nothing of the file is read here.
+                let made = make_begun(&key, &stop, &|| {
+                    asked.set(true);
+                    false
+                });
+                assert!(made.1.is_none());
+                assert_eq!(asked.get(), begun, ".{ext}, {size} bytes");
+            }
+            std::fs::remove_file(path).unwrap();
         }
-        std::fs::remove_file(path).unwrap();
     }
 
     /// Too little memory just now says nothing about the design (#36829 review): it is not built, and not marked, so a
