@@ -12,7 +12,9 @@
 //!
 //! **How it is decided.** A point of S at depth `h` under E, with outward normal `n`, moves to the
 //! depth `h + d n·e` (`e` the outward normal of E, `d` the wall), and lies beyond E' where
-//! `h < d (1 - n·e)`. For a radius that runs straight between its corners, S is rolled out by balls
+//! `h < d (1 - n·e)`. That inequality is the wall only where the point is under E: a point on
+//! the outward side has `h < 0`, which satisfies it without the wall holding the piece. For a
+//! radius that runs straight between its corners, S is rolled out by balls
 //! whose contacts keep one angle to the round's direction: `n·e` is one number all over S and `h`
 //! is greatest on its edge with the zone or with R. On the zone, a ball of centre depth `c` and
 //! radius `r`, `h = c - r n·e`, and the rule reads `c < d + (r - d) n·e`, which is linear in `n·e`
@@ -27,7 +29,10 @@
 //! ([`beyond`]). So a foot under a wall that leans out keeps its inset, though every point of it
 //! is within the wall of E: one 3 mm high, under a wall that leans out by 45 degrees, inset by 4 mm
 //! still reaches 0.66 mm above E'. It is read as a last piece where it is parted in two or more
-//! faces with one face above them all, as a strip is once `closing_strips` has split it.
+//! faces with one face above them all, as a strip is once `closing_strips` has split it. The face
+//! above meets every part of such a foot at a crease, so the parts go together or not at all
+//! ([`whole_feet`]): the rounded strip of a tube's side has a crease above it too, but the flat
+//! sides beside it stay, and no part of that foot goes.
 //!
 //! **What is built.** S and the zone join the executive's collapsed faces and get no offset. R'
 //! and E' are mated across them, and the edges of the two walls along S, which close to the points
@@ -35,7 +40,7 @@
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::consumed::{plane, Plane};
 use super::eliminated_strip::neighbour;
@@ -84,6 +89,26 @@ struct LastPiece {
     outer: EdgeId,
     /// Each edge along the round, with its vertex away from the plane and the one on it.
     along: [(EdgeId, VertexId, VertexId); 2],
+    /// The faces beside the piece that `before` meets at a crease ([`whole_feet`]).
+    creased: Vec<FaceId>,
+}
+
+/// Those of `found` whose neighbours past a crease are among them too, on the same plane and under
+/// the same face: the parts of one foot, which an inset passes as a whole. Where a side of the foot
+/// stays, its inset bounds the cavity next to the parts left out, and they stay as well.
+fn whole_feet(mut found: Vec<LastPiece>) -> Vec<LastPiece> {
+    loop {
+        let parts: BTreeSet<_> = found.iter().map(|l| (l.piece, l.before, l.end)).collect();
+        let before = found.len();
+        found.retain(|l| {
+            l.creased
+                .iter()
+                .all(|&f| parts.contains(&(f, l.before, l.end)))
+        });
+        if found.len() == before {
+            return found;
+        }
+    }
 }
 
 /// The edge uses of face `f`'s one loop; `None` for a face of more loops.
@@ -131,6 +156,34 @@ fn before(b: &Brep, e: EdgeId, g: FaceId) -> Result<Option<(Option<FaceId>, Face
     Ok(None)
 }
 
+/// Whether `f` runs smoothly into `wall` along their edge at the vertex `at`. A face that only
+/// crosses the round there is no piece of it: a tube's rounded side ends on its flat end, and
+/// where that end stands out of another tube by less than the wall, the strip of the side between
+/// them has all else a last piece has.
+fn smooth_at(
+    k: &Kernel,
+    b: &mut Brep,
+    f: FaceId,
+    wall: FaceId,
+    at: VertexId,
+    tangency_degrees: f64,
+) -> Result<bool> {
+    let Some(fu) = face::upward_faceuse(b, f)? else {
+        return Ok(false);
+    };
+    for lu in b.faceuse(fu)?.loopuses.clone() {
+        for u in eu::loopuse_edgeuses(b, lu)? {
+            let Some((e, across)) = neighbour(b, f, u)? else {
+                continue;
+            };
+            if across == wall && ends(b, e)?.is_some_and(|both| both.contains(&at)) {
+                return eu2::is_tangent_sector(k, b, u, tangency_degrees, false, true);
+            }
+        }
+    }
+    Ok(false)
+}
+
 /// Face `piece` read as the last piece of a round on a plane, none of the faces beside it in
 /// `open`; `None` for any other face.
 fn last_piece(
@@ -169,7 +222,12 @@ fn last_piece(
         if before == piece || before == end || plane(b, before)?.is_some() {
             continue;
         }
-        if [end, before].iter().any(|f| open.contains(f)) || face_edges(b, before)?.contains(&outer)
+        // (an open face stays where it is, whatever the plane's offset passes: an open zone too)
+        if [Some(end), Some(before), zone]
+            .iter()
+            .flatten()
+            .any(|f| open.contains(f))
+            || face_edges(b, before)?.contains(&outer)
         {
             continue;
         }
@@ -177,6 +235,7 @@ fn last_piece(
             continue;
         };
         let mut along = Vec::new();
+        let mut creased = Vec::new();
         for u in [left, right] {
             let Some((e, wall)) = neighbour(b, piece, u)? else {
                 break;
@@ -206,6 +265,11 @@ fn last_piece(
             if others.iter().any(|f| !known.contains(&Some(*f))) {
                 break;
             }
+            // the piece before is of the same round where it is smooth to the same wall; else the
+            // two are parts of one foot
+            if !smooth_at(k, b, before, wall, near, tangency_degrees)? {
+                creased.push(wall);
+            }
             along.push((e, near, far));
         }
         if let &[left, right] = along.as_slice() {
@@ -217,6 +281,7 @@ fn last_piece(
                 end,
                 outer,
                 along: [left, right],
+                creased,
             };
             return Ok(Some((found, at)));
         }
@@ -262,12 +327,17 @@ fn corner(
 /// planes. A foot of radius 100 under a groove, both turned about its axis, was left out by the corner
 /// alone where 0.17 mm of its inset by 3.34 still bounds the cavity (#39522 review).
 ///
-/// Pinned by `a_corner_leaves_out_no_piece_that_its_normal_keeps`.
+/// A point on the plane's outward side has a negative depth, which would meet the rule for every
+/// wall though the wall does not hold the piece there: it is not beyond (#40697).
+///
+/// Pinned by `a_corner_leaves_out_no_piece_that_its_normal_keeps` and
+/// `a_shell_keeps_a_g2_round_a_joined_box_does_not_hold`.
 fn beyond(depth: f64, moves: [f64; 2], wall: f64, margin: f64) -> bool {
     // (a NaN is no proof)
-    moves
-        .into_iter()
-        .all(|along| depth + wall * along <= wall - margin)
+    depth >= -margin
+        && moves
+            .into_iter()
+            .all(|along| depth + wall * along <= wall - margin)
 }
 
 /// Whether the plane's offset by `wall` passes the offsets of the whole piece and of its zone, up
@@ -334,6 +404,7 @@ impl RoundEnds {
                 }
             }
         }
+        let found = whole_feet(found);
         let gone: Vec<FaceId> = found
             .iter()
             .flat_map(|l| [Some(l.piece), l.zone])
