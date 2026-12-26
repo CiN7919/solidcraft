@@ -197,7 +197,7 @@ pub(crate) fn seen(b: &ModelBody, bounds: &Aabb3, q: DisplayQuality, err_px: f64
         Some((_, place)) => {
             let Some(back) = solidcraft_engine::doc::mat_inverse(&place) else { return (err_px, None) };
             let (point, direction) = (solidcraft_engine::doc::apply_point, solidcraft_engine::doc::apply_vector);
-            (view.moved(|p| point(&back, p), |v| direction(&back, v)), b.reference_body().outline_bounds())
+            (view.moved(|p| point(&back, p), |v| direction(&back, v)), b.reference_bounds())
         }
     };
     let Some(shown) = view.part_of(&whole) else {
@@ -950,6 +950,39 @@ mod tests {
             assert!((lo.x + 10.0).abs() < 1e-6 && (hi.y - 10.0).abs() < 1e-6, "all of its thickness: {near:?}");
             assert!(near.focus.holds(&near.part) && near.share < 0.4, "{near:?}");
         }
+    }
+
+    /// The top of a dome reaches past the edges round it. A view of that top alone, on a placed copy
+    /// whose triangles are made, still asks for the part of the dome it shows: the copy's own box was
+    /// that of its edges, so nothing of it seemed to be in the picture.
+    #[test]
+    fn the_middle_of_a_placed_dome_is_asked_for() {
+        use serde_json::json;
+        let mut s = solidcraft_engine_app::session();
+        s.execute("solid.sphere", &json!({"radius": 400, "center": [0, 0, 0], "body_name": "Dome", "name": "Dome"})).unwrap();
+        s.execute(
+            "solid.box",
+            &json!({"length": 1000, "width": 1000, "height": 700, "corner": [-500, -500, -500], "operation": "cut", "targets": ["Dome"]}),
+        )
+        .unwrap();
+        s.execute("solid.pattern.circular", &json!({"bodies": ["Dome"], "axis": {"origin": [0, 0, -100], "dir": [1, 0, 0]}, "count": 5})).unwrap();
+        let st = s.world_state().unwrap();
+        let mut copies = 0;
+        for b in st.bodies.iter().filter(|b| b.placed_definition().is_some()) {
+            copies += 1;
+            let (_, place) = b.placed_mesh_transform().unwrap();
+            let _ = b.mesh_in_place();
+            // The dome is what is left of the ball above z = 200: its edge lies there, its top at 400.
+            let top = b.reference_bounds();
+            assert!((top.max.z - 400.0).abs() < 1.0 && (top.min.z - 200.0).abs() < 1.0, "{top:?}");
+            let target = solidcraft_engine::doc::apply_point(&place, Vec3::new(0.0, 0.0, 398.0));
+            // Along x, square to every copy: 36 x 24 mm of the picture, round the top.
+            let cam = Camera { target, distance: 30.0, yaw: std::f64::consts::FRAC_PI_2, pitch: 0.0, fov: 0.0, ..Camera::default() };
+            let (err, near) = look(b, &b.mesh_bounds(), &cam);
+            let near = near.expect("a small part of the dome");
+            assert!(err > 0.0 && near.part.max.z > 398.0 && near.part.min.z > 370.0, "{err} {near:?}");
+        }
+        assert!(copies >= 4, "{copies} placed copies");
     }
 
     /// Triangles of a body at the chosen level that is too heavy to refine whole.

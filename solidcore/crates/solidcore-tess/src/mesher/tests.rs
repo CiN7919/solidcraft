@@ -2011,3 +2011,32 @@ fn a_face_with_a_pole_meshes_whichever_end_of_u_the_pole_is_at() {
         assert_eq!(open, 3, "to the pole: {to_pole}");
     }
 }
+
+/// A plan finer in a box holds an edge to the finer tolerance where the edge itself runs through the
+/// box, also when the chord between its ends passes clear of it. The cubic
+/// x = t - 16 t (t - 1/2)(t - 1), y = t / 100 has ends 1 mm apart and is half a millimetre off that
+/// chord at its quarter points, which a tolerance of 1 mm outside the box takes as it stands: the
+/// edge came out as one chord. The arc of the same ends is the control: far from the box, it keeps
+/// the outside tolerance.
+#[test]
+fn an_edge_that_bows_into_the_box_is_held_to_its_tolerance() {
+    let mut b = record(&make_box([0.0; 3], [1.0, 1.0, 1.0]).expect("box"));
+    let edge = b.edges.iter().position(|e| matches!(e.curve, brep::Curve::Line { .. })).unwrap();
+    // The control points of the cubic: x(t) = -7 t + 24 t^2 - 16 t^3.
+    let points = vec![[0.0; 3], [-7.0 / 3.0, 0.01 / 3.0, 0.0], [10.0 / 3.0, 0.02 / 3.0, 0.0], [1.0, 0.01, 0.0]];
+    b.edges[edge].curve = brep::Curve::Spline { knots: vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0], points };
+    b.edges[edge].interval = [0.0, 1.0];
+    let [from, to] = b.edges[edge].vertices;
+    (b.vertices[from].point, b.vertices[to].point) = ([0.0; 3], [1.0, 0.01, 0.0]);
+    let sampled = |x: f64| {
+        let within = cad_geom::Aabb3 { min: cad_geom::Vec3::new(x - 0.02, -0.02, -0.02), max: cad_geom::Vec3::new(x + 0.02, 0.02, 0.02) };
+        let focus = Some(size::Focus { within, tol: 1.0, turn: None });
+        let rules = size::Rules { tol: 0.01, max_len: f64::INFINITY, turn: None, focus };
+        edges::sample_edge(&b, edge, &rules, f64::INFINITY).unwrap()
+    };
+    let near = sampled(-0.5);
+    assert!(near.points.len() > 8, "{} points", near.points.len());
+    let in_box = near.points.iter().filter(|p| (p.x + 0.5).abs() < 0.2).count();
+    assert!(in_box > 1, "the bend in the box is followed: {:?}", near.points);
+    assert!(sampled(-40.0).points.len() < near.points.len(), "far from the box the outside tolerance holds");
+}

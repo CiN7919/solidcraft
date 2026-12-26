@@ -94,16 +94,18 @@ impl Focus {
 
 impl Rules {
     /// The rules for what the ball of radius `r` about `p` holds, a segment or a triangle. What
-    /// only touches the box is held to the finer rules, so nothing coarse reaches into it.
+    /// only touches the box is held to the finer rules, so nothing coarse reaches into it. The curve
+    /// or the surface over it may leave the ball, but not by more than the outside tolerance where
+    /// the outside rules take it ([`super::edges::BETWEEN`] for what they do not measure): so the
+    /// ball is taken that much larger, and one that runs into the box is held to the finer rules.
     pub(crate) fn at(&self, p: Vec3, r: f64) -> Rules {
         match self.focus {
-            Some(f) if !f.meets(p, r) => self.outside(),
+            Some(f) if !f.meets(p, r + super::edges::BETWEEN * f.tol) => self.outside(),
             _ => *self,
         }
     }
 
-    /// The rules for the segment or the side from `a` to `b`. The ball holds the arc over it too:
-    /// no segment spans more than a quarter turn ([`super::edges::QUARTER_TURN`]).
+    /// The rules for the segment or the side from `a` to `b`.
     pub(crate) fn along(&self, a: Vec3, b: Vec3) -> Rules {
         if self.focus.is_none() {
             return *self;
