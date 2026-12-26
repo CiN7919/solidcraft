@@ -1532,6 +1532,25 @@ fn the_parts_of_a_mesh_follow_its_new_name_until_they_have_their_own() {
     }
 }
 
+/// #38132 review: a mesh renamed to a name of 126 characters gives it to its first solid alone. The
+/// others would be named 130 characters long, more than a name may have, so they keep theirs. One of
+/// 124 leaves room for the number.
+#[test]
+#[cfg(feature = "mesh-convert")]
+fn the_parts_of_a_mesh_take_no_name_longer_than_one_may_be() {
+    for (long, room) in [(124, true), (126, false)] {
+        let mut s = mesh_of_blocks(3);
+        run(&mut s, "mesh.convert", json!({"body":"Mesh","method":"reconstruct"}));
+        run(&mut s, "timeline.rollback", json!({"position":1}));
+        let name = "S".repeat(long);
+        run(&mut s, "body.rename", json!({"body":"Mesh","name":name}));
+        run(&mut s, "timeline.roll_to_end", json!({}));
+        assert_no_errors(&s);
+        let rest = if room { name.as_str() } else { "Mesh" };
+        assert_eq!(body_names(&s), [name.clone(), format!("{rest} (2)"), format!("{rest} (3)")], "{long}");
+    }
+}
+
 /// #784: STL is closed as written where faces meet (a fillet, a bored hole): every edge of the
 /// file, keyed by its exact f32 ends, is shared by exactly two triangles, as in 3MF.
 #[test]

@@ -4148,6 +4148,8 @@ fn apply_feature_body_renames(
                         .enumerate()
                         .filter(|(i, stored)| !by_hand(*i, stored))
                         .filter_map(|(i, stored)| copy_number(stored, derived).map(|number| (i, format!("{target} ({number})"))))
+                        // One that would be longer than a name may be keeps the name it has.
+                        .filter(|(_, new)| new.chars().count() <= MAX_BODY_NAME)
                         .collect();
                     if renamed.iter().all(|(i, new)| before.get(*i) == Some(new) || !taken.contains(new)) {
                         for (i, new) in renamed {
