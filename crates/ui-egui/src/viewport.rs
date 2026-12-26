@@ -30372,7 +30372,7 @@ mod tests {
     #[test]
     fn in_add_mode_a_plain_marquee_still_replaces_and_a_shift_marquee_adds() {
         let mut h = crate::scenario::Harness::new();
-        h.app.preferences.home_fit_size = 0.8;
+        h.app.preferences.navigation.home_fit_size = 0.8;
         h.app.preferences.selection_click_adds = true;
         let svg = r#"<svg width="80mm" height="40mm" viewBox="0 0 80 40"><path d="M0 0 H30 V30 H0 Z"/><path d="M50 0 H80 V30 H50 Z"/></svg>"#;
         let sketch = h.app.run("sketch.insert_svg", json!({"text": svg})).unwrap()["sketch"].as_u64().unwrap();
