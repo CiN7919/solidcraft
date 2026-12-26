@@ -460,6 +460,11 @@ impl<'a> ExactSketchCurves<'a> {
         Self { segments, free_form }
     }
 
+    /// Whether [`Self::find_free_form`] can find any curve.
+    pub(crate) fn has_free_form(&self) -> bool {
+        !self.free_form.is_empty()
+    }
+
     /// The one free-form sketch curve (an ellipse, conic or spline) a generated segment is a
     /// whole piece of, or a trimmed part of a cubic span, either way round. A segment
     /// two curves share stays ambiguous.

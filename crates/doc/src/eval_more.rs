@@ -3729,10 +3729,10 @@ pub(super) fn surface_prism_cut(
     constructor: Option<&ExtrudeConstructor>,
 ) -> Result<Vec<String>> {
     // Without its constructor the extrusion's own profile is not at hand: one that is moved is left
-    // to the body's cut. An offset of zero moves nothing.
+    // to the body's cut. An offset of zero, or of less than sides are told apart by, moves nothing.
     if constructor.is_none()
         && let FeatureKind::Extrude { extent, .. } = &f.kind
-        && extent.profile_offset.as_deref().map(|e| val(vals, e, Kind::Length)).transpose()?.is_some_and(|d| d != 0.0)
+        && extent.profile_offset.as_deref().map(|e| val(vals, e, Kind::Length)).transpose()?.is_some_and(solidcraft_sketch::moves_profile)
     {
         return Ok(Vec::new());
     }

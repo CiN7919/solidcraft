@@ -10,7 +10,7 @@
 //! other; loops that meet (a hole grown into the outline, two regions grown together) are laid out
 //! as a sketch, whose profiles are kept where the material is, and merged.
 
-use cad_geom::moved_profile::{DrawnPieces, apart_inside, half_width};
+use cad_geom::moved_profile::{DrawnPieces, apart_inside, most_shrink};
 use cad_values::{Loop2, Region2, Seg2, Vec2};
 use solidcraft_geom::prelude::*;
 use solidcraft_geom::regions_apart;
@@ -23,10 +23,12 @@ use crate::thin::{outline_sketch, wall_regions_run_on};
 const LEAST: f64 = 1e-6;
 /// Moved loops closer than this (mm) are laid out as a sketch, not taken as they are.
 const CLEAR_GAP: f64 = 1e-3;
-/// Most halvings that find how far a region can shrink.
-const FIT_STEPS: usize = 32;
-/// The search for it ends within this (mm), half of what the refusal shows.
-const FIT_WITHIN: f64 = 5e-4;
+
+/// Whether a profile offset of `distance` moves a profile at all, or is less than its sides are told
+/// apart by, as an offset of zero is: [`offset_regions`] then gives the profile as drawn.
+pub fn moves_profile(distance: f64) -> bool {
+    distance.abs() > LEAST
+}
 
 /// Profile regions moved by [`offset_regions`].
 #[derive(Clone, Debug, Default)]
@@ -146,28 +148,6 @@ fn moved(regions: &[Region2], distance: f64) -> Result<(Vec<Region2>, Vec<bool>,
     Ok((merge_regions(&kept), left, closed))
 }
 
-/// How far the region can shrink, up to `asked`, with something of it left (mm, rounded down to a
-/// thousandth).
-fn most_shrink(region: &Region2, asked: f64) -> f64 {
-    let fits = |by: f64| moved(std::slice::from_ref(region), -by).is_ok_and(|(_, left, _)| left.iter().all(|l| *l));
-    // No region outlasts half its own width, however much more was asked: searched for from there, the
-    // most it can shrink is found to the same thousandth. Pinned by
-    // `how_far_a_profile_can_shrink_does_not_depend_on_what_was_asked`.
-    let (mut most, mut too_much) = (0.0, asked.min(half_width(region) + FIT_WITHIN));
-    for _ in 0..FIT_STEPS {
-        if too_much - most <= FIT_WITHIN {
-            break;
-        }
-        let by = 0.5 * (most + too_much);
-        if fits(by) {
-            most = by;
-        } else {
-            too_much = by;
-        }
-    }
-    (most * 1e3).floor() / 1e3
-}
-
 /// Every side of the profile `regions` moved by `distance`: outwards, away from the material, when
 /// positive, and into it when negative (see the module docs). A region that would be gone is
 /// refused with how far it can shrink; a hole that would be is filled in.
@@ -175,17 +155,18 @@ pub fn offset_regions(regions: &[Region2], distance: f64) -> Result<OffsetRegion
     if !distance.is_finite() || distance.abs() > crate::MAX_COORD {
         return Err(SketchError::Invalid("the profile offset is out of range".into()));
     }
-    if distance.abs() <= LEAST {
+    if !moves_profile(distance) {
         return Ok(OffsetRegions { regions: regions.to_vec(), ..OffsetRegions::default() });
     }
     let (new, left, closed) = moved(regions, distance)?;
     if let Some((gone, _)) = regions.iter().zip(&left).find(|(_, left)| !**left) {
         let at = gone.interior_point();
+        let stays = |by: f64| moved(std::slice::from_ref(gone), -by).is_ok_and(|(_, left, _)| left.iter().all(|l| *l));
         return Err(SketchError::Invalid(format!(
             "a profile offset of {distance:.3} mm leaves nothing of the profile at ({:.3}, {:.3}): it can shrink by up to {:.3} mm",
             at.x,
             at.y,
-            most_shrink(gone, -distance)
+            most_shrink(gone, -distance, stays)
         )));
     }
     if new.is_empty() {

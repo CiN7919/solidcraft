@@ -165,6 +165,33 @@ pub fn half_width(region: &Region2) -> f64 {
     0.5 * size.x.min(size.y)
 }
 
+/// Most halvings that find how far a region can shrink.
+const FIT_STEPS: usize = 32;
+/// The search for it ends within this (mm), half of the thousandth it is given to.
+const FIT_WITHIN: f64 = 5e-4;
+
+/// How far the sides of `region` can move into its material, up to `asked`, with something of it left
+/// (mm, rounded down to a thousandth): `stays` tells whether something is once they moved so far.
+///
+/// No region outlasts [`half_width`], however much more was asked: searched for from there, the most
+/// it can shrink is found to the same thousandth. Pinned by
+/// `how_far_a_region_shrinks_does_not_depend_on_what_was_asked`.
+pub fn most_shrink(region: &Region2, asked: f64, stays: impl Fn(f64) -> bool) -> f64 {
+    let (mut most, mut too_much) = (0.0, asked.min(half_width(region) + FIT_WITHIN));
+    for _ in 0..FIT_STEPS {
+        if too_much - most <= FIT_WITHIN {
+            break;
+        }
+        let by = 0.5 * (most + too_much);
+        if stays(by) {
+            most = by;
+        } else {
+            too_much = by;
+        }
+    }
+    (most * 1e3).floor() / 1e3
+}
+
 /// Whether the loops `holes` all lie inside `outer`, more than `gap` from it and from each other,
 /// so together they are the outline of one region as they stand. False when unsure.
 pub fn apart_inside(outer: &Loop2, holes: &[Loop2], gap: f64) -> bool {
@@ -210,6 +237,34 @@ mod tests {
             start: 0.5,
             sweep,
         }
+    }
+
+    /// How far a region can shrink is the same whatever was asked, and takes as many looks whether a
+    /// tenth or a billion millimetres more was: a plate of 3000 by 40 mm, by what its width leaves
+    /// and by less where something else is gone before. Less asked than it can take is all of it.
+    #[test]
+    fn how_far_a_region_shrinks_does_not_depend_on_what_was_asked() {
+        let at = [[0.0, 0.0], [3000.0, 0.0], [3000.0, 40.0], [0.0, 40.0]];
+        let plate = Region2 {
+            outer: Loop2::polygon(&at.map(|[x, y]| Vec2::new(x, y))),
+            holes: Vec::new(),
+        };
+        let looks = std::cell::Cell::new(0);
+        for most in [20.0, 7.3] {
+            for asked in [most + 0.1, 1e3, 9e8] {
+                looks.set(0);
+                let shrinks = most_shrink(&plate, asked, |by| {
+                    looks.set(looks.get() + 1);
+                    by < most
+                });
+                assert!(
+                    (most - 2e-3..=most).contains(&shrinks),
+                    "{asked} asked of {most}: {shrinks}"
+                );
+                assert!(looks.get() <= 16, "{asked} asked of {most}: {looks:?}");
+            }
+        }
+        assert!((most_shrink(&plate, 3.0, |_| true) - 3.0).abs() < 2e-3);
     }
 
     /// Each moved piece finds the drawn one it lies beside, on the side the move goes: of two lines

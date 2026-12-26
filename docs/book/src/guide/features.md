@@ -278,7 +278,7 @@ extrude with Symmetric Offset, are not tapered yet and say so.
 moves every side of the profile by a distance before it is extruded: outward when positive, into
 the material when negative, and the holes of the profile the other way. The sketch, the start and
 the depth stay as they are, so one sketch makes a part and the pocket it goes into: draw a Ø10 mm
-circle, extrude it as the pin, and cut with a Profile Offset of `0.2` for a Ø10.4 mm hole. The
+circle, extrude it as the pin, and cut with a Profile Offset of `0.2 mm` for a Ø10.4 mm hole. The
 distance is per side; for a clearance given on the diameter, type `fitGap / 2`. Corners stay sharp
 (a very acute one is cut off square). A hole that closes is filled, and the feature says so. An
 offset that leaves nothing of a profile is refused with the most it can shrink by, and so is one

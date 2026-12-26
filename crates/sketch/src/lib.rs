@@ -258,6 +258,7 @@ pub use profiles::{merge_regions, with_slivers_between};
 pub use profiles3d::Profile3D;
 pub use profiles3d::find_planar_3d_profiles;
 pub use region_offset::OffsetRegions;
+pub use region_offset::moves_profile;
 pub use region_offset::offset_regions;
 pub use shape::LineInference;
 pub use shape::LineInferenceKind;

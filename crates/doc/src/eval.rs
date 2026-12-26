@@ -24201,7 +24201,9 @@ fn named_extrude(plane: &Plane, region: &Region2, start: f64, end: f64, roles: c
     let offset_of =
         |s: &cad_values::Seg2| thin.and_then(|t| t.owners.iter().find(|(x, _, _)| x == s || x.reversed() == *s)).map(|(_, k, left)| (*k, *left));
     let free_form = |s: &cad_values::Seg2| {
-        let curves = curves.as_ref()?;
+        // Asked first: where the sketch has no free-form curve, or too many curves to tell, the pieces a
+        // moved side came from are not looked for (#36952 review).
+        let curves = curves.as_ref().filter(|c| c.has_free_form())?;
         crate::lineage::ThinWallRoles::drawn_of(thin, s).iter().find_map(|piece| curves.find_free_form(piece))
     };
     let one_curve = |s: &cad_values::Seg2, t: &cad_values::Seg2| {
