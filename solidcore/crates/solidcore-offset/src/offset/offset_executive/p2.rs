@@ -2727,6 +2727,10 @@ impl OffsetExecutive {
         for id in faces {
             kernel.check_cancelled(OP_EXTENDED)?;
             if self.shell_faces().contains(&id) {
+                // Not upstream (solidcraft#40836): an open face the cavity ends before
+                if self.opening_left_out(original, id)? {
+                    continue;
+                }
                 // DoExtendedOffset builds no vertex caps from these loop points.
                 let _ = self.copy_shell_face_prefix(kernel, original, id, true, notifications)?;
             } else {
@@ -4246,6 +4250,41 @@ impl OffsetExecutive {
         temporary.set_editing_enabled(true);
         self.set_offset_brep(temporary);
         Ok(())
+    }
+
+    /// Not upstream (solidcraft#40836): whether the open face `id` bounds no part of the cavity,
+    /// since the inset of the wall beside it runs through its edge with another opening, or past
+    /// it: a chamfer no wider than the wall, opened with the face beside it. It gets no copy
+    /// then, and its two neighbours are mated across it, as across a strip that an inset closes.
+    /// A chamfer round an axis is recorded before (`eliminate_closed_bands`).
+    ///
+    /// # Errors
+    ///
+    /// Those of the topology queries.
+    fn opening_left_out(&mut self, original: &Brep, id: FaceId) -> Result<bool> {
+        if self.eliminated_bands.iter().any(|&(f, _)| f == id) {
+            return Ok(true);
+        }
+        if !self.inset()
+            || !self.extend_convex_edges()
+            || !self.local_faces.is_empty()
+            || self.operation() == OffsetOperation::LocalOperation
+        {
+            return Ok(false);
+        }
+        let Some(rails) = super::eliminated_strip::open_strip(
+            original,
+            id,
+            self.offset_distance(),
+            self.tangency_tol_degrees(),
+            self.shell_faces(),
+        )?
+        else {
+            return Ok(false);
+        };
+        self.collapsed_faces.push(id);
+        self.eliminated_strips.insert(id, rails);
+        Ok(true)
     }
 
     fn copy_shell_face_prefix(

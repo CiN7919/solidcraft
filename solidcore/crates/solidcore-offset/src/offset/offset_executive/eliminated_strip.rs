@@ -781,11 +781,8 @@ pub(super) fn beside_opening(
     unmoved: &[FaceId],
     merge_results: bool,
 ) -> Result<Option<BesideOpening>> {
-    if unmoved.is_empty() {
+    if unmoved.is_empty() || unmoved.contains(&p) {
         return Ok(None);
-    }
-    if unmoved.contains(&p) {
-        return Ok(open_strip(b, p, d, tan_tol_deg, unmoved)?.map(BesideOpening::Mated));
     }
     let Some(fu) = face2::outer_faceuse(b, p)? else {
         return Ok(None);
@@ -873,7 +870,11 @@ pub(super) fn beside_opening(
 /// rail) or not at all. The strip is told by its planes alone: they are parallel to one
 /// direction, so the rail has one distance from N1. `None` where `p` is no such strip, where N1'
 /// stops short of the rail, or where the opening N2 may close ([`leaves_opening`]).
-fn open_strip(
+///
+/// # Errors
+///
+/// Those of the topology queries.
+pub(super) fn open_strip(
     b: &Brep,
     p: FaceId,
     d: f64,
