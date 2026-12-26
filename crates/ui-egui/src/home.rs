@@ -507,7 +507,19 @@ impl ColdPictures {
 /// picture, so a changed file is tried again, and [`clean_old_pictures`] deletes it as it does a picture.
 #[cfg(not(target_arch = "wasm32"))]
 fn no_picture_mark(key: &str) -> Option<std::path::PathBuf> {
-    Some(cache_path(key)?.with_extension("none"))
+    let path = cache_path(key)?;
+    // Windows' own number of the file, which its path, size and times do not hold: another file put
+    // there with all of them kept is tried. The pictures' names stay as they were, or every one kept
+    // would be drawn again.
+    #[cfg(windows)]
+    if let Ok(file) = same_file::Handle::from_path(key) {
+        use std::hash::{Hash, Hasher};
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        file.hash(&mut h);
+        let name = path.file_stem()?.to_str()?;
+        return Some(path.with_file_name(format!("{name}-{:016x}.none", h.finish())));
+    }
+    Some(path.with_extension("none"))
 }
 
 /// Whether building the design before gave no picture: its mark says so, or counts [`TRIES`] builds that did not finish,
@@ -796,6 +808,9 @@ fn make_unless(key: &str, stopped: &dyn Fn() -> bool, begin: &dyn Fn() -> bool) 
         return (key.to_string(), Some(img), None);
     }
     let mut s = Session::default();
+    // The file as it is before it is read: one saved over meanwhile does not take this picture as its own.
+    #[cfg(not(target_arch = "wasm32"))]
+    let identity = sample.is_none().then(|| cache_path(key)).flatten();
     let built = match sample {
         Some(i) => solidcraft_engine::sample::samples().get(i).is_some_and(|smp| {
             let ok = s.run_script(&(smp.script)()).is_ok();
@@ -806,7 +821,9 @@ fn make_unless(key: &str, stopped: &dyn Fn() -> bool, begin: &dyn Fn() -> bool) 
         }),
         // A recent STEP file that may need more memory than the machine can spare is not imported
         // for its picture: Home's card shows its placeholder, and opening it stays the person's choice (#28021).
-        None if too_big_for_a_picture(key) => false,
+        // Nor is a file over the largest size to open, before its reading has begun: that size can be raised, so the
+        // refusal says nothing of the design.
+        None if too_big_for_a_picture(key) || past_the_size_limit(key) => false,
         None => begin() && s.execute("doc.open", &serde_json::json!({ "path": key })).is_ok(),
     };
     if !built || stopped() {
@@ -821,7 +838,7 @@ fn make_unless(key: &str, stopped: &dyn Fn() -> bool, begin: &dyn Fn() -> bool) 
         // The picture thread has waited for the renderer before the first design ([`build_cold`]), and the time a
         // design has must not go on waiting for it again.
         #[cfg(not(target_arch = "wasm32"))]
-        None => draw_at(&s, key, cache_path(key)),
+        None => draw_at(&s, key, identity),
         #[cfg(target_arch = "wasm32")]
         None => remember_file(&s, key),
     };
@@ -832,6 +849,17 @@ fn make_unless(key: &str, stopped: &dyn Fn() -> bool, begin: &dyn Fn() -> bool) 
 /// memory to read ([`solidcraft_engine::io::limits::memory_short`]). The same file still opens when asked for.
 fn too_big_for_a_picture(key: &str) -> bool {
     solidcraft_engine::io::vfs::len(key).ok().and_then(|size| solidcraft_engine::io::limits::memory_short(key, size)).is_some()
+}
+
+/// Whether opening the file is refused for its size: past the largest size set in Preferences.
+fn past_the_size_limit(key: &str) -> bool {
+    use solidcraft_engine::io::limits::Kind;
+    let design = std::path::Path::new(key)
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| ["sc", "solidcraft", "json"].iter().any(|d| e.eq_ignore_ascii_case(d)));
+    let limit = if design { Kind::Design } else { Kind::Step }.limit();
+    solidcraft_engine::io::vfs::len(key).is_ok_and(|size| size > limit)
 }
 
 /// Send every readable picture before starting any cold model work. A portable picture in a
@@ -2813,6 +2841,29 @@ mod tests {
         std::fs::remove_dir_all(&own).unwrap();
         std::fs::remove_file(&keys[0]).unwrap();
         TEST_PICTURES.with(|d| *d.borrow_mut() = None);
+    }
+
+    /// A file over the largest size to open is not begun, and so not marked (#36829 review): the size can be raised in
+    /// Preferences, and the design then gets its chance. One of the largest size is read.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_recent_design_over_the_size_limit_is_not_begun() {
+        let path = std::env::temp_dir().join(format!("solidcraft-over-the-limit-{}.sc", std::process::id()));
+        let key = path.to_string_lossy().into_owned();
+        let limit = solidcraft_engine::io::limits::Kind::Design.limit();
+        let stop = std::sync::Arc::new(solidcraft_engine::doc::progress::Progress::default());
+        for (size, begun) in [(limit + 1, false), (limit, true)] {
+            std::fs::File::create(&path).unwrap().set_len(size).unwrap();
+            let asked = std::cell::Cell::new(false);
+            // Asked, it answers no: nothing of the file is read here.
+            let made = make_begun(&key, &stop, &|| {
+                asked.set(true);
+                false
+            });
+            assert!(made.1.is_none());
+            assert_eq!(asked.get(), begun, "{size} bytes");
+        }
+        std::fs::remove_file(path).unwrap();
     }
 
     /// Too little memory just now says nothing about the design (#36829 review): it is not built, and not marked, so a
