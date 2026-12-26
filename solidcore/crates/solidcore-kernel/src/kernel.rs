@@ -3297,6 +3297,10 @@ pub struct Kernel {
     /// when it is read back (docs/definitions-and-certificates.md §4.7). A caller sets it per
     /// call; the kernel never changes it.
     pub certify_geometry: bool,
+    /// Not upstream: this call only tries whether a size builds, and what it builds is thrown
+    /// away (`false` by default). A chamfer's distance and angle held at every station, proved
+    /// whatever [`Self::certify_geometry`], is sampled then. A caller sets it per call.
+    pub trying_size: bool,
     /// Opt-in fixes of upstream defects (all off: upstream behaviour).
     pub fixes: UpstreamFixes,
     /// Not upstream (#34749): an offset mates a tangent edge whose two offset copies part by
@@ -3594,6 +3598,7 @@ impl Kernel {
             upstream_ub_passed: Vec::new(),
             memoize_curve_caches: k.memoize_curve_caches,
             certify_geometry: k.certify_geometry,
+            trying_size: k.trying_size,
             fixes: k.fixes,
             mate_parted_tangent_edges: k.mate_parted_tangent_edges,
             cancel: k.cancel.clone(),
@@ -3753,6 +3758,7 @@ impl Kernel {
             upstream_ub_passed: Vec::new(),
             memoize_curve_caches: true,
             certify_geometry: true,
+            trying_size: false,
             fixes: UpstreamFixes::default(),
             mate_parted_tangent_edges: false,
             cancel: None,
