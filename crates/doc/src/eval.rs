@@ -5081,6 +5081,11 @@ pub struct Model {
     /// Where the last evaluation ended, for the next one to resume after while the design's start
     /// is as it was ([`Tail`]).
     tail: Option<Arc<Tail>>,
+    /// The last `evaluate` was cancelled while the design opened: rows it skipped were never built,
+    /// and the next one builds them. In any other model a skipped row stands as it is, also one of
+    /// a saved design whose feature is no longer suppressed
+    /// (`a_kept_body_that_contains_others_is_there_once_when_it_builds_again`).
+    cut_short: bool,
     /// Features recomputed by every `evaluate` of this model (and of the model it was copied
     /// from) so far.
     pub recomputed: usize,
@@ -13788,10 +13793,10 @@ impl Model {
                     old.id == f.id
                         && old.fingerprint == fp
                         && !old.stale
-                        // A row skipped by a Cancel was never built: only a row skipped because the
-                        // feature is suppressed or rolled back is what this pass would make
+                        // After a Cancel (`cut_short`), only a row skipped because its feature is
+                        // suppressed or rolled back is what this pass would make
                         // (`an_evaluation_cancelled_while_opening_keeps_no_tail`).
-                        && (!old.skipped || f.suppressed || rolled_back)
+                        && (!self.cut_short || !old.skipped || f.suppressed || rolled_back)
                         && posed
                         && !(old.unretried && self.preview != PreviewRigor::FastOnly)
                 };
@@ -13889,8 +13894,8 @@ impl Model {
                         refused_faces: None,
                         ms: 0.0,
                         skipped: true,
-                        // Not stale after a Cancel either: a skipped row is never reused (it is
-                        // skipped), and a cancelled pass keeps no tail (`cancelled_from`, pinned by
+                        // Not stale after a Cancel either: the next pass builds the row
+                        // (`Model::cut_short`), and a cancelled pass keeps no tail (both pinned by
                         // `an_evaluation_cancelled_while_opening_keeps_no_tail`). A stale row would
                         // make the next command that reads the model rebuild the design, a Save after
                         // Cancel included (`watched_open_reports_progress_and_stops_when_cancelled`).
@@ -14987,6 +14992,7 @@ impl Model {
             })
         });
         self.last_walked = walked;
+        self.cut_short = opening_cancelled;
         self.poses = poses;
         self.component_keys = component_keys;
         self.results = out;
