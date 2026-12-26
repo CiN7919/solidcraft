@@ -3825,10 +3825,12 @@ fn standing_references(
         return Ok((base, references));
     }
     let what = if cmd == "solid.cone" { "cone" } else { "cylinder" };
-    let at = p
-        .get("base")
-        .and_then(vec3)
-        .ok_or_else(|| bad(cmd, format!("`references` place a {what} by its `base` given as numbers, not length expressions")))?;
+    let saved = p.get("base").and_then(vec3).is_none() && references.iter().all(|r| r.datum.is_none()) && saved_base_sent_back(s, p, &base);
+    let at = match p.get("base").and_then(vec3) {
+        Some(at) => at,
+        None if saved => solidcraft_doc::hole_reference::base_point(&s.doc, &base).ok_or_else(|| bad(cmd, "`base` has no place now"))?,
+        None => return Err(bad(cmd, format!("`references` place a {what} by its `base` given as numbers, not length expressions"))),
+    };
     // the bodies it cuts, as evaluation takes them from its participants and target features
     // (#34880 review)
     let named = match string_list(cmd, p, "participants")? {
@@ -3836,8 +3838,22 @@ fn standing_references(
         v => v,
     };
     let named = resolved_body_names(s, &named, &feature_body_refs(s, p, "target_features", cmd)?);
-    let base = referenced_centre(s, &s.model.state(), cmd, &mut references, at, -axis, &named)?;
-    Ok((point_expr(base), references))
+    let placed = referenced_centre(s, &s.model.state(), cmd, &mut references, at, -axis, &named)?;
+    Ok((if saved { base } else { point_expr(placed) }, references))
+}
+
+/// Whether an edit of a cylinder or a cone sends back the base it was saved with. Its formulas are
+/// then kept beside its reference edges, as `timeline.edit` keeps the pair (see there); a base
+/// written new is given as numbers. Pinned by
+/// `a_cylinder_of_formulas_beside_an_edge_keeps_them_when_edited`.
+fn saved_base_sent_back(s: &Session, p: &Value, base: &solidcraft_doc::PointExpr) -> bool {
+    let number = |e: &Expr| e.trim().parse::<f64>().ok();
+    let same = |(a, b): (&Expr, &Expr)| a.trim() == b.trim() || number(a).is_some_and(|a| Some(a) == number(b));
+    p.get("base").is_some()
+        && s.redefining.and_then(|id| s.doc.feature(id)).is_some_and(|f| match &f.kind {
+            FeatureKind::Cylinder { base: saved, .. } | FeatureKind::Cone { base: saved, .. } => saved.iter().zip(base).all(same),
+            _ => false,
+        })
 }
 
 /// What [`edge_points`] found: a point on each edge, in its body's frame, and the body the
