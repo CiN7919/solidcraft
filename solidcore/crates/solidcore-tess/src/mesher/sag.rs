@@ -25,10 +25,11 @@ use solidcore::math::det;
 
 pub(crate) struct Refinement {
     pub(crate) capped: bool,
-    pub(crate) pos: Vec<Vec3>,
+    pos: Vec<Vec3>,
     displaced: Vec<bool>,
-    /// The triangles on every side of the refined triangulation, for [`flip_with_pos`].
-    sides: Sides,
+    /// The triangles on every side of the refined triangulation, until [`Refinement::flip`] takes
+    /// them.
+    sides: Option<Sides>,
 }
 
 /// The triangles on one side of a triangulation.
@@ -61,7 +62,7 @@ impl Side {
 type Sides = BitsMap<(u32, u32), Side>;
 
 /// The sides of `tris`, each with its triangles in their order.
-fn sides_of(tris: &[[u32; 3]]) -> Sides {
+fn triangle_sides(tris: &[[u32; 3]]) -> Sides {
     let mut sides = Sides::with_capacity_and_hasher(tris.len() * 2, std::hash::BuildHasherDefault::default());
     for (ti, t) in tris.iter().enumerate() {
         for [a, b, _] in (0..3).map(|k| rot3(*t, k)) {
@@ -117,6 +118,11 @@ fn mean<const N: usize>(poles: &impl PoleFlags, nodes: [(u32, [f64; 2]); N]) -> 
 }
 
 impl Refinement {
+    /// [`flip`] on what [`refine`] left: its evaluated 3D positions and its sides, which it takes.
+    pub(crate) fn flip(&mut self, s: &super::poles::Face, tol: f64, poles: &Poles, uv: &[[f64; 2]], tris: &mut [[u32; 3]]) {
+        flip_with_pos(s, tol, poles, &self.pos, uv, tris, self.sides.take());
+    }
+
     /// Whether actual samples on triangles affected by a displaced held node miss the chord
     /// tolerance. Only those triangles need probing before deciding to measure the whole mesh.
     pub(crate) fn boundary_has_residual(&self, s: &super::poles::Face, tol: f64, poles: &Poles, fixed: &[Vec3], uv: &[[f64; 2]], tris: &[[u32; 3]]) -> bool {
@@ -238,7 +244,7 @@ pub(crate) fn refine(s: &super::poles::Face, tol: f64, poles: &Poles, fixed: &[V
     })
     .concat();
     if !(tol.is_finite() && tol > 0.0) || tris.is_empty() {
-        return Refinement { capped: false, pos, displaced: Vec::new(), sides: Sides::default() };
+        return Refinement { capped: false, pos, displaced: Vec::new(), sides: None };
     }
     let mut displaced = Vec::with_capacity(fixed.len());
     let surface_boundary: Vec<Vec3> = uv.iter().zip(fixed).map(|(&q, &held)| {
@@ -251,7 +257,7 @@ pub(crate) fn refine(s: &super::poles::Face, tol: f64, poles: &Poles, fixed: &[V
     // No side is split below this length: a surface whose parameters bend sharply (at a pole) is
     // not chased to the last bit.
     let shortest = tol * 1e-3;
-    let mut sides = sides_of(tris);
+    let mut sides = triangle_sides(tris);
     let limit = uv.len().saturating_add(limits.points);
     for edge in overlapping_seam_edges(uv, fixed, &sides, poles, limits.seam_periods) {
         let Some((a, b)) = uv.get(edge.0 as usize).zip(uv.get(edge.1 as usize)) else { continue };
@@ -259,9 +265,9 @@ pub(crate) fn refine(s: &super::poles::Face, tol: f64, poles: &Poles, fixed: &[V
         // can have the same endpoints, so the straight 3D chord does not choose the route.
         let middle = [a[0].midpoint(b[0]), a[1].midpoint(b[1])];
         let Some(point) = point_at(s, middle) else { continue };
-        let Ok(vertex) = u32::try_from(uv.len()) else { return Refinement { capped: true, pos, displaced, sides } };
+        let Ok(vertex) = u32::try_from(uv.len()) else { return Refinement { capped: true, pos, displaced, sides: Some(sides) } };
         if uv.len() >= limit {
-            return Refinement { capped: true, pos, displaced, sides };
+            return Refinement { capped: true, pos, displaced, sides: Some(sides) };
         }
         uv.push(middle);
         pos.push(point);
@@ -289,7 +295,7 @@ pub(crate) fn refine(s: &super::poles::Face, tol: f64, poles: &Poles, fixed: &[V
     let mut queue: Vec<u32> = (0..tris.len() as u32).rev().collect();
     while let Some(ti) = queue.pop() {
         if uv.len() >= limit {
-            return Refinement { capped: true, pos, displaced, sides };
+            return Refinement { capped: true, pos, displaced, sides: Some(sides) };
         }
         if settled.get(ti as usize) == Some(&true) {
             continue;
@@ -340,7 +346,7 @@ pub(crate) fn refine(s: &super::poles::Face, tol: f64, poles: &Poles, fixed: &[V
         }
         queue.extend(changed);
     }
-    Refinement { capped: false, pos, displaced, sides }
+    Refinement { capped: false, pos, displaced, sides: Some(sides) }
 }
 
 /// Chart edges that become an interior edge with extra triangle uses when the seam is welded.
@@ -619,8 +625,7 @@ pub(crate) fn flip(s: &super::poles::Face, tol: f64, poles: &Poles, fixed: &[Vec
         .enumerate()
         .map(|(i, q)| fixed.get(i).copied().unwrap_or_else(|| s.derivs(q[0], q[1]).map(crate::vec::k3).map_or(Vec3::ZERO, |d| d.0)))
         .collect();
-    let sides = sides_of(tris);
-    flip_with_pos(s, tol, poles, &mut Refinement { capped: false, pos, displaced: Vec::new(), sides }, uv, tris);
+    flip_with_pos(s, tol, poles, &pos, uv, tris, None);
 }
 
 /// A triangle against the surface at its centroid, evaluated once per triangle.
@@ -772,14 +777,13 @@ struct Waiting {
     settled: bool,
 }
 
-/// [`flip`] on what [`refine`] left in `refined`: its evaluated 3D vertex positions, and the
-/// triangles on every side, which it takes.
-pub(crate) fn flip_with_pos(s: &super::poles::Face, tol: f64, poles: &Poles, refined: &mut Refinement, uv: &[[f64; 2]], tris: &mut [[u32; 3]]) {
+/// [`flip`] with the evaluated 3D vertex positions `pos`, and with the triangles on every side
+/// where [`refine`] left them.
+fn flip_with_pos(s: &super::poles::Face, tol: f64, poles: &Poles, pos: &[Vec3], uv: &[[f64; 2]], tris: &mut [[u32; 3]], sides: Option<Sides>) {
     if !(tol.is_finite() && tol > 0.0) || tris.len() < 2 {
         return;
     }
-    let mut sides = std::mem::take(&mut refined.sides);
-    let pos = &refined.pos;
+    let mut sides = sides.unwrap_or_else(|| triangle_sides(tris));
     // Each side's triangles in the order of the triangulation, which the splits leave mixed: which
     // of the two new triangles takes which place follows from it.
     for side in sides.values_mut().filter(|side| side.pair().is_some()) {
@@ -871,6 +875,27 @@ mod tests {
     use super::*;
     use solidcore::eval::plan::EvalSurface;
 
+    #[test]
+    fn an_unsplit_patch_passes_its_ordered_sides_to_flip() {
+        let plane = EvalSurface::Plane { origin: Vec3::ZERO.into(), du: Vec3::X.into(), dv: Vec3::Y.into() };
+        let face = super::super::poles::Face::new(plane, 0.0);
+        let poles = Poles::new(&face, 1e-9);
+        let mut uv = vec![[0., 0.], [1., 0.], [1., 1.], [0., 1.]];
+        // Holding corner 1 above the plane makes the worst slope sqrt(2) on
+        // diagonal 0-2, but only 1 on 1-3. Both are within the chord tolerance.
+        let fixed = [Vec3::ZERO, Vec3::X + Vec3::Z, Vec3::X + Vec3::Y, Vec3::Y];
+        let mut tris = vec![[0, 1, 2], [0, 2, 3]];
+        let mut rebuilt = tris.clone();
+        let limits = RefineLimits { points: 8, seam_periods: [None; 2] };
+        let mut result = refine(&face, 1., &poles, &fixed, &mut uv, &mut tris, limits);
+        assert_eq!(result.sides.as_ref().unwrap()[&(0, 2)].pair(), Some([0, 1]));
+        result.flip(&face, 1., &poles, &uv, &mut tris);
+        assert!(result.sides.is_none());
+        flip(&face, 1., &poles, &fixed, &uv, &mut rebuilt);
+        assert_eq!(tris, rebuilt);
+        assert!(tris.iter().all(|t| t.contains(&1) && t.contains(&3)));
+    }
+
     /// Refining and flipping a coarse patch of a cylinder (every sag over the tolerance, so the
     /// nodes are looked at by many triangles, sides and rounds) asks the pole question once per
     /// node and direction, not once per look. Ported from #13559.
@@ -961,7 +986,7 @@ mod tests {
         let mut refined = refine(&s, VASE_TOL, &poles, &[], &mut uv, &mut tris, RefineLimits { points: 100_000, seam_periods: [None; 2] });
         assert!(!refined.capped);
         let split = (bits(&uv), tris.clone(), poles.looks.replace(0));
-        flip_with_pos(&s, VASE_TOL, &poles, &mut refined, &uv, &mut tris);
+        refined.flip(&s, VASE_TOL, &poles, &uv, &mut tris);
         // The passes share what they learn of the poles, measured ahead or not.
         assert!(poles.asked.get() <= 2 * uv.len(), "{} questions for {} nodes", poles.asked.get(), uv.len());
         [split, (bits(&uv), tris, poles.looks.get())]
