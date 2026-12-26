@@ -1177,9 +1177,33 @@ pub(crate) fn thread_lines(result: &Value) -> (String, bool) {
     for warning in solidcraft_engine::thread_warnings(result) {
         unread = true;
         lines.push('\n');
-        lines.push_str(warning);
+        lines.push_str(&thread_line(warning));
     }
     (lines, unread)
+}
+
+/// A warning of a reply in the user's language when it is about a thread modeled in the file, else as it is.
+fn thread_line(warning: &str) -> String {
+    use solidcraft_engine::{ThreadNote, ThreadReason};
+    let reason = |why: ThreadReason<'_>| match why {
+        ThreadReason::Failed(e) => tr!("ui.save_mesh.threads_failed", error = &crate::i18n::tr_diagnostic(e)),
+        ThreadReason::Breaks(features) => tr!("ui.save_mesh.threads_break", features = features),
+        ThreadReason::Says(why) => crate::i18n::tr_diagnostic(why),
+    };
+    match solidcraft_engine::thread_note(warning) {
+        Some(ThreadNote::OwnSize(thread, why)) => tr!("ui.save_mesh.threads_own_size", thread = thread, reason = &reason(why)),
+        Some(ThreadNote::Cosmetic(thread, why)) => tr!("ui.save_mesh.threads_cosmetic", thread = thread, reason = &reason(why)),
+        Some(ThreadNote::TappedHoles(holes)) => tr!("ui.save_mesh.threads_tapped", holes = holes),
+        None => warning.to_string(),
+    }
+}
+
+/// The status line for a file whose slicer or app would not start, because of `error`. The file is there to be
+/// opened by hand, so its threads are named, and one that went in otherwise than asked for must not go unread.
+fn not_started(app: &mut SolveApp, error: &str, result: &Value) {
+    let (threads, unread) = thread_lines(result);
+    let line = format!("{}{threads}", crate::i18n::tr_diagnostic(error));
+    if unread { app.set_localized_status_sticky(line) } else { app.set_localized_status(line, true) }
 }
 
 /// The status line after a save or a send.
@@ -1200,8 +1224,7 @@ pub(crate) fn report(app: &mut SolveApp, result: &Value) {
         None => line,
     };
     match result.get("slicer_error").and_then(Value::as_str) {
-        // The file is written all the same, and may be opened by hand: its threads are named too.
-        Some(e) => app.set_status(format!("{e}{threads}"), true),
+        Some(e) => not_started(app, e, result),
         None => match result.get("slicer").and_then(Value::as_str) {
             // A file kept in the user's folder: say where, and skip the hint about the slicer's own folder.
             Some(s) if result.get("copy").and_then(Value::as_bool) == Some(true) => {
@@ -1444,8 +1467,7 @@ fn send_to_app(app: &mut SolveApp, params: Value) {
 fn report_app(app: &mut SolveApp, result: &Value) {
     let path = result.get("path").and_then(Value::as_str).unwrap_or_default();
     if let Some(e) = result.get("app_error").and_then(Value::as_str) {
-        // As for a slicer that would not start: the file and its threads are there.
-        return app.set_status(format!("{e}{}", thread_lines(result).0), true);
+        return not_started(app, e, result);
     }
     let Some(name) = result.get("app").and_then(Value::as_str) else { return };
     // What was started, with its real values.
@@ -2624,6 +2646,33 @@ mod tests {
             let (status, _, error) = h.app.status.clone().unwrap();
             assert!(error && status.starts_with("it did not start\nThreads of the design"), "{key}: {status}");
             assert!(status.contains("Taper is written at its own size"), "{key}: {status}");
+            assert!(h.app.status_sticky_at.is_some(), "{key}: it must not go unread");
+            say(&mut h.app, &json!({"path": "/tmp/out.3mf", key: "it did not start", "modelled_threads": 4}));
+            assert!(h.app.status_sticky_at.is_none(), "{key}: every thread went in as asked for");
+        }
+    }
+
+    /// Each warning about a thread is said in the user's language, with the names as the user wrote them; what is
+    /// about something else stays as it is.
+    #[test]
+    fn a_thread_warning_is_said_in_the_language_of_the_window() {
+        let reply = json!({"modelled_threads": 1, "warnings": [
+            "Rod: face 2 is narrow",
+            "My rod is written at its own size, without the clearance: modelling it failed (no room)",
+            "Post stays a cosmetic thread in the file: modelling it made Fillet1, Shell1 fail",
+            "a tapped hole takes no clearance, so its thread is written at its own size: Tap1, Tap2",
+        ]});
+        let warnings: Vec<&str> = solidcraft_engine::thread_warnings(&reply).collect();
+        assert_eq!(warnings.len(), 3);
+        assert_eq!(thread_lines(&reply).0.lines().skip(2).collect::<Vec<_>>(), warnings, "English is the engine's own words");
+        let _language = solidcraft_ui_text::scope("pl");
+        let said = thread_lines(&reply).0;
+        for line in [
+            "My rod: zapisany w swoim wymiarze, bez luzu: modelowanie nie powiodło się (no room)",
+            "Post: w pliku pozostaje gwintem kosmetycznym: po jego wymodelowaniu nie działają: Fillet1, Shell1",
+            "Otwór gwintowany nie ma luzu, więc jego gwint zapisano w swoim wymiarze: Tap1, Tap2",
+        ] {
+            assert!(said.lines().any(|l| l == line), "{line} in {said}");
         }
     }
 

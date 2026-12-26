@@ -19,12 +19,57 @@ const OWN_SIZE: &str = " is written at its own size, without the clearance: ";
 const STAYS_COSMETIC: &str = " stays a cosmetic thread in the file: ";
 /// How the warning that names the tapped holes starts when a clearance was asked for.
 const TAPPED_HOLES: &str = "a tapped hole takes no clearance, so its thread is written at its own size: ";
+/// What stands before and after the error that modelling a thread gave.
+const FAILED: [&str; 2] = ["modelling it failed (", ")"];
+/// What stands before and after the names of the features that fail once a thread is modelled.
+const BREAKS: [&str; 2] = ["modelling it made ", " fail"];
+
+/// One of the [`thread_warnings`] taken apart, for a window to say in its own language.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ThreadNote<'a> {
+    /// This thread is written without the clearance asked for.
+    OwnSize(&'a str, ThreadReason<'a>),
+    /// This thread is not modelled in the file.
+    Cosmetic(&'a str, ThreadReason<'a>),
+    /// These tapped holes take no clearance.
+    TappedHoles(&'a str),
+}
+
+/// Why a thread is not in the file as asked for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ThreadReason<'a> {
+    /// Modelling it gave this error.
+    Failed(&'a str),
+    /// Modelling it makes these features fail.
+    Breaks(&'a str),
+    /// What its feature says of it.
+    Says(&'a str),
+}
+
+impl<'a> ThreadReason<'a> {
+    fn of(why: &'a str) -> Self {
+        let between = |[before, after]: [&str; 2]| why.strip_prefix(before)?.strip_suffix(after);
+        between(FAILED).map(Self::Failed).or_else(|| between(BREAKS).map(Self::Breaks)).unwrap_or(Self::Says(why))
+    }
+}
+
+/// `warning` taken apart, `None` when it is not about a thread modelled in the file.
+pub fn thread_note(warning: &str) -> Option<ThreadNote<'_>> {
+    if let Some(holes) = warning.strip_prefix(TAPPED_HOLES) {
+        return Some(ThreadNote::TappedHoles(holes));
+    }
+    if let Some((name, why)) = warning.split_once(STAYS_COSMETIC) {
+        return Some(ThreadNote::Cosmetic(name, ThreadReason::of(why)));
+    }
+    let (name, why) = warning.split_once(OWN_SIZE)?;
+    Some(ThreadNote::OwnSize(name, ThreadReason::of(why)))
+}
 
 /// The warnings of a reply that are about the threads modelled in its file, apart from the export's
 /// own, such as the line a mesh gets for each narrow face, of which a modelled thread has many.
 pub fn thread_warnings(reply: &Value) -> impl Iterator<Item = &str> {
     let warnings = reply.get("warnings").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str);
-    warnings.filter(|w| w.contains(OWN_SIZE) || w.contains(STAYS_COSMETIC) || w.starts_with(TAPPED_HOLES))
+    warnings.filter(|w| thread_note(w).is_some())
 }
 
 /// The session a file with modelled threads is written from, and what the reply says of them.
@@ -71,6 +116,11 @@ enum Shown {
     Cosmetic,
 }
 
+/// The reason a thread is not modelled when that gave the error `e`.
+fn failed(e: impl std::fmt::Display) -> String {
+    format!("{}{e}{}", FAILED[0], FAILED[1])
+}
+
 /// A cosmetic thread or tapped hole the call chose.
 struct Chosen {
     id: u64,
@@ -112,7 +162,7 @@ impl Chosen {
     fn missing_in(&self, copy: &Session) -> Option<String> {
         let result = copy.model.result(self.id)?;
         if let Some(e) = &result.error {
-            return Some(format!("modelling it failed ({e})"));
+            return Some(failed(e));
         }
         let cut = copy.model.state().modelled_threads.get(&self.id).is_some_and(|made| !made.is_empty());
         result.warning.clone().filter(|_| !cut)
@@ -219,7 +269,7 @@ fn set(copy: &mut Session, cmd: &str, threads: &mut [Chosen], changed: &[usize],
                 let why = t.note.take().unwrap_or_default();
                 return Err(bad(cmd, format!("{} could not be put back as a cosmetic thread ({e}); no file was written. {why}", t.name)));
             }
-            t.step_down(&format!("modelling it failed ({e})"));
+            t.step_down(&failed(e));
         }
     }
     copy.set_defer_edit_refreshes(false);
@@ -235,7 +285,7 @@ fn set(copy: &mut Session, cmd: &str, threads: &mut [Chosen], changed: &[usize],
 /// The features that worked in the design and fail in the copy, as a reason, `None` when there are none.
 fn broken_by_modelling(copy: &Session, worked: &BTreeSet<u64>) -> Option<String> {
     let broken: Vec<String> = newly_failing_features(copy, worked).into_iter().map(|f| f.feature).collect();
-    (!broken.is_empty()).then(|| format!("modelling it made {} fail", broken.join(", ")))
+    (!broken.is_empty()).then(|| [BREAKS[0], &broken.join(", "), BREAKS[1]].concat())
 }
 
 /// The threads set one at a time in a fresh copy, each stepped down when it, or a feature that

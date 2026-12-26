@@ -135,7 +135,7 @@ pub use cmd::shown_scope_for;
 pub use cmd::sketch_join_target;
 pub use cmd::sketch_selection;
 pub use cmd::standard_view;
-pub use cmd::thread_warnings;
+pub use cmd::{ThreadNote, ThreadReason, thread_note, thread_warnings};
 pub use cmd::use_import_cache_dir;
 pub use cmd::{use_step_import_store, wait_for_kept_designs};
 pub use edit_start::EditStart;
