@@ -1332,9 +1332,14 @@ impl Ahead {
 
     /// [`Ahead::evaluate`], also giving the bodies the commands' cuts leave a closed cavity in
     /// ([`solidcraft_doc::Model::sealed_by_cut`]), for the window that makes them to say so (#35111).
+    /// Asked of every feature the commands make, not only of the one a reply names: an Extrude of
+    /// faces in several planes makes one for each plane and its reply names the last.
     pub fn evaluate_cut(self, commands: &[(String, Value)]) -> Result<(Evaluated, Vec<String>)> {
+        let had: std::collections::HashSet<u64> = self.0.doc.features.iter().map(|f| f.id).collect();
         let (doc, evaluated, replies) = self.evaluate_replying(commands, &std::sync::atomic::AtomicUsize::new(0), true)?;
-        let sealed = evaluated.0.sealed_by_cut(&doc, replies.iter().filter_map(|r| r.get("feature").and_then(Value::as_u64)));
+        let made = doc.features.iter().map(|f| f.id).filter(|id| !had.contains(id));
+        let edited = replies.iter().filter_map(|r| r.get("feature").and_then(Value::as_u64)).filter(|id| had.contains(id));
+        let sealed = evaluated.0.sealed_by_cut(&doc, made.chain(edited));
         Ok((evaluated, sealed))
     }
 

@@ -225,3 +225,27 @@ fn a_cut_worked_out_ahead_names_the_bodies_it_is_sealed_in() {
     }
     assert!(s.ahead().evaluate_cut(&cut(&[left], 0.0)).is_err(), "a cut of no depth is refused");
 }
+
+/// #35111: an Extrude of faces in several planes makes a cut for each plane and its reply names the
+/// last, but every one of them counts. Each plate has a boss, and the cut starts 5 mm under the
+/// boss's top: sealed in the plate 20 mm thick, open at the bottom of the one 7 mm thick, whichever
+/// is cut first.
+#[test]
+fn a_cut_from_faces_in_two_planes_names_the_body_either_of_them_is_sealed_in() {
+    let mut s = Session::default();
+    for (name, x, below, boss) in [("Left", 0, -10, 2), ("Right", 40, 0, 3)] {
+        let top = 10 - if name == "Right" { 3 } else { 0 };
+        run(&mut s, "solid.box", json!({"length": 30, "width": 20, "height": top - below, "corner": [x, 0, below], "body_name": name}));
+        run(&mut s, "solid.cylinder", json!({"radius": 4, "height": boss, "base": [x + 15, 10, top], "operation": "join"}));
+    }
+    let (left, right) = ([15, 10, 12], [55, 10, 10]);
+    for faces in [[left, right], [right, left]] {
+        let params = json!({"faces": faces, "start_offset": -5, "distance": -6, "operation": "cut"});
+        let made = s.doc.features.len();
+        let mut after = s.scratch();
+        run(&mut after, "solid.extrude", params.clone());
+        assert!(after.doc.features.len() >= made + 2, "a cut for each plane");
+        let (_, sealed) = s.ahead().evaluate_cut(&[("solid.extrude".to_string(), params)]).unwrap();
+        assert_eq!(sealed, ["Left"], "{faces:?}");
+    }
+}

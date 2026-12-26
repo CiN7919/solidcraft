@@ -1853,8 +1853,9 @@ pub(crate) fn compute_whole(s: &Session, cmds: &[(String, Value)], colors: Color
 fn compute_whole_outcome(s: &Session, cmds: &[(String, Value)], colors: Colors, lit: &[String]) -> WorkerResult {
     // The model evaluated for exactly `cmds` (OK's commands) is kept for OK (#27101).
     let guard = |f: &dyn Fn() -> Built| std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).map_err(|_| "the preview failed".to_string());
-    let (p, mut evaluated) = match match crate::dialogs::pattern_edit_all_copies(cmds) {
-        Some(all) => s.preview_world(&all).or_else(|_| s.preview_world(cmds)).map(|p| (p, None)),
+    let all_copies = crate::dialogs::pattern_edit_all_copies(cmds);
+    let (p, mut evaluated) = match match &all_copies {
+        Some(all) => s.preview_world(all).or_else(|_| s.preview_world(cmds)).map(|p| (p, None)),
         None => s
             .preview_world_evaluated(cmds)
             .map(|(p, model)| (p, Some(Evaluation { cmds: cmds.to_vec(), revision: 0, model, trim_pieces: Vec::new() }))),
@@ -1915,7 +1916,15 @@ fn compute_whole_outcome(s: &Session, cmds: &[(String, Value)], colors: Colors, 
     // What the features warn of while they build: the sheet metal hardware dialog says so.
     let warnings: Vec<&str> = p.replies.iter().filter_map(|r| r.get("warning").and_then(Value::as_str)).filter(|w| !w.is_empty()).collect();
     b.warning = (!warnings.is_empty()).then(|| warnings.join(" "));
-    b.sealed = p.model.sealed_by_cut(&p.doc, features());
+    let sealed =
+        |p: &solidcraft_engine::Preview| p.model.sealed_by_cut(&p.doc, p.replies.iter().filter_map(|r| r.get("feature").and_then(Value::as_u64)));
+    b.sealed = if all_copies.is_some() && features().any(|id| solidcraft_engine::doc::Model::may_seal(&p.doc, id)) {
+        // Drawn with the copies an edited Pattern leaves out, for them to be picked again; what OK
+        // makes has none of them, and only that says what is sealed in.
+        s.preview_world(cmds).map(|made| sealed(&made)).unwrap_or_default()
+    } else {
+        sealed(&p)
+    };
     // Read from the result, as a timeline edit's reply carries no warning.
     let past: Vec<&str> = features().filter_map(|id| p.model.result(id)?.hole_past_body_note()).collect();
     b.hole_past_body = (!past.is_empty()).then(|| past.join(" "));

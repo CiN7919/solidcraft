@@ -1335,6 +1335,30 @@ fn every_window_with_a_cut_says_when_it_is_sealed_in() {
     }
 }
 
+/// #35111: the window of an edited Pattern draws the copies it leaves out as well, for them to be
+/// picked again, but its note is about the ones OK makes. Three balls in a row, 20 mm apart: the
+/// first two open into the step cut out above them, and the third is sealed in the higher part.
+#[test]
+fn a_copy_left_out_of_a_pattern_is_not_said_to_be_sealed_in() {
+    for (skip, want) in [(json!([]), true), (json!([3]), false), (json!([2]), true)] {
+        let mut h = Harness::new();
+        for (command, params) in [
+            ("solid.box", json!({"length": 60, "width": 20, "height": 20, "body_name": "Block"})),
+            ("solid.box", json!({"length": 40, "width": 20, "height": 8, "corner": [0, 0, 12], "operation": "cut"})),
+            ("solid.sphere", json!({"name": "Ball", "radius": 3, "center": [10, 10, 11], "operation": "cut"})),
+            ("solid.pattern.rectangular", json!({"name": "Row", "features": ["Ball"], "dir1": [1, 0, 0], "count1": 3, "spacing1": 20, "skip": skip})),
+            ("select.clear", json!({})),
+        ] {
+            h.app.run(command, params).unwrap_or_else(|e| panic!("{command}: {e}"));
+        }
+        h.step(&json!({"call": "ui.editFeature", "params": {"feature": "Row"}})).unwrap();
+        let sealed = sealed_once_settled(&mut h);
+        let cmds = crate::dialogs::apply_commands(&h.app, h.app.dialog.as_ref().unwrap()).unwrap();
+        assert_eq!(crate::dialogs::pattern_edit_all_copies(&cmds).is_some(), skip != json!([]), "{cmds:?}");
+        assert_eq!(sealed, want, "left out: {skip}");
+    }
+}
+
 /// #35111: a Combine and a Pattern in a design with a part placed away from its component's frame,
 /// whose previews draw the placed design, say so too, and not of a cut that opens. Changed to Join,
 /// the Combine's window drops the note at once, while its last preview is still the Cut's.

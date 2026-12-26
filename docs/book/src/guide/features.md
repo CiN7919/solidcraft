@@ -120,7 +120,9 @@ off: each window then keeps the operation it opens with, Extrude its own Join or
 A Cut that stays inside a body leaves a closed cavity, which opens on no face. The window says so
 while you make or edit the cut, and names the bodies. That is right for something sealed in, such as
 a magnet; otherwise extend the cut until it goes through a face. A Combine that cuts, and a Pattern
-or Mirror of cuts, say it too. The feature keeps a warning in the timeline. SolidCraft in a web
+or Mirror of cuts, say it too. The feature keeps a warning in the timeline. The window finds it out
+from its preview and in the background, and OK does not wait for it: with the preview off, or right
+after a value changed, no note does not mean that the cut is open. SolidCraft in a web
 browser checks no Extrude, Revolve or other cut with a tool of its own before OK, so there only the
 warning in the timeline says it.
 
