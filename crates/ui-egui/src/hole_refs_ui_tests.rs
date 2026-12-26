@@ -915,6 +915,34 @@ fn a_cylinder_of_formulas_in_a_moved_component_keeps_them_when_edited() {
     }
 }
 
+/// #34880 review: a Cylinder whose base holds a formula beside a reference edge, as an earlier
+/// version could save it, keeps the formula through Edit Feature and an OK with nothing changed.
+/// It stands 9 mm in from the plate's front edge, and `bx` places it along that edge: set to 30 mm
+/// it goes on moving it. OK wrote the 15 mm it had, and `bx` no longer counted.
+#[test]
+fn a_cylinder_of_formulas_beside_an_edge_keeps_them_when_edited() {
+    let mut h = Harness::new();
+    h.app.run("parameters.add", json!({"name": "bx", "expression": "15 mm"})).unwrap();
+    h.app.run("solid.box", json!({"length": 50, "width": 40, "height": 10, "body_name": "Top"})).unwrap();
+    let front = json!([{"edge": [25, 0, 10], "distance": 9}]);
+    h.app
+        .run("solid.cylinder", json!({"base": [15, 9, 10], "axis": [0, 0, 1], "radius": 2, "height": 5, "operation": "join", "references": front}))
+        .unwrap();
+    let id = h.app.session.doc.features.last().unwrap().id;
+    h.app.run("timeline.edit", json!({"feature": id, "set": {"base": ["bx", 9, 10]}})).unwrap();
+    h.settle();
+    h.step(&json!({"call": "ui.editFeature", "params": {"feature": id}})).unwrap();
+    h.frames(4);
+    h.step(&json!({"widget": "OK"})).unwrap();
+    assert!(h.app.dialog.is_none(), "OK closed the dialog: {:?}", h.app.dialog.as_ref().map(|d| &d.error));
+    let g = h.app.session.doc.features.iter().find(|g| g.id == id).unwrap();
+    let FeatureKind::Cylinder { base, references, .. } = &g.kind else { panic!("a cylinder") };
+    assert_eq!((base[0].as_str(), references.len()), ("bx", 1), "{base:?}");
+    h.app.run("parameters.change", json!({"name": "bx", "expression": "30 mm"})).unwrap();
+    h.settle();
+    assert!(solid_at(&h, Vec3::new(30.0, 9.0, 12.5)) && !solid_at(&h, Vec3::new(15.0, 9.0, 12.5)), "it follows bx along the edge");
+}
+
 /// #34880 review: a reference edge whose saved name is lost is found by its point where the part
 /// is shown. A cylinder, or a hole, stands 5 mm in from the right edge (x = 50) of a plate whose
 /// component is moved 100 mm along +x. With its edge's name gone, Edit Feature picks the edge at

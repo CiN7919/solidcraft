@@ -698,6 +698,14 @@ pub(crate) fn params(d: &Dialog) -> Vec<Value> {
         .collect()
 }
 
+/// Whether the feature being edited goes back with the edges it was saved with, none of its
+/// references the origin or an axis: beside those alone a base may hold a formula.
+pub(crate) fn keeps_saved_edges(d: &Dialog) -> bool {
+    refs(d)
+        .filter(|_| takes(d) && d.editing.is_some())
+        .is_some_and(|refs| !refs.kept.is_empty() && refs.kept.iter().all(|r| r.datum.is_none()) && edges(d).iter().all(Option::is_none))
+}
+
 /// The saved `references` of a feature at `at` drilled along `dir`, with each edge's point moved
 /// to where its edge is now, found by its name (`names`) as the model finds it: sent back as a
 /// fresh pick, the saved point of an edge that has moved since would find no edge (#34880
