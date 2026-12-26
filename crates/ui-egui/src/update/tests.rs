@@ -2737,14 +2737,26 @@ fn a_window_looking_for_programs_at_work_takes_no_edit() {
     at_quit::decide(&mut h.app, Some(others::AtQuit { end: Vec::new(), ask: vec![nobody(u32::MAX - 13)] }));
     assert!(at_quit::asking(&h.app));
     edits(&mut h.app);
+    // An agent's edit is refused, and one that was waiting for its turn never runs.
+    let a_box =
+        || crate::control::ControlRequest::new("engine.execute", json!({"command": "solid.box", "params": {"length": 1, "width": 1, "height": 1}}));
+    let (tx, rx) = std::sync::mpsc::channel();
+    h.app.control_rx = Some(rx);
+    let ((sent, refused), (waiting, unanswered)) = (a_box(), a_box());
+    tx.send(sent).unwrap();
+    h.app.control_held.push_back(waiting);
     // The answer still counts, and the window closes.
     h.frames(2);
+    assert_eq!(refused.try_recv().unwrap()["ok"], false);
     let at = h.widget("Leave them running").unwrap();
     h.call("ui.click", json!({"x": at[0], "y": at[1]}));
     h.frames(2);
-    assert!(!h.app.session.is_dirty());
     crate::view_memory::wait_for_pending().unwrap();
     assert!(h.app.ready_to_quit());
+    // Nor does either run in the frames until the host has closed the window.
+    h.frames(3);
+    assert!(unanswered.try_recv().is_err() && !h.app.session.is_dirty());
+    assert!(h.app.run("solid.box", json!({"length": 1, "width": 1, "height": 1})).is_err());
 }
 
 /// With no update waiting, a quit looks for nothing except where there are Quick Look
