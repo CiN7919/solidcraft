@@ -2173,6 +2173,7 @@ fn carry_looks(s: &mut Session, pieces: &[(String, String)]) {
     let needs = |piece: &str, from: &str| {
         (!s.doc.materials.contains_key(piece) && inherited_material(&s.doc, from).is_some())
             || (!s.doc.appearances.bodies.contains_key(piece) && s.doc.appearances.bodies.contains_key(from))
+            || (s.doc.identification_body(piece).is_none() && s.doc.identification_body(from).is_some())
     };
     if !pieces.iter().any(|(piece, from)| needs(piece, from)) {
         return;
@@ -2183,6 +2184,9 @@ fn carry_looks(s: &mut Session, pieces: &[(String, String)]) {
             && let Some(material) = inherited_material(doc, from)
         {
             doc.materials.insert(piece.clone(), material);
+        }
+        if let Some(tint) = doc.identification_body(from) {
+            doc.identification.bodies.entry(piece.clone()).or_insert(tint);
         }
         if !doc.appearances.bodies.contains_key(piece)
             && let Some(look) = doc.appearances.bodies.get(from).cloned()
@@ -5812,6 +5816,11 @@ pub(super) fn copy_keeps_appearance_for(
     for (copy, source) in pairs {
         let same_source = previous_sources.and_then(|prev| prev.get(&copy)).is_some_and(|old| old == &source);
         if !same_source {
+            if let Some(tint) = s.doc.identification_body(&source) {
+                s.doc_mut().identification.bodies.insert(copy.clone(), tint);
+            } else if s.doc.identification_body(&copy).is_some() {
+                s.doc_mut().identification.bodies.remove(&copy);
+            }
             let previous_look = s.doc.appearances.bodies.get(&copy).cloned();
             let next_look = s.doc.appearances.bodies.get(&source).cloned();
             if let Some(look) = &next_look {
@@ -7382,12 +7391,18 @@ fn copies_keep_looks(s: &mut Session, reply: &Value, sources: &[String]) -> Resu
             });
         }
     }
-    let needs = |copy: &str, from: &str| !s.doc.appearances.bodies.contains_key(copy) && s.doc.appearances.bodies.contains_key(from);
+    let needs = |copy: &str, from: &str| {
+        (!s.doc.appearances.bodies.contains_key(copy) && s.doc.appearances.bodies.contains_key(from))
+            || (s.doc.identification_body(copy).is_none() && s.doc.identification_body(from).is_some())
+    };
     if faces.is_empty() && !pairs.iter().any(|(copy, from)| needs(copy, from)) {
         return Ok(());
     }
     let doc = s.doc_mut();
     for (copy, from) in pairs {
+        if let Some(tint) = doc.identification_body(&from) {
+            doc.identification.bodies.entry(copy.clone()).or_insert(tint);
+        }
         if !doc.appearances.bodies.contains_key(&copy)
             && let Some(look) = doc.appearances.bodies.get(&from).cloned()
         {
