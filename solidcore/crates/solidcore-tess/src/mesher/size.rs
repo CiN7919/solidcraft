@@ -203,8 +203,9 @@ impl ChordAt for &Rules {
     fn turn_over(self, t: [Vec3; 3]) -> Option<Turn> {
         let own = Rules::over(self, t);
         let (focus, turn) = (own.focus?, own.turn?);
-        // (asked for the same angle everywhere, the plan is the one without a box, to the bit)
-        focus.turn.is_none_or(|outside| turn.angle < outside.angle).then_some(turn)
+        // The same angle divides more facets where it lets them sag less. (Asked for the same angle
+        // and sag everywhere, the plan is the one without a box, to the bit.)
+        focus.turn.is_none_or(|outside| turn.angle < outside.angle || (turn.angle <= outside.angle && turn.floor < outside.floor)).then_some(turn)
     }
 }
 
@@ -312,6 +313,22 @@ mod tests {
     use solidcore::eval::plan::EvalCurve;
 
     const THIRTY: Option<Turn> = Some(Turn { angle: std::f64::consts::PI / 6.0, floor: 0.0 });
+
+    /// Near the view a facet is divided by the finer rules' turn: for a smaller angle, and for the
+    /// same angle where it may sag less (#37864 review). The same rules everywhere ask for nothing
+    /// more there, and neither do those that hold outside the box.
+    #[test]
+    fn the_turn_near_the_view_counts_its_sag_as_well_as_its_angle() {
+        let at = |x: f64| [Vec3::new(x, 0.0, 0.0), Vec3::new(x + 0.1, 0.0, 0.0), Vec3::new(x, 0.1, 0.0)];
+        let within = cad_geom::Aabb3 { min: Vec3::new(-1.0, -1.0, -1.0), max: Vec3::new(1.0, 1.0, 1.0) };
+        for (near, outside, divides) in [((0.2, 0.01), (0.4, 0.01), true), ((0.4, 0.01), (0.4, 0.1), true), ((0.4, 0.1), (0.4, 0.1), false)] {
+            let turn = |(angle, floor)| Some(Turn { angle, floor });
+            let rules = Rules { tol: 0.01, max_len: 10.0, turn: turn(near), focus: Some(Focus { within, tol: 0.1, turn: turn(outside) }) };
+            let got = (&rules).turn_over(at(0.0)).map(|t| (t.angle, t.floor));
+            assert_eq!(got, divides.then_some(near), "{near:?} in {outside:?}");
+            assert!((&rules).turn_over(at(50.0)).is_none(), "outside the box");
+        }
+    }
 
     #[test]
     fn a_cylinder_is_sized_by_its_radius() {

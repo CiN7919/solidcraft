@@ -54,6 +54,33 @@ struct Side {
 const ON_SIDE: f64 = 1e-9;
 
 impl ViewVolume {
+    /// The space a picture `aspect` times as wide as it is high shows from `eye`, with the unit
+    /// directions to the right, up and back toward the eye. An orthographic picture gives half its
+    /// height (mm) as `half_height`; one in perspective gives none, and opens by the angle `fov`
+    /// (radians) from top to bottom.
+    #[must_use]
+    pub fn of_picture(
+        eye: Vec3,
+        [right, up, back]: [Vec3; 3],
+        fov: f64,
+        half_height: Option<f64>,
+        aspect: f64,
+    ) -> ViewVolume {
+        let perspective = half_height.is_none();
+        let half = half_height.unwrap_or_else(|| det::tan(fov * 0.5));
+        // An orthographic view shows what lies behind the eye too.
+        let nearest = if perspective { 0.0 } else { f64::NEG_INFINITY };
+        ViewVolume {
+            eye,
+            sight: -back,
+            right,
+            up,
+            half: [half * aspect, half],
+            perspective,
+            depth: [nearest, f64::INFINITY],
+        }
+    }
+
     /// The same view of everything moved: `point` says where a point goes and `direction` where a
     /// direction does, both of one rigid map. A placed copy is looked at in its definition's own
     /// frame this way, where its box is tight however the copy is turned.
@@ -280,6 +307,29 @@ mod tests {
             perspective,
             depth: [f64::NEG_INFINITY, f64::INFINITY],
         }
+    }
+
+    /// A picture twice as wide as it is high: one 30 mm from middle to top shows 60 mm to each side
+    /// at every depth and behind the eye too, one that opens by a right angle shows as far up as it
+    /// is deep.
+    #[test]
+    fn a_picture_shows_the_space_its_opening_says() {
+        let eye = Vec3::new(0.0, 0.0, 100.0);
+        let axes = [Vec3::X, Vec3::Y, Vec3::Z];
+        let flat = ViewVolume::of_picture(eye, axes, 0.0, Some(30.0), 2.0);
+        assert_eq!(
+            flat,
+            ViewVolume {
+                ..from_above([60.0, 30.0], false)
+            }
+        );
+        let open = ViewVolume::of_picture(eye, axes, std::f64::consts::FRAC_PI_2, None, 2.0);
+        assert!(
+            (open.half[0] - 2.0).abs() < 1e-12 && (open.half[1] - 1.0).abs() < 1e-12,
+            "{:?}",
+            open.half
+        );
+        assert_eq!((open.depth, open.perspective), ([0.0, f64::INFINITY], true));
     }
 
     fn close(a: &Aabb3, min: [f64; 3], max: [f64; 3]) {

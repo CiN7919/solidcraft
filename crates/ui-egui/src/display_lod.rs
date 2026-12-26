@@ -148,11 +148,8 @@ impl Lens {
     /// The space `cam`'s view shows in a viewport `aspect` times as wide as it is high.
     pub fn volume(cam: &solidcraft_viewport::Camera, aspect: f64) -> ViewVolume {
         let (right, up, back) = cam.basis();
-        let perspective = cam.fov > 0.0;
-        let half = if perspective { (cam.fov * 0.5).det_tan() } else { cam.half_height() };
-        // An orthographic view shows what lies behind the eye too.
-        let nearest = if perspective { 0.0 } else { f64::NEG_INFINITY };
-        ViewVolume { eye: cam.eye(), sight: -back, right, up, half: [half * aspect, half], perspective, depth: [nearest, f64::INFINITY] }
+        let half_height = if cam.fov > 0.0 { None } else { Some(cam.half_height()) };
+        ViewVolume::of_picture(cam.eye(), [right, up, back], cam.fov, half_height, aspect)
     }
 }
 
@@ -452,10 +449,17 @@ impl Lod {
                     .and_then(|e| e.refined.as_ref())
                     .map_or_else(|| estimate(s, near, base(c)), |(_, m)| m.triangles.len())
             };
+            // Until a step is planned, the body goes on being drawn at the one it has: the larger of
+            // the two is what it takes meanwhile.
+            let drawn = |s: Step| {
+                let ready = self.cache.get(&(source, q, s)).is_some_and(|e| e.refined.is_some());
+                let until = current.filter(|_| !ready).map_or(0, count);
+                count(s).max(until)
+            };
             // The finest step up to `k` that fits what is left of the budget.
-            let step = (1..=k).rev().map(|k| step_for(k, near, current)).find(|&s| count(s) <= remaining);
+            let step = (1..=k).rev().map(|k| step_for(k, near, current)).find(|&s| drawn(s) <= remaining);
             if let Some(s) = step {
-                remaining -= count(s);
+                remaining -= drawn(s);
             }
             wanted.push((i, step));
         }
@@ -866,6 +870,33 @@ mod tests {
         assert_eq!(lod.stats.planning, 1, "one refinement fits the budget");
         #[cfg(not(target_arch = "wasm32"))]
         assert_eq!(lod.jobs[0].key.0, body_id(&b).0, "the larger error first");
+    }
+
+    /// #37864 review: a body being planned at another step goes on being drawn at the one it has, so
+    /// that one counts against the budget until the new one is ready. Here the first body is drawn at
+    /// three steps (all of the budget, 8 times an eighth) and wants two (half of it): the second,
+    /// which wants one (a quarter), waits. Not drawn refined before, the first wants one too, and both
+    /// are planned.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn what_is_still_drawn_counts_until_its_new_step_is_ready() {
+        let (a, b) = (cylinder(), cylinder());
+        let q = DisplayQuality::Normal;
+        let live: std::collections::HashSet<usize> = [body_id(&a).0, body_id(&b).0].into();
+        let planned = |drawn: Option<Step>| {
+            let mut lod = Lod { shown_quality: Some(q), ..Lod::default() };
+            lod.shown.extend(drawn.map(|s| (body_id(&a).0, s)));
+            let (first, second) = (1.3, 1.2);
+            assert_eq!(
+                (refinement_for(first, drawn.map_or(0, |s| s.k), MAX_REFINE), refinement_for(second, 0, MAX_REFINE)),
+                (if drawn.is_some() { 2 } else { 1 }, 1)
+            );
+            let of = |body, err_px| Candidate { body, id: body_id(body).0, err_px, seen: (err_px, None), triangles: Some(TRIANGLE_BUDGET / 8) };
+            lod.update(q, vec![of(&a, first), of(&b, second)], &live);
+            lod.jobs.iter().map(|j| j.key.0).collect::<Vec<_>>()
+        };
+        assert_eq!(planned(None), [source_id(&a).0, source_id(&b).0]);
+        assert_eq!(planned(Some(Step { k: 3, near: None })), [source_id(&a).0]);
     }
 
     /// A rod 800 mm long along z.
