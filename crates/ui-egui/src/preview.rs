@@ -1296,6 +1296,9 @@ pub fn update(app: &mut SolveApp, ctx: &egui::Context) {
         return;
     }
     crate::control_joint_drive::expire(app);
+    if let Some(opened) = app.dialog.as_ref().map(|d| d.opened) {
+        crate::op_auto::forget_sealed_of_others(app, opened);
+    }
     if app.dialog.as_ref().and_then(crate::dialogs::transform_face::pivot_input).is_some() {
         // Pick on the unchanged model, even while a previous drag's scratch job is in flight.
         app.preview.clear();

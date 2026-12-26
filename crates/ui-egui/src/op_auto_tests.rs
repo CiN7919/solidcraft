@@ -1189,6 +1189,7 @@ fn sealed_once_settled(h: &mut Harness) -> bool {
     }
     // A note under the fold scrolls into view over up to 0.3 s.
     h.frames(24);
+    assert!(!(h.app.op_check.busy() || h.app.cut_check.busy() || h.app.preview.busy), "the cut and its preview are worked out");
     let d = h.app.dialog.as_ref().unwrap();
     assert_eq!((&d.error, &h.app.preview.error), (&None, &None));
     says_sealed()
@@ -1197,6 +1198,29 @@ fn sealed_once_settled(h: &mut Harness) -> bool {
 fn set_distance(h: &mut Harness, to: &str) {
     let Some(Kind::Extrude { distance, .. }) = h.app.dialog.as_mut().map(|d| &mut d.kind) else { panic!("an Extrude window") };
     *distance = to.into();
+}
+
+/// #36955 review: the web works a preview out at once, before the window's cut is first asked about.
+/// What that preview found belongs to this window, so it stays; what one of another window, or of
+/// the design as it was before, found goes before the next preview runs.
+#[test]
+fn what_a_preview_found_before_the_first_check_of_its_window_stays() {
+    let mut h = magnet_block();
+    h.step(&json!({"start": "solid.extrude"})).unwrap();
+    pick_extrude(&mut h, CUT);
+    h.app.cut_check.cut_of = None;
+    h.app.preview.sealed = vec!["Older".into()];
+    let ctx = h.ctx.clone();
+    crate::preview::update(&mut h.app, &ctx);
+    assert!(h.app.preview.sealed.is_empty(), "what another window found is gone");
+    // What the web's preview writes before it returns.
+    h.app.preview.sealed = vec!["Block".into()];
+    let d = h.app.dialog.take().unwrap();
+    cut_ahead(&mut h.app, &d);
+    assert_eq!(h.app.preview.sealed, ["Block"]);
+    h.app.session.revision += 1;
+    cut_ahead(&mut h.app, &d);
+    assert!(h.app.preview.sealed.is_empty(), "the design changed");
 }
 
 /// #35111: the window of a new pocket says that it leaves a closed cavity while it can still be

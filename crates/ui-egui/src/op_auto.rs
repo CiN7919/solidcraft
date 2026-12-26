@@ -550,6 +550,19 @@ pub(crate) fn may_cut(kind: &Kind) -> bool {
     operation.is_none_or(|operation| operation == CUT)
 }
 
+/// Forgets what was found about a cut in another window than the one `opened`, or in the design as
+/// it was before. Asked by [`cut_ahead`], and by a preview before it runs: on the web a preview is
+/// worked out at once, so asked only afterwards, the names it had just found went with the old ones.
+pub(crate) fn forget_sealed_of_others(app: &mut SolveApp, opened: u64) {
+    let of = Some((opened, app.session.revision));
+    if app.cut_check.cut_of != of {
+        app.cut_check.abandon();
+        app.cut_check.cut_of = of;
+        // (what a preview that runs its cut found goes the same way)
+        app.preview.sealed.clear();
+    }
+}
+
 /// The Cut an open window makes or edits, evaluated on a copy of the design off the window thread:
 /// its preview draws the tool alone, so only this tells the window that the cut leaves a closed
 /// cavity (#35111). A new cut's OK takes it when it is done (`Dialog::editing` runs its own), and
@@ -560,13 +573,7 @@ pub(crate) fn may_cut(kind: &Kind) -> bool {
 fn cut_ahead(app: &mut SolveApp, d: &Dialog) {
     app.cut_check.poll();
     app.cut_check.waiting = false;
-    let of = Some((d.opened, app.session.revision));
-    if app.cut_check.cut_of != of {
-        app.cut_check.abandon();
-        app.cut_check.cut_of = of;
-        // (what a preview that runs its cut found goes the same way)
-        app.preview.sealed.clear();
-    }
+    forget_sealed_of_others(app, d.opened);
     let shows = !cfg!(target_arch = "wasm32") && set_to_cut(&d.kind) && d.previews() && d.preview_enabled;
     let cut = shows.then(|| crate::dialogs::apply_commands(app, d).ok()).flatten().filter(|cmds| crate::preview::cuts_with_a_tool(cmds));
     let Some(cmds) = cut else {
