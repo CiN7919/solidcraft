@@ -69,7 +69,7 @@ pub fn separate_parts(
     let mut mesh = mesh_of(same.kept);
     // The same facets over the corners they have in the file, where `mesh` has others.
     let mut written = None;
-    let mut folded = Vec::new();
+    let mut lost = false;
     let mut shells = closed_shells(&mesh);
     if shells.is_none() {
         k.check_cancelled("reconstruct mesh")?;
@@ -83,7 +83,9 @@ pub fn separate_parts(
         let Some(near) = near else {
             return Ok(Vec::new());
         };
-        (mesh.triangles, folded) = (near.kept, near.folded);
+        lost = loses_a_shell(positions, &near.folded)
+            || loses_an_island(positions, &near, |p| p.to_array().map(cell));
+        mesh.triangles = near.kept;
         written = Some(mesh_of(near.written));
         shells = closed_shells(&mesh);
     }
@@ -96,7 +98,7 @@ pub fn separate_parts(
         return Ok(Vec::new());
     }
     let inside_out = volumes.iter().sum::<f64>() < 0.;
-    if loses_a_shell(positions, &folded) {
+    if lost {
         return Err(invalid(
             "one of the separate parts, or a hollow in one, is smaller than a millionth of the whole mesh and would be lost: convert it without the parts far from it",
         )
@@ -225,6 +227,80 @@ fn loses_a_shell(positions: &[Vec3], folded: &[[u32; 3]]) -> bool {
         let size = mesh_size(&corners);
         *closed && volume(&mesh, shell).abs() > 1e-9 * size * size * size
     })
+}
+
+/// Whether the facets [`joined`] left out hold a piece with no `place` in common with a kept facet,
+/// and it is not flat. It is a part or a hollow of its own, also where its corners are rounded
+/// apart, so that [`loses_a_shell`] finds it open.
+fn loses_an_island<P: Ord + Copy>(
+    positions: &[Vec3],
+    near: &Joined,
+    place: impl Fn(Vec3) -> P,
+) -> bool {
+    if near.folded.is_empty() {
+        return false;
+    }
+    let place_of = |i: &u32| positions.get(*i as usize).map(|&p| place(p));
+    // Which folded facets have a corner at each place.
+    let mut at = BTreeMap::<P, Vec<usize>>::new();
+    for (i, facet) in near.folded.iter().enumerate() {
+        for p in facet.iter().filter_map(place_of) {
+            at.entry(p).or_default().push(i);
+        }
+    }
+    let kept: BTreeSet<P> = near
+        .written
+        .iter()
+        .flatten()
+        .filter_map(place_of)
+        .filter(|p| at.contains_key(p))
+        .collect();
+    let mut seen = vec![false; near.folded.len()];
+    for seed in 0..near.folded.len() {
+        let (mut waiting, mut piece, mut alone) = (vec![seed], Vec::new(), true);
+        while let Some(i) = waiting.pop() {
+            let (Some(done), Some(&facet)) = (seen.get_mut(i), near.folded.get(i)) else {
+                continue;
+            };
+            if std::mem::replace(done, true) {
+                continue;
+            }
+            piece.push(facet);
+            for p in facet.iter().filter_map(place_of) {
+                alone &= !kept.contains(&p);
+                // Taken out: each place is gone through once.
+                waiting.extend(at.remove(&p).into_iter().flatten());
+            }
+        }
+        if alone && encloses(positions, &piece) {
+            return true;
+        }
+    }
+    false
+}
+
+/// Whether `facets` enclose something, measured from a corner of theirs: they need not close to the
+/// last digit.
+fn encloses(positions: &[Vec3], facets: &[[u32; 3]]) -> bool {
+    let corners: Option<Vec<[Vec3; 3]>> = facets
+        .iter()
+        .map(|&[a, b, c]| {
+            let at = |i: u32| positions.get(i as usize).copied();
+            Some([at(a)?, at(b)?, at(c)?])
+        })
+        .collect();
+    let Some(corners) = corners else {
+        return false;
+    };
+    let Some(&[from, ..]) = corners.first() else {
+        return false;
+    };
+    let size = mesh_size(&corners.concat());
+    let six = corners.iter().map(|&[a, b, c]| {
+        let (a, b, c) = (a - from, b - from, c - from);
+        a.dot(b.cross(c))
+    });
+    six.sum::<f64>().abs() / 6. > 1e-9 * size * size * size
 }
 
 /// The shells of `mesh` where they are all closed ([`shells_of`]), `None` where one is not.

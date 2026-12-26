@@ -227,6 +227,11 @@ fn a_part_too_small_beside_the_whole_mesh_is_kept_or_refused_never_left_out() {
     }
     let near = rounded_apart(&boxes(&[one, speck]));
     assert_eq!(parts_of(&near).unwrap().len(), 2);
+    // The speck's own corner is the one rounded apart, so it is no closed shell to the last digit.
+    for small in [speck, hollow] {
+        let why = parts_of(&rounded_apart(&boxes(&[small, one, far]))).unwrap_err();
+        assert!(format!("{why:?}").contains("would be lost"), "{why:?}");
+    }
 }
 
 /// Joining corners says what belongs together and moves none: a box 0.28 mm from the corner of another

@@ -32,9 +32,9 @@ impl Rim {
         add(self.centre, scaled(self.start, self.radius))
     }
 
-    /// The start on the half plane from the axis of `band` through `through`, when the start is
-    /// within `near` and a tenth of the radius of it, but not on it, and the circle runs round that
-    /// axis.
+    /// The start on the half plane from the axis of `band` through `through`, when it is no more
+    /// than `near` and a tenth of the radius from where the start is, which is not on that plane
+    /// yet, and the circle runs round that axis.
     fn start_level_with(&self, through: [f64; 3], band: &Band, near: f64) -> Option<[f64; 3]> {
         let near = near.min(0.1 * self.radius);
         let across = |v: [f64; 3]| sub(v, scaled(band.axis, dot(v, band.axis)));
@@ -62,7 +62,9 @@ impl Rim {
         let along = if b < 0.0 { -a } else { a };
         let cos = (b.abs() * root - a * c) / reach;
         let sin = (-b * c - along * root) / reach;
-        unit(add(scaled(self.start, cos), scaled(quarter, sin)))
+        // The way there is longer than the start is off the plane.
+        let moved = unit(add(scaled(self.start, cos), scaled(quarter, sin)))?;
+        (length(sub(moved, self.start)) * self.radius <= near).then_some(moved)
     }
 }
 
@@ -197,6 +199,24 @@ mod tests {
             assert!(length(sub(a.point(), b.point())) < 0.1);
             assert_eq!((a.centre, a.radius), (b.centre, b.radius));
         }
+    }
+
+    /// `near` bounds the way a start moves, which is longer than how far it is off the half plane:
+    /// here 0.1 off it, but 0.100126 away on its circle.
+    #[test]
+    fn a_start_moves_no_farther_than_near() {
+        let far = Rim {
+            start: [0.99_f64.sqrt(), 0.1, 0.0],
+            ..rim([0.0; 2], 8.0, 1.0, 0.0)
+        };
+        let was = [rim([0.0; 2], 0.0, 1.0, 0.0), far];
+        let mut now = was;
+        line_up_starts(&mut now, &[band([0.0; 2], &[0, 1])], 0.1);
+        assert_eq!(now, was);
+        let near = rim([0.0; 2], 8.0, 1.0, 0.0999);
+        let mut now = [was[0], near];
+        line_up_starts(&mut now, &[band([0.0; 2], &[0, 1])], 0.1);
+        assert!(length(sub(now[1].point(), [1.0, 0.0, 8.0])) < 1e-15);
     }
 
     /// What is no seam's end stays bit for bit: a start already on its half plane, one farther off
