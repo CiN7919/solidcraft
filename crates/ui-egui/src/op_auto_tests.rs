@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 use cad_values::Vec3;
 use serde_json::json;
 
-use super::{CUT, JOIN, NEW};
+use super::{CUT, JOIN, NEW, cut_ahead};
 use crate::dialogs::Kind;
 use crate::scenario::Harness;
 
