@@ -1230,6 +1230,8 @@ fn rel(a: f64, b: f64) -> f64 {
     (a - b).abs() / b.abs().max(1e-12)
 }
 
+mod threaded_rod_shell_saved;
+
 #[test]
 fn round_as_tall_as_a_disc_uses_up_its_wall() {
     // #190: a disc 13 in radius and 2 high, its top edge rounded by 2.
@@ -2887,8 +2889,11 @@ mod shell_lost_far_corners_saved;
 mod shell_lost_pocket_saved;
 mod shell_lost_top_saved;
 mod shell_post_with_a_side_boss;
+mod shell_round_past_corner_saved;
 mod shell_thin_rounds_saved;
+mod shell_uncut_saved;
 mod shelled_ball_saved;
+mod shelled_disc_two_pockets_saved;
 mod shelled_rim_sweep_saved;
 mod short_pin_under_a_blend;
 mod small_chamfer_on_a_steep_flat_saved;
