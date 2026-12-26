@@ -52,6 +52,9 @@ pub struct Refs {
     /// The rounded text written into `distance` for that model value.
     shown: [Option<String>; 2],
     seen: Option<Seen>,
+    /// `seen` as Edit Feature filled it from saved reference edges, all of them found: while it still holds, the
+    /// feature goes back with the edges it was saved with ([`keeps_saved_edges`]).
+    saved: Option<Seen>,
     frame: Option<Framed>,
     focus: Option<usize>,
     /// With a circle or arc as Reference 1 (#18047): the place's offset from its centre, X and Y.
@@ -698,12 +701,12 @@ pub(crate) fn params(d: &Dialog) -> Vec<Value> {
         .collect()
 }
 
-/// Whether the feature being edited goes back with the edges it was saved with, none of its
-/// references the origin or an axis: beside those alone a base may hold a formula.
+/// Whether the feature being edited goes back with the edges it was saved with, at the distances and the place they had:
+/// beside those alone a base may hold a formula. The origin and an axis are no edges.
 pub(crate) fn keeps_saved_edges(d: &Dialog) -> bool {
-    refs(d)
-        .filter(|_| takes(d) && d.editing.is_some())
-        .is_some_and(|refs| !refs.kept.is_empty() && refs.kept.iter().all(|r| r.datum.is_none()) && edges(d).iter().all(Option::is_none))
+    refs(d).filter(|_| takes(d) && d.editing.is_some()).and_then(|refs| refs.saved.as_ref().map(|saved| (refs, saved))).is_some_and(
+        |(refs, saved)| saved.edges == edges(d) && saved.distance == refs.distance && place(d).is_some_and(|p| same_place(saved.place, p)),
+    )
 }
 
 /// The saved `references` of a feature at `at` drilled along `dir`, with each edge's point moved
@@ -1109,7 +1112,9 @@ pub(crate) fn restore(s: &Session, d: &mut Dialog, f: &solidcraft_engine::doc::F
     set_place(d, to);
     let edges = self::edges(d);
     if let Some(refs) = refs_mut(d) {
-        refs.seen = Some(Seen { place: to, edges, distance: refs.distance.clone() });
+        let seen = || Seen { place: to, edges, distance: refs.distance.clone() };
+        let found = edges.iter().flatten().count() == references.len();
+        (refs.seen, refs.saved) = (Some(seen()), found.then(seen));
     }
 }
 
