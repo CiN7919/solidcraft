@@ -8,7 +8,7 @@ use cad_geom::det::DetMath;
 use cad_values::Vec3;
 use serde_json::Value;
 use solidcraft_derive::json;
-use solidcraft_doc::Document;
+use solidcraft_doc::{Document, FeatureKind};
 use solidcraft_geom::{MeshGeom, Region2Geom as _, Vec3Geom};
 
 use crate::Session;
@@ -599,4 +599,44 @@ fn an_offset_that_cannot_be_built_is_refused() {
     run(&mut s, "solid.extrude", p(json!(-2.9)));
     let slim = s.model.state().bodies.last().unwrap().mesh().bounds();
     assert!((slim.max - slim.min - Vec3::new(24.2, 0.2, 5.0)).len() < 1e-6, "{slim:?}");
+}
+
+/// #36952 review: an edit holds a Profile Offset to the rules of the commands that make one. A
+/// plain 0 is not saved, on a thin wall least of all, whose saved input names are kept by their
+/// order; a formula that comes to 0 is. A thin wall and a surface extrude refuse an offset, and an
+/// extrude that has one refuses to become thin, each leaving the design as it was.
+#[test]
+fn an_edit_keeps_the_rules_of_a_profile_offset() {
+    let mut s = Session::default();
+    sketch(&mut s, "Slot", |s| {
+        run(s, "sketch.rectangle.two_point", json!({"p0": [0, 0], "p1": [30, 6]}));
+    });
+    run(&mut s, "solid.extrude", json!({"sketch": "Slot", "distance": 5, "operation": "new", "thin": true, "thickness": 1, "name": "Wall"}));
+    run(&mut s, "solid.extrude", json!({"sketch": "Slot", "distance": 5, "operation": "new", "profile_offset": 0.2, "name": "Block"}));
+    run(&mut s, "surface.extrude", json!({"sketch": "Slot", "distance": 5, "name": "Skin"}));
+    let saved = |s: &Session, name: &str| match &s.doc.features.iter().find(|f| f.name == name).unwrap().kind {
+        FeatureKind::Extrude { extent, .. } | FeatureKind::SurfaceExtrude { extent, .. } => extent.profile_offset.as_ref().map(ToString::to_string),
+        kind => panic!("{name} is no extrude: {kind:?}"),
+    };
+    let before = s.doc.to_json();
+    for (name, want) in [("Wall", "a thin wall takes `thickness`"), ("Skin", "not supported yet: `profile_offset`")] {
+        run(&mut s, "timeline.edit", json!({"feature": name, "set": {"extent.profile_offset": "0 mm"}}));
+        assert_eq!(saved(&s, name), None, "{name}");
+        assert_eq!(s.doc.to_json(), before, "{name}: nothing changed");
+        let p = json!({"feature": name, "set": {"extent.profile_offset": "0.2 mm"}});
+        let e = s.execute("timeline.edit", &p).expect_err(want).to_string();
+        assert!(e.contains(want), "{name}: {e}");
+        assert_eq!(s.doc.to_json(), before, "{name}: refused");
+    }
+    let wall = s.doc.features.iter().find(|f| f.name == "Wall").unwrap();
+    let FeatureKind::Extrude { thin, .. } = &wall.kind else { panic!("{:?}", wall.kind) };
+    let thin = json!({"feature": "Block", "set": {"thin": thin}});
+    let e = s.execute("timeline.edit", &thin).expect_err("a thin wall with an offset").to_string();
+    assert!(e.contains("a thin wall takes `thickness`"), "{e}");
+    assert_eq!(s.doc.to_json(), before);
+
+    run(&mut s, "timeline.edit", json!({"feature": "Block", "set": {"extent.profile_offset": "1 mm - 1 mm"}}));
+    assert_eq!(saved(&s, "Block").as_deref(), Some("1 mm - 1 mm"), "a formula stays");
+    run(&mut s, "timeline.edit", json!({"feature": "Block", "set": {"extent.profile_offset": "0 mm"}}));
+    assert_eq!(saved(&s, "Block"), None);
 }

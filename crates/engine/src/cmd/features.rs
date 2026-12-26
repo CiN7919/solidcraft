@@ -2289,7 +2289,7 @@ fn extrude_from(s: &mut Session, p: &Value, grouped: Option<FaceProfile>) -> Res
     let mut extent = extent_param(s, p, cmd)?;
     extent.to_next = to_next_param(p, cmd)?;
     if extent.profile_offset.is_some() && bool_(p, "thin") == Some(true) {
-        return Err(bad(cmd, "`profile_offset` moves the sides of a filled profile; a thin wall takes `thickness` and `side`"));
+        return Err(bad(cmd, THIN_PROFILE_OFFSET));
     }
     // A thin extrude of `profiles` walls their outline (#29484); one of `curves`, the curves.
     let mut outline = None;
@@ -3011,6 +3011,36 @@ fn thin_regions(
     solidcraft_sketch::thin_wall_regions(&curves, inside, outside).map_err(|e| format!("thin wall: {e}"))
 }
 
+/// Why a thin extrude takes no Profile Offset.
+const THIN_PROFILE_OFFSET: &str = "`profile_offset` moves the sides of a filled profile; a thin wall takes `thickness` and `side`";
+/// Why a surface extrude takes no Profile Offset.
+pub(super) const SURFACE_PROFILE_OFFSET: &str = "not supported yet: `profile_offset`; offset the curves in the sketch";
+
+/// Whether a Profile Offset of `d` is none: a plain 0 is the profile as drawn, which saves
+/// nothing; a formula is kept, as its parameters can change.
+fn is_no_profile_offset(s: &Session, d: &str) -> bool {
+    solidcraft_doc::expr::is_literal(d) && s.doc.eval(d, Kind::Length).is_ok_and(|d| d == 0.0)
+}
+
+/// The Profile Offset an edit leaves in `kind`, held to the rules of the commands that make it
+/// (#36952 review): a plain 0 is not saved, and a thin wall or a surface extrude takes none. Saved
+/// on a thin extrude, a 0 would come before the thickness in the order the input names are kept
+/// in. Pinned by `an_edit_keeps_the_rules_of_a_profile_offset`.
+pub(super) fn check_edited_profile_offset(s: &Session, kind: &mut FeatureKind, cmd: &str) -> Result<()> {
+    let (extent, refused) = match kind {
+        FeatureKind::Extrude { extent, thin, .. } => (extent, thin.is_some().then_some(THIN_PROFILE_OFFSET)),
+        FeatureKind::SurfaceExtrude { extent, .. } => (extent, Some(SURFACE_PROFILE_OFFSET)),
+        _ => return Ok(()),
+    };
+    if extent.profile_offset.as_deref().is_some_and(|d| is_no_profile_offset(s, d)) {
+        extent.profile_offset = None;
+    }
+    match refused {
+        Some(why) if extent.profile_offset.is_some() => Err(bad(cmd, why)),
+        _ => Ok(()),
+    }
+}
+
 /// An extrude's extent from its parameters: distance (or through all, or to an object), the
 /// side(s), a second distance, a start offset, a taper, and from an object.
 pub(super) fn extent_param(s: &Session, p: &Value, cmd: &str) -> Result<Extent> {
@@ -3079,9 +3109,7 @@ pub(super) fn extent_param(s: &Session, p: &Value, cmd: &str) -> Result<Extent> 
     if let Some(d) = &profile_offset {
         check_expr(s, d, Kind::Length, cmd, "profile_offset")?;
     }
-    // A plain 0 is the profile as drawn, which saves nothing; a formula is kept, as its
-    // parameters can change.
-    let profile_offset = profile_offset.filter(|d| !(solidcraft_doc::expr::is_literal(d) && s.doc.eval(d, Kind::Length).is_ok_and(|d| d == 0.0)));
+    let profile_offset = profile_offset.filter(|d| !is_no_profile_offset(s, d));
     let to_offset = optional_expr(p, "to_offset", cmd)?;
     let symmetric_offset = bool_(p, "symmetric_offset").unwrap_or(false);
     // A Join To Object can leave the body it runs to apart (#19671): the extent says so, and the
