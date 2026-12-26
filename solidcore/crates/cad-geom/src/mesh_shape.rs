@@ -663,11 +663,11 @@ impl Folds {
                     let own = bends.at(from);
                     let start = own.partition_point(|&(end, _)| end < to);
                     for &(_, f) in own.iter().skip(start).take_while(|&&(end, _)| end == to) {
-                        if let Some(of @ None) = folds.piece.get_mut(f as usize) {
-                            if bends.facet(f).is_some_and(in_plane) {
-                                *of = Some(number);
-                                found.push(f);
-                            }
+                        if let Some(of @ None) = folds.piece.get_mut(f as usize)
+                            && bends.facet(f).is_some_and(in_plane)
+                        {
+                            *of = Some(number);
+                            found.push(f);
                         }
                     }
                 }
