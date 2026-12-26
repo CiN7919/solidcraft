@@ -5421,7 +5421,7 @@ fn export_step_assembly(s: &Session, cmd: &str, path: &str, stamp: bool, root: S
         warnings.push("a moved component is written where it was before the move: component.capture_position keeps the move".into());
     }
     let (bytes, stamped) = if stamp { stamp_step(s, cmd, bytes)? } else { (bytes, None) };
-    write_export_reply(path, Format::STEP, &bytes, warnings, proof_notes, stamped)
+    write_export_reply(s, path, Format::STEP, &bytes, warnings, proof_notes, stamped)
 }
 
 /// The STEP of `bodies`, chosen in a design with components: they keep the components they are
@@ -5446,7 +5446,7 @@ fn export_chosen_step(s: &Session, cmd: &str, path: &str, stamp: bool, bodies: &
         warnings.push("a moved component is written where it was before the move: component.capture_position keeps the move".into());
     }
     let (bytes, stamped) = if stamp { stamp_step(s, cmd, bytes)? } else { (bytes, None) };
-    write_export_reply(path, Format::STEP, &bytes, warnings, proof_notes, stamped)
+    write_export_reply(s, path, Format::STEP, &bytes, warnings, proof_notes, stamped)
 }
 
 /// [`export_to`]; a STEP file with `stamp` carries the design's provenance stamp in its header.
@@ -5508,12 +5508,13 @@ fn export_to_stamped(
         bytes
     };
     let (bytes, stamped) = if stamp && format == Format::STEP { stamp_step(s, cmd, bytes)? } else { (bytes, None) };
-    write_export_reply(path, format, &bytes, warnings, proof_notes, stamped)
+    write_export_reply(s, path, format, &bytes, warnings, proof_notes, stamped)
 }
 
 /// Writes the file and replies; `proof_notes` are the blends an exact export could not prove
 /// ([`prove_for_export`]), reported after what the exporter skipped.
 fn write_export_reply(
+    s: &Session,
     path: &str,
     format: Format,
     bytes: &[u8],
@@ -5522,7 +5523,7 @@ fn write_export_reply(
     stamp: Option<crate::schema::export_stamp::StampReport>,
 ) -> Result<Value> {
     write_export_file(path, bytes)?;
-    let skipped = skipped_from_warnings(&warnings);
+    let skipped = skipped_from_warnings(s, &warnings)?;
     warnings.extend(proof_notes);
     let reply = ExportResult {
         path: path.to_string(),
@@ -5629,8 +5630,22 @@ thread_local! {
     static EXPORT_PROOFS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-fn skipped_from_warnings(warnings: &[String]) -> Vec<String> {
-    warnings.iter().filter_map(|w| w.split_once(": skipped: ").map(|(b, _)| b.to_string())).collect()
+/// The bodies that `warnings` tell as left out of the file: each such warning is the body's name,
+/// `: skipped: ` and why. A name may hold those words too, so it is looked up among the design's: the
+/// longest one the warning begins with.
+fn skipped_from_warnings(s: &Session, warnings: &[String]) -> Result<Vec<String>> {
+    const SKIPPED: &str = ": skipped: ";
+    if !warnings.iter().any(|w| w.contains(SKIPPED)) {
+        return Ok(Vec::new());
+    }
+    let state = s.world_state()?;
+    let told = |w: &String| {
+        let (first, _) = w.split_once(SKIPPED)?;
+        let begins = |name: &&str| w.strip_prefix(*name).is_some_and(|rest| rest.starts_with(SKIPPED));
+        let name = state.bodies.iter().map(|b| b.name.as_str()).filter(begins).max_by_key(|name| name.len());
+        Some(name.unwrap_or(first).to_string())
+    };
+    Ok(warnings.iter().filter_map(told).collect())
 }
 
 /// A picture of the part, drawn only for a format that has a place for it.
@@ -5774,7 +5789,7 @@ fn export_laid(
     how: print_face::ForPrint,
 ) -> Result<Value> {
     let (bytes, laid) = write_laid(s, path, format, bodies, parts, quality, how)?;
-    let skipped = skipped_from_warnings(&laid.warnings);
+    let skipped = skipped_from_warnings(s, &laid.warnings)?;
     let side_by_side = laid.side_by_side(&skipped);
     let reply = ExportResult {
         path: path.to_string(),
@@ -5801,7 +5816,7 @@ fn export_laid_to(
     how: print_face::ForPrint,
 ) -> Result<Value> {
     let (bytes, laid) = write_laid(s, path, format, bodies, parts, quality, how)?;
-    let skipped = skipped_from_warnings(&laid.warnings);
+    let skipped = skipped_from_warnings(s, &laid.warnings)?;
     let side_by_side = laid.side_by_side(&skipped);
     let reply = SaveMeshResult {
         path: path.to_string(),
@@ -6318,7 +6333,7 @@ fn export_step_edition(s: &mut Session, cmd: &str, p: &Value, edition: solidcraf
             n => report.not_written.push(format!("{n} notes: notes are not written to STEP")),
         }
         let (bytes, stamped) = if stamp { stamp_step(s, cmd, bytes)? } else { (bytes, None) };
-        let mut reply = write_export_reply(path, Format::STEP, &bytes, warnings, proof_notes, stamped)?;
+        let mut reply = write_export_reply(s, path, Format::STEP, &bytes, warnings, proof_notes, stamped)?;
         reply["pmi"] = serde_json::to_value(crate::schema::file::PmiWritten {
             datums: report.datums,
             tolerances: report.tolerances,
@@ -6362,7 +6377,7 @@ fn export_step_edition(s: &mut Session, cmd: &str, p: &Value, edition: solidcraf
         solidcraft_io::export_named_step(&state, &bodies, &names, persistent, &name, &s.doc.metadata, edition)?
     };
     let (bytes, stamped) = if stamp { stamp_step(s, cmd, bytes)? } else { (bytes, None) };
-    write_export_reply(path, Format::STEP, &bytes, warnings, proof_notes, stamped)
+    write_export_reply(s, path, Format::STEP, &bytes, warnings, proof_notes, stamped)
 }
 
 fn export_stl(s: &mut Session, p: &Value) -> Result<Value> {
@@ -6411,7 +6426,7 @@ fn export_face_solids(s: &Session, path: &str, bodies: &[String], quality: solid
     solidcraft_io::vfs::write(path, &bytes).map_err(|e| EngineError::Other(solidcraft_io::vfs::named(path, &e)))?;
     let mut laid = laid;
     laid.warnings.extend(notes);
-    let skipped = skipped_from_warnings(&laid.warnings);
+    let skipped = skipped_from_warnings(s, &laid.warnings)?;
     let side_by_side = laid.side_by_side(&skipped);
     let reply = ExportResult {
         path: path.to_string(),
@@ -6498,7 +6513,7 @@ fn export_obj(s: &Session, path: &str, bodies: &[String], quality: solidcraft_io
     // What meshing the bodies reported: each face the mesh path left short of the smallest angle
     // or the chord tolerance.
     if !files.warnings.is_empty() {
-        let skipped = skipped_from_warnings(&files.warnings);
+        let skipped = skipped_from_warnings(s, &files.warnings)?;
         if !skipped.is_empty() {
             reply["skipped"] = json!(skipped);
         }

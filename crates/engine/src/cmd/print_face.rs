@@ -225,7 +225,7 @@ fn lay_side_by_side(state: &mut ModelState, bodies: &[String], parts: &[(String,
     let mut measured: Vec<(Vec<usize>, Vec<Aabb3>)> = Vec::new();
     let mut whole = Vec::new();
     for (_, unit) in units {
-        let boxes: std::result::Result<Vec<Aabb3>, _> = unit.iter().filter_map(|i| state.bodies.get(*i)).map(|b| b.body.exact_bounds()).collect();
+        let boxes: std::result::Result<Vec<Aabb3>, _> = unit.iter().filter_map(|i| state.bodies.get(*i)).map(|b| written_bounds(&b.body)).collect();
         match boxes {
             Ok(boxes) => {
                 whole.push(boxes.iter().fold(Aabb3::EMPTY, |all, one| all.union(one)));
@@ -255,6 +255,16 @@ fn lay_side_by_side(state: &mut ModelState, bodies: &[String], parts: &[(String,
         }
     }
     Some(rows)
+}
+
+/// The box of what a file holds of `body`. A mesh body's own box counts the vertices of the file it came
+/// from that no triangle uses too, and one of those below its triangles would lift them off the bed.
+fn written_bounds(body: &solidcraft_kernel::Body) -> std::result::Result<Aabb3, solidcraft_kernel::KernelError> {
+    let Some((points, triangles)) = body.triangle_mesh() else { return body.exact_bounds() };
+    Ok(triangles.iter().flatten().filter_map(|i| points.get(*i as usize)).fold(Aabb3::EMPTY, |mut all, p| {
+        all.add(*p);
+        all
+    }))
 }
 
 /// Move the bodies at `together` by `m`: all of them, or none when one can't be, as one part left
@@ -1149,12 +1159,57 @@ mod tests {
             "solid.box",
             json!({"length": 1e-4, "width": 1e-4, "height": 1e-4, "corner": [500, 500, 0], "operation": "new", "body_name": "Speck"}),
         );
-        for (id, file) in [("file.export_stl", "speck.stl"), ("file.export_3mf", "speck.3mf"), ("file.save_mesh", "saved.stl")] {
+        let files = [("file.export_stl", "speck.stl"), ("file.export_3mf", "speck.3mf"), ("file.save_mesh", "saved.stl")];
+        for (id, file) in files {
             let r = run(&mut s, id, json!({"path": temp_path("speck", file), "side_by_side": true}));
             assert_eq!(r["skipped"], json!(["Speck"]), "{id}: {r}");
             let rows = &r["side_by_side"];
             assert_eq!(rows["parts"], 1, "{id}: {r}");
             assert!(near_f32(rows["width"].as_f64().unwrap(), 20000.) && near_f32(rows["depth"].as_f64().unwrap(), 20000.), "{id}: {r}");
+        }
+        // A name that holds the words of the warning is told whole, not as the body named by its beginning, which
+        // is in the file and counts: 300 mm deep beside the frame, it makes the layout 305 mm larger one way.
+        run(&mut s, "body.rename", json!({"body": "Speck", "name": "Speck: skipped: tip"}));
+        run(
+            &mut s,
+            "solid.box",
+            json!({"length": 300, "width": 300, "height": 10, "corner": [900, 900, 0], "operation": "new", "body_name": "Speck"}),
+        );
+        for (id, file) in files {
+            let r = run(&mut s, id, json!({"path": temp_path("speck-tip", file), "side_by_side": true}));
+            assert_eq!(r["skipped"], json!(["Speck: skipped: tip"]), "{id}: {r}");
+            let rows = &r["side_by_side"];
+            let (width, depth) = (rows["width"].as_f64().unwrap(), rows["depth"].as_f64().unwrap());
+            assert_eq!(rows["parts"], 2, "{id}: {r}");
+            assert!(near_f32(width.min(depth), 20000.) && near_f32(width.max(depth), 20000. + SIDE_GAP + 300.), "{id}: {r}");
+        }
+    }
+
+    /// A mesh file may hold a vertex no triangle uses. One 10 mm under a part and 400 mm beside it is not in
+    /// the file written: the part stands on the bed, as far from the next one as any, and the layout is as large
+    /// as the triangles are.
+    #[test]
+    fn a_vertex_no_triangle_uses_does_not_move_the_part_it_came_with() {
+        let mut s = Session::default();
+        let path = temp_path("loose-in", "Tetra.ply");
+        let head = "ply\nformat ascii 1.0\nelement vertex 5\nproperty float x\nproperty float y\nproperty float z\nelement face 4\nproperty list uchar int vertex_indices\nend_header\n";
+        let body = "0 0 0\n30 0 0\n0 30 0\n0 0 30\n400 0 -10\n3 0 2 1\n3 0 1 3\n3 1 2 3\n3 0 3 2\n";
+        std::fs::write(&path, format!("{head}{body}")).unwrap();
+        run(&mut s, "file.insert_mesh", json!({"path": path}));
+        let state = s.world_state().unwrap();
+        let (points, _) = state.bodies[0].body.triangle_mesh().expect("a mesh body");
+        assert_eq!(points.len(), 5, "the loose vertex is kept with the body");
+        run(&mut s, "solid.box", json!({"length": 20, "width": 20, "height": 5, "corner": [60, 0, 0], "operation": "new", "body_name": "Tile"}));
+        for (id, file) in [("file.export_stl", "loose.stl"), ("file.export_3mf", "loose.3mf")] {
+            let path = temp_path("loose", file);
+            let r = run(&mut s, id, json!({"path": path, "side_by_side": true}));
+            let parts = shells(&path);
+            let [(a, _), (b, _)] = parts.as_slice() else { panic!("{id}: {parts:?}") };
+            assert!(a.min.z.abs() < 1e-4 && b.min.z.abs() < 1e-4, "{id}: {parts:?}");
+            assert!((beside(a, b) - SIDE_GAP).abs() < 1e-3, "{id}: {parts:?}");
+            let (whole, rows) = (a.union(b), &r["side_by_side"]);
+            let (width, depth) = (whole.max.x - whole.min.x, whole.max.y - whole.min.y);
+            assert!(near_f32(rows["width"].as_f64().unwrap(), width) && near_f32(rows["depth"].as_f64().unwrap(), depth), "{id}: {r} for {whole:?}");
         }
     }
 

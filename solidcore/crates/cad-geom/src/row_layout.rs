@@ -27,7 +27,8 @@ pub struct RowLayout {
 
 /// The centre of each box of `sizes` (width along x, depth along y), in their order, laid out in
 /// rows `gap` apart with the middle of the whole at the origin. The same boxes in the same order
-/// give the same places. `None` when a size or the gap is negative or not finite.
+/// give the same places. `None` when a size or the gap is negative or not finite, or the whole is
+/// larger than numbers go.
 #[must_use]
 pub fn rows(sizes: &[Vec2], gap: f64) -> Option<RowLayout> {
     let measures = |v: f64| v.is_finite() && v >= 0.0;
@@ -36,10 +37,9 @@ pub fn rows(sizes: &[Vec2], gap: f64) -> Option<RowLayout> {
     }
     let mut order: Vec<(usize, Vec2)> = sizes.iter().copied().enumerate().collect();
     order.sort_by(|(i, a), (j, b)| b.y.total_cmp(&a.y).then(b.x.total_cmp(&a.x)).then(i.cmp(j)));
-    let filled: f64 = sizes.iter().map(|s| (s.x + gap) * (s.y + gap)).sum();
     let widest = sizes.iter().map(|s| s.x).fold(0.0, f64::max);
     // (a row's last box has no gap after it)
-    let width = (filled.sqrt() - gap).max(widest);
+    let width = (side_filled(sizes, gap) - gap).max(widest);
     let mut rows: Vec<Row> = Vec::new();
     let mut placed: Vec<(usize, Vec2)> = Vec::new();
     // how far the boxes reach along x, and where the next row starts along y
@@ -66,11 +66,25 @@ pub fn rows(sizes: &[Vec2], gap: f64) -> Option<RowLayout> {
         .map(|(_, at)| Vec2::new(at.x - middle.x, at.y - middle.y))
         .collect();
     let size = Vec2::new(2.0 * middle.x, 2.0 * middle.y);
-    Some(RowLayout { centres, size })
+    let layout = RowLayout { centres, size };
+    (size.is_finite() && layout.centres.iter().all(|at| at.is_finite())).then_some(layout)
+}
+
+/// The side of the square that boxes of `sizes`, each with a gap along both its sides, would fill. Each
+/// area is taken as a share of the largest side's square, as the area itself of a very long box is past
+/// the largest number.
+fn side_filled(sizes: &[Vec2], gap: f64) -> f64 {
+    let longest = sizes.iter().map(|s| s.x.max(s.y) + gap).fold(0.0, f64::max);
+    if longest <= 0.0 {
+        return 0.0;
+    }
+    let share = |s: &Vec2| ((s.x + gap) / longest) * ((s.y + gap) / longest);
+    longest * sizes.iter().map(share).sum::<f64>().sqrt()
 }
 
 /// How far each part goes, given its box, so that all of them stand on z = 0, seen from above in
-/// [`rows`] `gap` apart. `None` when a box is empty or not finite, along any axis.
+/// [`rows`] `gap` apart. `None` when a box is empty or not finite, along any axis, or a place is past
+/// the largest number.
 #[must_use]
 pub fn on_the_bed(boxes: &[Aabb3], gap: f64) -> Option<Vec<Vec3>> {
     let real = |b: &Aabb3| {
@@ -88,7 +102,8 @@ pub fn on_the_bed(boxes: &[Aabb3], gap: f64) -> Option<Vec<Vec3>> {
         let (x, y) = (0.5 * b.min.x + 0.5 * b.max.x, 0.5 * b.min.y + 0.5 * b.max.y);
         Vec3::new(at.x - x, at.y - y, -b.min.z)
     });
-    Some(to.collect())
+    let to: Vec<Vec3> = to.collect();
+    to.iter().all(|by| by.is_finite()).then_some(to)
 }
 
 /// `b` moved `by`.
@@ -265,6 +280,35 @@ mod tests {
         assert!(
             y.iter().enumerate().all(|(i, y)| i == long || *y > 0.0),
             "{at:?}"
+        );
+    }
+
+    /// Two boxes so long that their areas, and both in one row, are past the largest number: they take a
+    /// row each. Two that no layout can hold are not laid out, and neither is one whose place is too far
+    /// to reach.
+    #[test]
+    fn very_large_boxes_are_laid_out_in_numbers_or_not_at_all() {
+        let long = Vec2::new(1e308, 1.0);
+        let RowLayout { centres, size } = rows(&[long, long], 5.0).expect("two rows");
+        assert_eq!(
+            centres,
+            vec![Vec2::new(0.0, -3.0), Vec2::new(0.0, 3.0)],
+            "one row for both ran past the largest number"
+        );
+        assert_eq!(size, Vec2::new(1e308, 7.0));
+        assert_eq!(rows(&[Vec2::new(1e308, 1e308); 2], 5.0), None);
+        let far = |least: f64, most: f64| Aabb3 {
+            min: Vec3::new(least, 0.0, 0.0),
+            max: Vec3::new(most, 1.0, 1.0),
+        };
+        assert_eq!(
+            on_the_bed(&[far(1.78e308, 1.79e308), far(0.0, 1e307)], 5.0),
+            None
+        );
+        assert!(on_the_bed(&[far(1.6e308, 1.61e308), far(0.0, 1e307)], 5.0).is_some());
+        assert_eq!(
+            rows(&[Vec2::new(0.0, 0.0); 3], 0.0).map(|l| l.size),
+            Some(Vec2::new(0.0, 0.0))
         );
     }
 
