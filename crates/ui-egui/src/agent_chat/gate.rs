@@ -576,7 +576,7 @@ fn command_on(id: &str, params: &Value, undo_left: usize, reach: Reach, unsaved:
                 ));
             }
         }
-        return Verdict::Ask(with_slicer(format!("{id}: write {}, with the print settings read from {}", shown("path"), shown("preset"))));
+        return Verdict::Ask(with_slicer(preset_question(id, params)));
     }
     if let Some(p) = names_a_file(id, params) {
         return Verdict::Ask(with_slicer(format!("{id}: {p}")));
@@ -585,6 +585,20 @@ fn command_on(id: &str, params: &Value, undo_left: usize, reach: Reach, unsaved:
         return Verdict::Ask(with_slicer(id.to_string()));
     }
     Verdict::Run { change: !reads_only(id) }
+}
+
+/// What the command `id`, given a preset ([`reads_preset`]), does with its two files, for the user
+/// who is asked: the file it writes and the one it reads the print settings from. A name that can't
+/// be shown as it is ([`command_on`] refuses it, but not to an agent program, which has the machine)
+/// has its control characters replaced, and of a longer one the end, which tells files apart.
+fn preset_question(id: &str, params: &Value) -> String {
+    let shown = |key: &str| {
+        let name = params.get(key).and_then(Value::as_str).unwrap_or("?");
+        let before = name.chars().count().saturating_sub(LONGEST_SHOWN_PATH);
+        let end = name.chars().skip(before).map(|c| if c.is_control() { char::REPLACEMENT_CHARACTER } else { c });
+        (before > 0).then_some('\u{2026}').into_iter().chain(end).collect::<String>()
+    };
+    format!("{id}: write {}, with the print settings read from {}", shown("path"), shown("preset"))
 }
 
 /// The longest path a question shows whole, in characters: several times what Windows takes without
@@ -759,10 +773,26 @@ pub fn asking_keys_on(method: &str, params: &Value, undo_left: usize, reach: Rea
 }
 
 /// A request as an approval card says it: the command, or a batch's commands.
+///
+/// An export that reads a preset names both its files here too ([`preset_question`]), alone and as
+/// a step of a batch: the user who approves each change by hand is asked with these words
+/// (#36103 review).
 pub fn describe(method: &str, params: &Value) -> String {
+    let with_preset = |step: &Value| {
+        let (id, params) = (resolve(command_of(step)?)?, step.get("params")?);
+        reads_preset(id, params).then(|| preset_question(id, params))
+    };
     match method {
+        "engine.execute" => with_preset(params).unwrap_or_else(|| tool_key(method, params)),
         "engine.batch" => {
             let steps = params.get("commands").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
+            if steps.iter().any(|step| with_preset(step).is_some()) {
+                let named = |step: &Value| {
+                    let id = command_of(step).unwrap_or("?");
+                    with_preset(step).map_or_else(|| (resolve(id).unwrap_or(id).to_string(), false), |question| (question, true))
+                };
+                return batch_question(&steps.iter().map(named).collect::<Vec<_>>());
+            }
             let ids: Vec<&str> = steps.iter().filter_map(command_of).map(|id| resolve(id).unwrap_or(id)).take(6).collect();
             let more = if steps.len() > ids.len() { format!(" (+{})", steps.len() - ids.len()) } else { String::new() };
             format!("batch: {}{more}", ids.join(", "))

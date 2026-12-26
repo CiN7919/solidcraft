@@ -871,7 +871,8 @@ pub(crate) fn write_3mf_placed(
 ///
 /// # Errors
 ///
-/// [`IoError::Empty`] for no objects, and those of writing the package.
+/// [`IoError::Empty`] for no objects, a move onto the bed that a 3MF can't hold
+/// ([`MAX_TRANSFORM`]), and those of writing the package.
 pub fn write_3mf_into_project(
     objects: &[MeshObject],
     parts: &[(String, Vec<usize>)],
@@ -882,6 +883,13 @@ pub fn write_3mf_into_project(
 ) -> Result<Vec<u8>> {
     if objects.is_empty() {
         return Err(IoError::Empty);
+    }
+    // Reading the file back, a number of a transform that is not under [`MAX_TRANSFORM`] refuses the
+    // whole file, so the export stops here, before the old file is replaced.
+    if onto_bed(objects, project.bed_centre).is_some_and(|m| ![m.x, m.y, m.z].iter().all(|v| v.abs() < MAX_TRANSFORM)) {
+        return bad(format!(
+            "the objects are too far from the middle of the preset's printer bed to be moved onto it (a move of {MAX_TRANSFORM:e} mm or more): check the printer's bed shape in the slicer and where the bodies are"
+        ));
     }
     let (model, items) = model_xml_built(objects, &BTreeMap::new(), parts, metadata, parts_as, Some(project));
     let object_list = model_settings(&items);
@@ -3601,6 +3609,22 @@ pub(crate) mod tests {
         assert_eq!(large.bed_centre, Some([5e5, 2e5]));
         // no corner that reads as one leaves the bed unknown, as before
         assert_eq!(SlicerProject::read(&slicer_project(Some(r#"["wide"]"#))).unwrap().bed_centre, None);
+    }
+
+    /// #36103 review: a finite bed whose middle is 1e12 mm away gives a move the reader refuses, so
+    /// the export into it is refused, naming the bed; before, it was written and could not be
+    /// opened again. Just under the limit it is written and reads back.
+    #[test]
+    fn a_move_onto_the_bed_that_no_reader_takes_is_refused() {
+        let into = |x: &str| {
+            let project = SlicerProject::read(&slicer_project(Some(&format!(r#"["{x}x0", "{x}x256"]"#)))).unwrap();
+            write_3mf_into_project(&[tetra("Cube")], &[], &[], None, PartsAs::Components, &project)
+        };
+        for x in ["1.1e12", "-1.1e12", "1e30"] {
+            let err = into(x).unwrap_err().to_string();
+            assert!(err.contains("too far from the middle of the preset's printer bed"), "{x}: {err}");
+        }
+        assert_eq!(read_3mf(&into("9e11").unwrap()).unwrap().0.len(), 1);
     }
 
     /// `project` with the part `part` holding `data`.

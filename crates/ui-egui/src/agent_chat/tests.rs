@@ -2778,6 +2778,33 @@ fn plan_mode_changes_nothing_in_the_design() {
     assert!(app.agent_chat.items.iter().any(|i| matches!(i, Item::Approval { answer: Some(false), .. })), "the card shows it wasn't run");
 }
 
+/// #36103 review: under Allow everything with each edit approved by hand, the question about an
+/// export into a slicer project names the file it writes and the one it reads the print settings
+/// from, alone and in a batch, for an endpoint's model and for an agent program. It showed only the
+/// key an answer is remembered under, `file.export_3mf (reads a preset)`.
+#[test]
+fn approving_edits_by_hand_names_both_files_of_an_export_with_a_preset() {
+    for kind in [agents::Kind::Acp, agents::Kind::Api] {
+        for id in ["file.export_3mf", "file.save_mesh"] {
+            let step = json!({"command": id, "params": {"path": "/tmp/lid.3mf", "preset": "/tmp/petg.3mf"}});
+            for (method, params) in [("engine.execute", step.clone()), ("engine.batch", json!({"commands": [boxed(0.0), step.clone()]}))] {
+                let (mut app, tx) = app_in_a_turn();
+                app.preferences.ai_permissions = agents::Mode::All;
+                app.agent_chat.running_kind = Some(kind);
+                app.agent_chat.manual_edits = Some(ManualEdits { from: "plan".into(), to: None });
+                app.agent_chat.mode = "plan".into();
+                app.agent_chat.plan_approved = true;
+                let _asked = ask(&tx, method, params);
+                frame(&mut app);
+                let Some(Item::Approval { title, answer: None, .. }) = app.agent_chat.items.last() else {
+                    panic!("{kind:?} {method} {id}: no question");
+                };
+                assert!(title.contains("write /tmp/lid.3mf, with the print settings read from /tmp/petg.3mf"), "{kind:?} {method}: {title}");
+            }
+        }
+    }
+}
+
 /// A plan approved with "Yes, manually approve edits" makes each design change ask, even under
 /// Auto-allow model edits, until the agent's mode moves on from the one that answer chose; New
 /// chat ends it too. Approved with "auto mode", changes go by the permission setting (#19571).
