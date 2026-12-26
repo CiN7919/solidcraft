@@ -2710,6 +2710,7 @@ mod tests {
         ]});
         let warnings: Vec<&str> = solidcraft_engine::thread_warnings(&reply).collect();
         assert_eq!(warnings.len(), 3);
+        let _english = solidcraft_ui_text::scope("en");
         assert_eq!(thread_lines(&reply).0.lines().skip(2).collect::<Vec<_>>(), warnings, "English is the engine's own words");
         let _language = solidcraft_ui_text::scope("pl");
         let said = thread_lines(&reply).0;
