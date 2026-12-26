@@ -6677,6 +6677,7 @@ impl Session {
             && !matches!(spec.id, "edit.undo" | "edit.redo" | "edit.restore_checkpoint" | "file.save" | "file.save_as")
             && cmd::piece_names::may_split_first(&self.doc))
         .then(|| self.model.state());
+        let unbuilt_conversions = if track_copy_appearances { cmd::features::unbuilt_conversions(self) } else { Vec::new() };
         let previous_copies = if track_copy_appearances { self.snapshot_copy_bodies() } else { std::collections::HashMap::new() };
         // Undo, redo, a rolled-back batch or a cancelled sketch may have put back a design with an
         // older id counter: an edit starts past every id the session gave out (#28014), as part of
@@ -6959,6 +6960,9 @@ impl Session {
                         cmd::kept_body::drop_mended_errors(&mut v, &self.doc, &self.model);
                     }
                     if pin {
+                        if !unbuilt_conversions.is_empty() {
+                            cmd::features::carry_looks_to_built(self, &unbuilt_conversions);
+                        }
                         if let Some(was) = unsplit {
                             cmd::piece_names::evaluate_first_splits(self, &was);
                         }

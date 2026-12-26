@@ -12,13 +12,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use solidcore_faceted::mesh_reduce::volume::Volume;
-use solidcore_kernel::Result;
 use solidcore_kernel::kernel::Kernel;
 use solidcore_kernel::math::Vec3;
+use solidcore_kernel::Result;
 
-use super::faceted::{ShellBox, check_crossings, winding};
+use super::faceted::{check_crossings, winding, ShellBox};
 use super::geometry::normalize;
-use super::{ReconstructionError, TriMesh, invalid, mesh_size};
+use super::{invalid, mesh_size, ReconstructionError, TriMesh};
 
 /// Where a mesh is not closed as written, corners this share of its diagonal apart are one, as the
 /// fitter joins them (untessellator's `weld`): what it reads as one body is one part here too.
@@ -37,14 +37,14 @@ pub struct MeshPart {
 }
 
 /// The separate parts of the closed mesh `triangles` over `positions`, in the order of their
-/// first facets. Empty for a mesh of one closed surface, and for one whose surfaces are not all
+/// first facets, a hollow's counted too. Empty for a mesh of one closed surface, and for one whose surfaces are not all
 /// closed and consistently wound: it stays whole, for its fitter to take or to refuse.
 ///
 /// A mesh whose facets meet at the same corners, to the last digit, is told apart by them alone, so
 /// a part or a hollow is kept however small it is beside the whole. Only where a file has corners
 /// rounded apart are those within [`JOIN`] of the whole mesh taken for one, to find what belongs
 /// together: the parts still have their corners as written, for the fitter to join on their own
-/// scale.
+/// scale, and every facet, also the ones that joining folds away ([`owners`]).
 ///
 /// Parts that touch along an edge are told apart; so are parts that pass through each other,
 /// which share no corner.
@@ -69,6 +69,8 @@ pub fn separate_parts(
     let mut mesh = mesh_of(same.kept);
     // The same facets over the corners they have in the file, where `mesh` has others.
     let mut written = None;
+    // The shell each facet belongs to that near corners fold away ([`owners`]).
+    let mut folded_of = Vec::new();
     let mut lost = false;
     let mut shells = closed_shells(&mesh);
     if shells.is_none() {
@@ -86,8 +88,18 @@ pub fn separate_parts(
         lost = loses_a_shell(positions, &near.folded)
             || loses_an_island(positions, &near, |p| p.to_array().map(cell));
         mesh.triangles = near.kept;
-        written = Some(mesh_of(near.written));
         shells = closed_shells(&mesh);
+        if let (Some(shells), false) = (&shells, lost || near.folded.is_empty()) {
+            let place = |p: Vec3| p.to_array().map(cell);
+            folded_of = owners(positions, &near.written, &near.folded, shells, place)
+                .ok_or_else(|| {
+                    invalid("facets smaller than a millionth of the whole mesh lie between separate parts, and could belong to either: convert it without the parts far from it")
+                })?;
+        }
+        // The folded facets after the ones that are left, as `folded_of` counts them.
+        let mut facets = near.written;
+        facets.extend(near.folded);
+        written = Some(mesh_of(facets));
     }
     let Some(shells) = shells.filter(|shells| shells.len() > 1) else {
         return Ok(Vec::new());
@@ -127,13 +139,28 @@ pub fn separate_parts(
             }
         }
     }
+    // A shell's own facets first, then the ones folded away: without those it would not be closed
+    // over the corners it was written with.
+    let left = mesh.triangles.len();
+    let mut whole = shells;
+    for (i, owner) in folded_of.into_iter().enumerate() {
+        if let Some(shell) = owner.and_then(|shell: usize| whole.get_mut(shell)) {
+            shell.push(left + i);
+        }
+    }
+    // Shells stand in the order of their first facets, so a part comes where its first shell does,
+    // also where that is a hollow.
+    let first =
+        |(outside, hollows): &(usize, Vec<usize>)| hollows.iter().fold(*outside, |a, &b| a.min(b));
+    let mut parts: Vec<(usize, Vec<usize>)> = parts.into_iter().collect();
+    parts.sort_by_key(first);
     let mut out = Vec::new();
     for (outside, hollows) in parts {
         k.check_cancelled("reconstruct mesh")?;
         let of_part = std::iter::once(outside).chain(hollows);
         out.push(part(
             written.as_ref().unwrap_or(&mesh),
-            of_part.filter_map(|s| shells.get(s)),
+            of_part.filter_map(|s| whole.get(s)),
         )?);
     }
     Ok(out)
@@ -277,6 +304,95 @@ fn loses_an_island<P: Ord + Copy>(
         }
     }
     false
+}
+
+/// The shell each of the `folded` facets ([`joined`]) belongs to: a bevel narrower than the joining
+/// grid is still part of its shell's surface, and without it the shell is open over the corners it
+/// was written with. `None` for a flat piece that touches no shell and bounds nothing.
+///
+/// A facet belongs with the ones it shares a side with to the last digit, else a corner, else only a
+/// near corner; pieces of folded facets go together. `None` for all where a piece meets two shells
+/// alike: guessing would leave one of them open.
+fn owners<P: Ord>(
+    positions: &[Vec3],
+    left: &[[u32; 3]],
+    folded: &[[u32; 3]],
+    shells: &[Vec<usize>],
+    place: impl Fn(Vec3) -> P,
+) -> Option<Vec<Option<usize>>> {
+    let mut owner = vec![None; left.len()];
+    for (s, shell) in shells.iter().enumerate() {
+        for &i in shell {
+            *owner.get_mut(i)? = Some(s);
+        }
+    }
+    owner.resize(left.len() + folded.len(), None);
+    let facets: Vec<[u32; 3]> = left.iter().chain(folded).copied().collect();
+    let at = |i: u32| positions.get(i as usize).copied();
+    let exact = |f: &[u32; 3]| f.map(|i| at(i).map(written_at));
+    settle(&mut owner, &facets, |f| {
+        let [a, b, c] = exact(f);
+        [(a, b), (b, c), (c, a)].map(|(a, b)| if b < a { (b, a) } else { (a, b) })
+    })?;
+    settle(&mut owner, &facets, exact)?;
+    settle(&mut owner, &facets, |f| f.map(|i| at(i).map(&place)))?;
+    Some(owner.split_off(left.len()))
+}
+
+/// Gives every piece of `facets` without an `owner` the one shell it meets, facets that have a key of
+/// `keys` in common meeting. A piece that meets none stays without; `None` where one meets two.
+fn settle<K: Ord>(
+    owner: &mut [Option<usize>],
+    facets: &[[u32; 3]],
+    keys: impl Fn(&[u32; 3]) -> [K; 3],
+) -> Option<()> {
+    // The facets without an owner, and the shells, at each key such a facet has.
+    let mut at = BTreeMap::<K, (Vec<usize>, BTreeSet<usize>)>::new();
+    for (i, facet) in facets.iter().enumerate() {
+        if owner.get(i)?.is_none() {
+            for key in keys(facet) {
+                at.entry(key).or_default().0.push(i);
+            }
+        }
+    }
+    if at.is_empty() {
+        return Some(());
+    }
+    for (facet, shell) in facets.iter().zip(&*owner) {
+        let Some(shell) = *shell else { continue };
+        for key in keys(facet) {
+            if let Some((_, shells)) = at.get_mut(&key) {
+                shells.insert(shell);
+            }
+        }
+    }
+    let mut seen = vec![false; facets.len()];
+    for seed in 0..facets.len() {
+        if owner.get(seed)?.is_some() {
+            continue;
+        }
+        let (mut waiting, mut piece, mut met) = (vec![seed], Vec::new(), BTreeSet::new());
+        while let Some(i) = waiting.pop() {
+            if std::mem::replace(seen.get_mut(i)?, true) {
+                continue;
+            }
+            piece.push(i);
+            for key in keys(facets.get(i)?) {
+                // Taken out: each key is gone through once.
+                if let Some((beside, shells)) = at.remove(&key) {
+                    waiting.extend(beside);
+                    met.extend(shells);
+                }
+            }
+        }
+        if met.len() > 1 {
+            return None;
+        }
+        for i in piece {
+            *owner.get_mut(i)? = met.first().copied();
+        }
+    }
+    Some(())
 }
 
 /// Whether `facets` enclose something, measured from a corner of theirs: they need not close to the

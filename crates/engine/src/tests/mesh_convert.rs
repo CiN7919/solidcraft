@@ -1493,6 +1493,47 @@ fn the_parts_an_edit_tells_apart_take_the_bodys_material_and_appearance() {
     assert_eq!(names(&s), ["white", "red", "white"].map(|n| Some(n.to_string())));
 }
 
+/// #38132 review: a conversion changed to Reconstruct while it is suppressed makes its parts only when
+/// it is built again, and they take the material and the appearance then, whether it was suppressed
+/// or the history was rolled back before it. A material a part has of its own stays when the
+/// conversion is suppressed and built again.
+#[test]
+#[cfg(feature = "mesh-convert")]
+fn the_parts_a_suppressed_conversion_makes_later_take_the_bodys_material() {
+    for rolled_back in [false, true] {
+        let mut s = mesh_of_blocks(3);
+        run(&mut s, "mesh.convert", json!({"body":"Mesh","method":"standard"}));
+        let id = s.doc.features.last().unwrap().id;
+        run(&mut s, "material.assign", json!({"bodies":["Mesh"],"material":"Steel"}));
+        run(&mut s, "appearance.assign", json!({"bodies":["Mesh"],"color":"#ffffff","name":"white"}));
+        let build = |s: &mut Session, on: bool| {
+            if rolled_back {
+                let at = if on { json!("end") } else { json!(s.doc.features.len() - 1) };
+                run(s, "timeline.rollback", json!({"position": at}));
+            } else {
+                run(s, "timeline.suppress", json!({"feature": id, "suppressed": !on}));
+            }
+        };
+        build(&mut s, false);
+        run(&mut s, "timeline.edit", json!({"feature": id, "set": {"method":"reconstruct"}}));
+        build(&mut s, true);
+        assert_no_errors(&s);
+        let parts = body_names(&s);
+        assert_eq!(parts, ["Mesh", "Mesh (2)", "Mesh (3)"]);
+        for part in &parts {
+            assert_eq!(s.doc.materials.get(part).map(String::as_str), Some("Steel"), "{part}, rolled back: {rolled_back}");
+            assert_eq!(s.doc.appearances.bodies.get(part).map(|l| l.name.as_str()), Some("white"), "{part}");
+        }
+        run(&mut s, "material.assign", json!({"bodies":["Mesh (2)"],"material":"Aluminum"}));
+        let own = s.doc.materials.get("Mesh (2)").cloned();
+        assert!(own.is_some() && own.as_deref() != Some("Steel"));
+        build(&mut s, false);
+        build(&mut s, true);
+        assert_eq!(s.doc.materials.get("Mesh (2)"), own.as_ref(), "rolled back: {rolled_back}");
+        assert_eq!(s.doc.materials.get("Mesh (3)").map(String::as_str), Some("Steel"));
+    }
+}
+
 /// #36008: a part named by hand as a numbered one (`Mesh (9)`) keeps that name when the mesh gets
 /// another, while the one beside it, still named after the mesh, follows.
 #[test]

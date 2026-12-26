@@ -8332,6 +8332,22 @@ pub(super) fn converted_parts(s: &Session, id: u64) -> Vec<String> {
     state.into_iter().flat_map(|state| state.bodies.iter()).filter(|b| b.feature == id).map(|b| b.name.clone()).collect()
 }
 
+/// The mesh conversions that make no bodies now (suppressed, behind the history marker, or failed),
+/// each with the names it keeps for the parts it made before.
+pub(crate) fn unbuilt_conversions(s: &Session) -> Vec<(u64, Vec<String>)> {
+    let converts = s.doc.features.iter().filter(|f| matches!(f.kind, FeatureKind::MeshConvert { .. }));
+    converts.filter(|f| converted_parts(s, f.id).is_empty()).map(|f| (f.id, f.body_names.clone())).collect()
+}
+
+/// The conversions of `unbuilt` that make bodies now: the parts none of them made before take the
+/// first one's material and appearance, as an edit's new parts do. A conversion can be changed to tell
+/// parts apart while it is suppressed, and its bodies come only later (#38132 review).
+pub(crate) fn carry_looks_to_built(s: &mut Session, unbuilt: &[(u64, Vec<String>)]) {
+    for (id, before) in unbuilt {
+        carry_looks_to_new_parts(s, *id, before);
+    }
+}
+
 /// An edit of the mesh conversion `id` can tell more parts apart than it did as `before`: the new
 /// ones take the first one's material and appearance, as they do when a mesh is first converted.
 pub(super) fn carry_looks_to_new_parts(s: &mut Session, id: u64, before: &[String]) {

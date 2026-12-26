@@ -41820,7 +41820,7 @@ fn eval_feature_kind(
             names.taken.insert(name.clone());
             let mut made: Vec<ModelBody> = Vec::with_capacity(converted.len());
             for (k, solid) in converted.into_iter().enumerate() {
-                let name = if k == 0 { name.clone() } else { names.import_copy(&f.body_names, k, &source.name) };
+                let name = if k == 0 { name.clone() } else { names.part_name(&f.body_names, k, &source.name) };
                 made.push(ModelBody::traced_new(name, solid, f.id));
             }
             apply_piece_offset(&mut made, offset.as_ref())?;
@@ -42486,6 +42486,27 @@ impl BodyNames {
     fn import_copy(&mut self, stored: &[String], index: usize, source: &str) -> String {
         let base = stored.get(index).filter(|name| !name.trim().is_empty()).map(String::as_str).unwrap_or(source);
         self.unique(base)
+    }
+
+    /// The name of a mesh's part past the first: [`Self::import_copy`]'s, but no longer than a body's
+    /// name may be ([`MAX_BODY_NAME`](crate::drawing::view::MAX_BODY_NAME)), so commands that name the
+    /// body take it. Of a mesh whose name leaves no room for the number, the end is left out.
+    fn part_name(&mut self, stored: &[String], index: usize, source: &str) -> String {
+        const MOST: usize = crate::drawing::view::MAX_BODY_NAME;
+        let given = stored.get(index).map_or("", |name| name.trim());
+        if !given.is_empty() && given.chars().count() <= MOST && self.taken.insert(given.to_string()) {
+            return given.to_string();
+        }
+        let base = if given.is_empty() { source.trim() } else { given };
+        // Room for " (99999)": the same start for every part, so their numbers count on.
+        const ROOM: usize = 8;
+        if base.chars().count() + ROOM <= MOST {
+            return self.unique(base);
+        }
+        let start: String = base.chars().take(MOST - ROOM).collect();
+        let start = start.trim_end();
+        self.taken.insert(start.to_string());
+        self.unique(start)
     }
 
     fn unique(&mut self, base: &str) -> String {
@@ -45187,6 +45208,29 @@ mod body_name_tests {
             assert_eq!(names.import_copy(&[], i, "Part"), expected);
         }
         assert_eq!(names.next.get("Part"), Some(&50_001));
+    }
+
+    /// #38132 review: the parts of a mesh whose name is as long as a body's name may be get names no
+    /// longer than that, all different; ` (2)` after the whole name made one that no command took. A
+    /// shorter name keeps every letter, and a stored name stays.
+    #[test]
+    fn the_parts_of_a_mesh_with_the_longest_name_have_names_a_command_takes() {
+        let most = crate::drawing::view::MAX_BODY_NAME;
+        for long in ["m".repeat(most), "\u{142}".repeat(most), "m".repeat(most - 7), format!("{} end", "m".repeat(most - 9))] {
+            let mut names = BodyNames::new(&ModelState::default());
+            names.taken.insert(long.clone());
+            let made: Vec<String> = (1..=120).map(|k| names.part_name(&[], k, &long)).collect();
+            assert!(made.iter().all(|n| n.chars().count() <= most && n.trim() == n), "{made:?}");
+            assert_eq!(made.iter().collect::<std::collections::HashSet<_>>().len(), 120);
+            assert!(made[0].ends_with(" (2)") && made[119].ends_with(" (121)"), "{made:?}");
+        }
+        let short = "m".repeat(most - 8);
+        let mut names = BodyNames::new(&ModelState::default());
+        names.taken.insert(short.clone());
+        let stored = ["".to_string(), "".to_string(), " Lid ".to_string()];
+        assert_eq!(names.part_name(&stored, 1, &short), format!("{short} (2)"));
+        assert_eq!(names.part_name(&stored, 2, &short), "Lid");
+        assert_eq!(names.part_name(&stored, 2, &short), "Lid (2)");
     }
 
     /// Copies of a renamed pattern numbered after its highest stored name (#372) take the first

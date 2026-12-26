@@ -256,6 +256,77 @@ fn a_part_keeps_the_corners_it_was_written_with() {
     }
 }
 
+/// The box of 10 mm at the origin with the edge at x = y = 0 cut off 0.1 mm wide, wound outward.
+fn bevelled() -> TriMesh {
+    // The outline from above, anticlockwise; the bevel is its last side.
+    let outline = [[0.1, 0.], [10., 0.], [10., 10.], [0., 10.], [0., 0.1]];
+    let at = |i: usize, z: f64| Vec3::new(outline[i % 5][0], outline[i % 5][1], z);
+    let mut facets = Vec::new();
+    for i in 0..5 {
+        facets.push([at(i, 0.), at(i + 1, 0.), at(i + 1, 10.)]);
+        facets.push([at(i, 0.), at(i + 1, 10.), at(i, 10.)]);
+    }
+    for i in 1..4 {
+        facets.push([at(0, 10.), at(i, 10.), at(i + 1, 10.)]);
+        facets.push([at(0, 0.), at(i + 1, 0.), at(i, 0.)]);
+    }
+    let mut mesh = TriMesh::default();
+    for facet in facets {
+        let n = mesh.positions.len() as u32;
+        mesh.positions.extend(facet);
+        mesh.triangles.push([n, n + 1, n + 2]);
+    }
+    mesh
+}
+
+/// #38132 review: a bevel of 0.14 mm beside a box a kilometre off, where corners within 1 mm are one,
+/// comes back with its box: its two facets, and the narrow ones above and below it, fold away when
+/// corners are joined, and the box came back open without them. The same mesh with its corners
+/// exact, where nothing is joined, gives the same facets. The far box is written first, so the
+/// folded facets are not the first shell's.
+#[test]
+fn a_bevel_that_joining_folds_away_comes_back_with_its_part() {
+    let mut mesh = boxes(&[([1e6, 0., 0.], [1e6 + 10., 10., 10.], false)]);
+    let (n, bevelled) = (mesh.positions.len() as u32, bevelled());
+    mesh.positions.extend(&bevelled.positions);
+    let moved = bevelled.triangles.iter().map(|t| t.map(|i| i + n));
+    mesh.triangles.extend(moved);
+    for (what, mesh) in [("exact", &mesh), ("rounded apart", &rounded_apart(&mesh))] {
+        let parts = parts_of(mesh).unwrap();
+        assert_eq!(parts.len(), 2, "{what}");
+        let facets: Vec<usize> = parts.iter().map(|p| p.shells[0].len()).collect();
+        assert_eq!(facets, [12, 16], "{what}");
+        let of = TriMesh {
+            positions: parts[1].positions.clone(),
+            triangles: parts[1].shells[0].clone(),
+        };
+        let same = joined(&of.positions, &of.triangles, written_at).unwrap();
+        let closed = closed_shells(&TriMesh {
+            triangles: same.kept,
+            ..of.clone()
+        });
+        assert_eq!(closed.map(|s| s.len()), Some(1), "{what}: one closed shell");
+        let all: Vec<usize> = (0..16).collect();
+        let size = volume(&of, &all);
+        assert!((size - 999.95).abs() < 1e-6, "{what}: {size}");
+    }
+}
+
+/// #38132 review: a part comes where its first facet stands in the file, also where that is a facet
+/// of its hollow; its outside is still the first of its shells.
+#[test]
+fn a_part_written_from_its_hollow_comes_where_the_hollow_stands() {
+    let mesh = boxes(&[
+        ([2., 2., 2.], [4., 4., 4.], true),
+        ([50., 0., 0.], [55., 5., 5.], false),
+        ([0., 0., 0.], [10., 10., 10.], false),
+    ]);
+    for mesh in [&mesh, &rounded_apart(&mesh)] {
+        let parts = parts_of(mesh).unwrap();
+        assert_eq!(volumes(&parts), vec![vec![1000., -8.], vec![125.]]);
+    }
+}
+
 /// A hollow that lies in no part, or crosses the outside of the only part it meets, is refused:
 /// guessing would add or take away material.
 #[test]
