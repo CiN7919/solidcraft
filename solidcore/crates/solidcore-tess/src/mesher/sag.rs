@@ -973,6 +973,18 @@ mod tests {
     /// triangles and sides it looked at one after another.
     type Left = (Vec<[u64; 2]>, Vec<[u32; 3]>, usize);
 
+    /// The nodes and triangles a pass leaves in short: how many of each, and the FNV-1a sum of
+    /// their bits, taken a number at a time in their order.
+    fn marks((uv, tris, _): &Left) -> [u64; 4] {
+        let sum = |numbers: &mut dyn Iterator<Item = u64>| numbers.fold(0xcbf2_9ce4_8422_2325, |h: u64, x| (h ^ x).wrapping_mul(0x0100_0000_01b3));
+        [uv.len() as u64, sum(&mut uv.iter().flatten().copied()), tris.len() as u64, sum(&mut tris.iter().flatten().map(|&i| u64::from(i)))]
+    }
+
+    /// The [`marks`] of the vase's mesh after the splits and after the flips, as the code before the
+    /// measuring ahead left them: worked out by the same two passes on 78fb01688d, the commit #33085's
+    /// change starts from. A change that means to move this mesh has to say so and take them anew.
+    const BEFORE: [[u64; 4]; 2] = [[4_382, 0x030c_326b_bf9f_a090, 8_506, 0xd9f3_0cda_0170_994f], [4_382, 0x030c_326b_bf9f_a090, 8_506, 0x1a3b_feee_3fe1_d0f7]];
+
     /// The vase refined, then flipped, as the mesher does it, or `alone`: nothing measured ahead.
     fn passes(alone: bool) -> [Left; 2] {
         let s = vase();
@@ -996,7 +1008,8 @@ mod tests {
     /// triangle after triangle: the same nodes to the last bit, and the same triangles in the same
     /// order, after the splits and after the flips. The passes themselves then look only at what
     /// they change. Without the measuring ahead (as before) they look at every triangle and at
-    /// every side of the face, one after another, while the other threads wait for that face.
+    /// every side of the face, one after another, while the other threads wait for that face. It
+    /// is also the mesh the code before gave ([`BEFORE`]): the two ways could move together.
     #[test]
     fn a_big_face_is_measured_ahead_and_meshes_the_same() {
         let (_, start) = cells(64);
@@ -1007,6 +1020,7 @@ mod tests {
         assert!(turned > 100, "{turned} triangles flipped");
         assert_eq!((&split.0, &split.1), (&split_alone.0, &split_alone.1), "after the splits");
         assert_eq!((&flipped.0, &flipped.1), (&flipped_alone.0, &flipped_alone.1), "after the flips");
+        assert_eq!([marks(&split), marks(&flipped)], BEFORE, "against the code before");
         // One after another: every triangle once, and every one a split made or changed.
         assert!(split_alone.2 >= start.len(), "{} looks", split_alone.2);
         assert!(split.2 <= 4 * added, "{} looks for {added} triangles added", split.2);
