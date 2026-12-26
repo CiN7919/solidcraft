@@ -978,14 +978,18 @@ mod tests {
             let near = look(b, &b.outline_bounds(), &cam).1.expect("a small part of it");
             let (lo, hi) = (near.part.min, near.part.max);
             assert!(lo.z > 206.0 && lo.z < 227.0 && hi.z > 273.0 && hi.z < 294.0, "{near:?}");
-            assert!((lo.x + 10.0).abs() < 1e-6 && (hi.y - 10.0).abs() < 1e-6, "all of its thickness: {near:?}");
+            // Its triangles are not made yet: the box holds the control points of its round edges, up to
+            // the corners of the square round each.
+            let thick = |r: f64| (10.0 - 1e-6..10.0 * std::f64::consts::SQRT_2 + 1e-6).contains(&r);
+            assert!(thick(-lo.x) && thick(hi.y), "all of its thickness: {near:?}");
             assert!(near.focus.holds(&near.part) && near.share < 0.4, "{near:?}");
         }
     }
 
     /// The top of a dome reaches past the edges round it. A view of that top alone, on a placed copy
-    /// whose triangles are made, still asks for the part of the dome it shows: the copy's own box was
-    /// that of its edges, so nothing of it seemed to be in the picture.
+    /// whose triangles are made, still asks for what it shows: the copy's own box was that of its
+    /// edges, so nothing of it seemed to be in the picture. From the side the picture runs across the
+    /// whole dome, which is refined whole; from above it shows a small part of it.
     #[test]
     fn the_middle_of_a_placed_dome_is_asked_for() {
         use serde_json::json;
@@ -1010,8 +1014,16 @@ mod tests {
             // Along x, square to every copy: 36 x 24 mm of the picture, round the top.
             let cam = Camera { target, distance: 30.0, yaw: std::f64::consts::FRAC_PI_2, pitch: 0.0, fov: 0.0, ..Camera::default() };
             let (err, near) = look(b, &b.mesh_bounds(), &cam);
+            assert!(err > FAR_PX && near.is_none(), "{err} {near:?}");
+            // Down onto the top, along the copy's own axis.
+            let up = solidcraft_engine::doc::apply_vector(&place, Vec3::Z);
+            let yaw = if up.y > 0.0 { std::f64::consts::PI } else { 0.0 };
+            let cam = Camera { yaw, pitch: up.z.det_atan2(up.y.abs()), ..cam };
+            assert!((cam.back() - up).len() < 1e-9, "{:?} for {up:?}", cam.back());
+            let (err, near) = look(b, &b.mesh_bounds(), &cam);
             let near = near.expect("a small part of the dome");
-            assert!(err > 0.0 && near.part.max.z > 398.0 && near.part.min.z > 370.0, "{err} {near:?}");
+            let size = near.part.size();
+            assert!(err > FAR_PX && near.part.max.z > 398.0 && size.x.max(size.y) < 44.0 && near.share < 0.3, "{err} {near:?}");
         }
         assert!(copies >= 4, "{copies} placed copies");
     }
