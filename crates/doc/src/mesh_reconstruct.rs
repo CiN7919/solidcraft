@@ -10,6 +10,7 @@
 use cad_geom::mesh_shape::{self, Stray};
 use solidcraft_feature_mesh_fit::untessellator::brep::{Brep, EdgeCurve, FaceSurface, Frame};
 use solidcraft_feature_mesh_fit::untessellator::watch::{Error, Stage, Watch};
+use solidcraft_feature_mesh_fit::untessellator::{Reconstruction, reconstruct_watched};
 use solidcraft_geom::Mesh;
 use solidcraft_kernel::api::Vec3;
 use solidcraft_kernel::api::faces;
@@ -27,6 +28,10 @@ pub(crate) struct Reconstructed {
     pub tolerance: f64,
     /// Places read as two bands of cylinders or cones that could also be one round face.
     pub also_round: usize,
+    /// Round faces that could also be two bands of cylinders or cones.
+    pub also_bands: usize,
+    /// How far those faces are from the middles of the sides of the mesh's facets, at most (mm).
+    pub also_bands_off: f64,
 }
 
 /// `triangles` over `positions` rebuilt as a solid on fitted primitives within `tolerance` (mm).
@@ -49,15 +54,37 @@ pub(crate) fn reconstruct(positions: &[Vec3], triangles: &[[u32; 3]], tolerance:
         }
     };
     let watch = Watch::new(&cancelled, &progress);
-    let fitted = solidcraft_kernel::guard("mesh fitting", || {
-        solidcraft_feature_mesh_fit::untessellator::reconstruct_watched(&points, triangles, tolerance, &watch).map_err(|e| match e {
-            Error::Cancelled => KernelError::Failed("mesh fitting cancelled".into()),
-            Error::Refused(why) => KernelError::Invalid(why),
-        })
-    })?;
-    let body = solidcraft_kernel::solid_from_faces(&solid(&fitted.brep))?;
+    let refused = |e: Error| match e {
+        Error::Cancelled => KernelError::Failed("mesh fitting cancelled".into()),
+        Error::Refused(why) => KernelError::Invalid(why),
+    };
+    let mut fitted = solidcraft_kernel::guard("mesh fitting", || reconstruct_watched(&points, triangles, tolerance, &watch).map_err(refused))?;
+    // The checks refuse some readings, and the kernel's some solids of the right shape: a round read by
+    // the rows of facets beside it, or a wall read as a cone. The mesh is then built without such a reading, as it was
+    // before there was one, so that what converted still does. The bar has run its course.
+    let quiet = |_: Stage, _: usize, _: usize| {};
+    let again = Watch::new(&cancelled, &quiet);
     let source = Mesh { positions: positions.to_vec(), triangles: triangles.to_vec(), ..Mesh::default() };
-    if let Some(Stray { distance, at }) = stray(&body, &source, fitted.tolerance)? {
+    let mut refusal = None;
+    loop {
+        // the first choice is the likeliest, so what is said of it is what the user reads
+        let why = match built(&fitted, &source) {
+            Err(why) if !cancelled() => refusal.take().unwrap_or(why),
+            made => return made,
+        };
+        fitted = match solidcraft_kernel::guard("mesh fitting", || fitted.or_else(&again).map_err(refused)) {
+            Ok(Some(other)) => other,
+            Err(e) if cancelled() => return Err(e),
+            Ok(None) | Err(_) => return Err(why),
+        };
+        refusal = Some(why);
+    }
+}
+
+/// The fitter's solid as a body, with what was read of the mesh `source`.
+fn built(fitted: &Reconstruction, source: &Mesh) -> Result<Reconstructed, KernelError> {
+    let body = solidcraft_kernel::solid_from_faces(&solid(&fitted.brep))?;
+    if let Some(Stray { distance, at }) = stray(&body, source, fitted.tolerance)? {
         return Err(KernelError::Invalid(format!(
             "the reconstructed solid is {distance:.3} mm off the mesh near ({:.3}, {:.3}, {:.3}), past the {} mm tolerance, so it would not be the same shape: use a smaller tolerance, or convert the mesh with the Standard method instead",
             at.x, at.y, at.z, fitted.tolerance
@@ -73,6 +100,8 @@ pub(crate) fn reconstruct(positions: &[Vec3], triangles: &[[u32; 3]], tolerance:
         facet_faces: fitted.brep.facet_faces(),
         tolerance: fitted.tolerance,
         also_round: fitted.also_round,
+        also_bands: fitted.also_bands,
+        also_bands_off: fitted.also_bands_off,
     })
 }
 
@@ -243,47 +272,6 @@ mod tests {
             let rim = (sagitta * sagitta + 0.05 * 0.05).sqrt();
             assert!((longer.at.z - 20.05).abs() < 1e-9, "{sides} sides: {:?}", longer.at);
             assert!(longer.distance <= rim + 1e-9 && longer.distance >= rim - 0.0032, "{sides} sides: {} against {rim}", longer.distance);
-        }
-    }
-
-    /// A shaft with a rounded top edge in two rows of 45°, 64 steps round, and the same upside down. The shaft and the
-    /// first row are fitted as one torus, not as two cones on the shaft, since the second row turns as far as the first
-    /// about one centre. (#36372) That torus bulges where the mesh is straight, so Reconstruct refuses the solid:
-    /// `reconstruct_refuses_to_bulge_a_shaft_that_runs_into_a_round` in the engine's `mesh_convert` tests, where its
-    /// 19472.13 mm³ are worked out, and the 18844.72 mm³ of two cones.
-    #[test]
-    fn a_shaft_running_into_a_round_is_not_fitted_with_two_cones() {
-        let n = 64;
-        let rings = [(0.0, 19.4294), (10.1488, 19.4294), (15.185, 17.3434), (17.271, 12.3072)];
-        for upside_down in [false, true] {
-            let height = |z: f64| if upside_down { 17.271 - z } else { z };
-            let mut points: Vec<[f64; 3]> = Vec::new();
-            for (z, r) in rings {
-                points.extend((0..n).map(|i| {
-                    let a = std::f64::consts::TAU * f64::from(i) / f64::from(n);
-                    [r * a.det_cos(), r * a.det_sin(), height(z)]
-                }));
-            }
-            points.extend([[0.0, 0.0, height(0.0)], [0.0, 0.0, height(17.271)]]);
-            let mut triangles: Vec<[u32; 3]> = Vec::new();
-            for i in 0..n {
-                let k = (i + 1) % n;
-                for a in [0, n, 2 * n] {
-                    let b = a + n;
-                    triangles.extend([[a + i, a + k, b + k], [a + i, b + k, b + i]]);
-                }
-                triangles.extend([[4 * n, k, i], [4 * n + 1, 3 * n + i, 3 * n + k]]);
-            }
-            if upside_down {
-                triangles.iter_mut().for_each(|t| t.swap(1, 2));
-            }
-            let fitted = solidcraft_feature_mesh_fit::untessellator::reconstruct(&points, &triangles, 0.05).unwrap();
-            let of = |kind: fn(&FaceSurface) -> bool| fitted.brep.faces.iter().filter(|f| kind(&f.surface)).count();
-            let (planes, cones) = (of(|f| matches!(f, FaceSurface::Plane { .. })), of(|f| matches!(f, FaceSurface::Cone { .. })));
-            assert_eq!((planes, cones, fitted.brep.faces.len()), (2, 1, 4), "upside down {upside_down}");
-            let body = solidcraft_kernel::solid_from_faces(&solid(&fitted.brep)).unwrap();
-            let volume = solidcraft_kernel::measure(&body).unwrap().volume;
-            assert!((volume - 19_472.13).abs() < 0.5, "upside down {upside_down}: {volume}");
         }
     }
 
