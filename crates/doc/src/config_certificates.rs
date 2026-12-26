@@ -81,10 +81,8 @@ fn exact_region_signature(
     let signature = |outline: &cad_values::Loop2| {
         let mut ids = Vec::with_capacity(outline.segs.len());
         for segment in &outline.segs {
+            // A line the move cut a long corner off with is nobody's side: the ones beside it say which cap this is.
             let drawn = ThinWallRoles::drawn_of(roles, segment);
-            if drawn.is_empty() {
-                return None;
-            }
             ids.extend(drawn.iter().map(|piece| curves.find(piece)).collect::<Option<Vec<_>>>()?);
         }
         ids.sort();
@@ -99,7 +97,9 @@ fn exact_region_signature(
 
 /// Charge all source-curve comparisons before matching; over-budget tools stay usable but uncertified.
 /// The sides of a profile moved by a Profile Offset (`roles`) stand for the curves they were drawn as,
-/// so a cap keeps its signature when an offset is added, changed or taken away.
+/// so a cap keeps its signature when an offset is added, changed or taken away, also where the move cuts
+/// a sharp corner off. Finding them is charged too: for each side the list of them is read here and once
+/// more for its signature, and each piece it was moved from is a comparison with every curve.
 type CapBindings = Vec<Vec<Option<solidcraft_kernel::CapSignature>>>;
 pub(crate) fn extrude_cap_bindings(
     sketch: &SolvedSketch,
@@ -119,17 +119,21 @@ pub(crate) fn extrude_cap_bindings(
             if faces > 50_000 {
                 return None;
             }
-            let segments = match source {
-                Some(FaceSource::ExtrudeSide { .. }) => 1,
-                Some(FaceSource::ExtrudeCap { region, .. }) => {
-                    region.outer.segs.len().checked_add(region.holes.iter().map(|hole| hole.segs.len()).sum::<usize>())?
-                }
-                _ => 0,
+            let (side, cap) = match source {
+                Some(FaceSource::ExtrudeSide { segment, .. }) => (Some(segment), None),
+                Some(FaceSource::ExtrudeCap { region, .. }) => (None, Some(region)),
+                _ => (None, None),
             };
-            comparisons = comparisons.checked_add(segments.checked_mul(sketch.sketch.curves.len())?)?;
-            if comparisons > budget {
-                return None;
-            }
+            let segments = || side.into_iter().chain(cap.into_iter().flat_map(|r| r.outer.segs.iter().chain(r.holes.iter().flat_map(|h| &h.segs))));
+            let mut charge = |work: usize| {
+                comparisons = comparisons.checked_add(work)?;
+                (comparisons <= budget).then_some(())
+            };
+            let count = segments().count();
+            let moved = roles.and_then(|roles| roles.moved.as_ref());
+            charge(count.checked_mul(moved.map_or(0, |moved| 2 * moved.len()))?)?;
+            let pieces = moved.map_or(count, |moved| segments().map(|s| crate::lineage::drawn_pieces(moved, s).count()).sum());
+            charge(pieces.checked_mul(sketch.sketch.curves.len())?)?;
         }
     }
     let curves = ExactSketchCurves::new(sketch);

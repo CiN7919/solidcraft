@@ -329,6 +329,37 @@ fn what_is_built_on_the_walls_follows_a_changed_offset() {
     }
 }
 
+/// A wedge whose tip is too sharp for a mitre (9.5 degrees): moved out, the tip is cut off by a line that
+/// was never drawn. The caps are the same caps: a sketch on the top one and the pin made from it stay
+/// where they are when the offset is added, changed and taken away.
+#[test]
+fn a_sketch_on_the_cap_of_a_wedge_stays_when_its_tip_is_cut_off() {
+    let mut s = Session::default();
+    sketch(&mut s, "Wedge", |s| {
+        run(s, "sketch.line", json!({"points": [[0, 0], [60, 0], [60, 10]], "closed": true}));
+    });
+    let mut p = json!({"sketch": "Wedge", "distance": 5, "operation": "new", "name": "Body", "body_name": "Made"});
+    run(&mut s, "solid.extrude", p.clone());
+    let plain = volume(&s, "Made");
+    run(&mut s, "sketch.create", json!({"plane": {"face": [50, 3, 5]}, "name": "OnTop"}));
+    run(&mut s, "sketch.circle.center", json!({"center": [0, 0], "radius": 1}));
+    run(&mut s, "sketch.finish", json!({}));
+    run(&mut s, "solid.extrude", json!({"sketch": "OnTop", "distance": 4, "operation": "new", "body_name": "Pin"}));
+    let pin = |s: &Session| s.model.state().body("Pin").unwrap().mesh().bounds();
+    let before = pin(&s);
+    assert!((before.min.z - 5.0).abs() < 1e-9 && (before.max.z - 9.0).abs() < 1e-9, "{before:?}");
+    for (d, sides) in [(0.3, 4), (1.0, 4), (-0.5, 3), (0.0, 3)] {
+        p["profile_offset"] = json!(d);
+        run(&mut s, "timeline.redefine", json!({"feature": "Body", "command": "solid.extrude", "params": p}));
+        no_trouble(&s);
+        assert_eq!(faces(&s, "Made").len(), sides + 2, "{d}: its sides and two caps");
+        let now = pin(&s);
+        assert!(now.min.dist(before.min) < 1e-9 && now.max.dist(before.max) < 1e-9, "{d}: {now:?} for {before:?}");
+        let made = volume(&s, "Made");
+        assert!(if d == 0.0 { (made - plain).abs() < 1e-7 * plain } else { (made - plain) * d > 0.0 }, "{d}: {made} for {plain}");
+    }
+}
+
 /// Lettering cut 0.15 mm wider all round, the letters with islands included: every letter still
 /// cuts, and the pocket grows by about the outline's length times the offset.
 #[test]

@@ -1971,6 +1971,13 @@ mod tests {
         );
         let bindings = crate::config::extrude_cap_bindings(solved, &raw, 10_000_000, None).unwrap();
         assert_eq!(bindings.iter().flatten().flatten().count(), 4, "two profiles each retain both exact caps within budget");
+        // Sides moved by a Profile Offset are looked up in the list of what each came from, twice for each of
+        // the 8 sides and 4 caps' 16 pieces, and a side drawn in several pieces is one comparison with the 8
+        // curves for each of them: with every piece listed three times, 24 x (2 x 24 + 3 x 8).
+        let pieces: Vec<_> = regions.iter().flat_map(|r| &r.outer.segs).flat_map(|s| [(*s, *s); 3]).collect();
+        let roles = crate::lineage::ThinWallRoles { moved: Some(pieces), ..Default::default() };
+        assert!(crate::config::extrude_cap_bindings(solved, &raw, 1727, Some(&roles)).is_none(), "the lookups are charged");
+        assert_eq!(crate::config::extrude_cap_bindings(solved, &raw, 1728, Some(&roles)), Some(bindings), "the same caps once they are paid for");
         let mut duplicate = raw.clone();
         duplicate.extend(raw);
         let ambiguous = crate::config::extrude_cap_bindings(solved, &duplicate, 10_000_000, None).unwrap();
