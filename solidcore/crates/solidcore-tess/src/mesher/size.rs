@@ -320,7 +320,7 @@ mod tests {
     #[test]
     fn the_turn_near_the_view_counts_its_sag_as_well_as_its_angle() {
         let at = |x: f64| [Vec3::new(x, 0.0, 0.0), Vec3::new(x + 0.1, 0.0, 0.0), Vec3::new(x, 0.1, 0.0)];
-        let within = cad_geom::Aabb3 { min: Vec3::new(-1.0, -1.0, -1.0), max: Vec3::new(1.0, 1.0, 1.0) };
+        let within = cad_geom::Aabb3 { min: Vec3::new(-1.0, -1.0, -1.0).into(), max: Vec3::new(1.0, 1.0, 1.0).into() };
         for (near, outside, divides) in [((0.2, 0.01), (0.4, 0.01), true), ((0.4, 0.01), (0.4, 0.1), true), ((0.4, 0.1), (0.4, 0.1), false)] {
             let turn = |(angle, floor)| Some(Turn { angle, floor });
             let rules = Rules { tol: 0.01, max_len: 10.0, turn: turn(near), focus: Some(Focus { within, tol: 0.1, turn: turn(outside) }) };
