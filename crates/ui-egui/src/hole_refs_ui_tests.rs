@@ -943,6 +943,31 @@ fn a_cylinder_of_formulas_beside_an_edge_keeps_them_when_edited() {
     assert!(solid_at(&h, Vec3::new(30.0, 9.0, 12.5)) && !solid_at(&h, Vec3::new(15.0, 9.0, 12.5)), "it follows bx along the edge");
 }
 
+/// #34880 review: the same with a base that does not lie at the distance from the edge: at y = 15,
+/// while the edge places the cylinder 9 mm in. The saved base was compared with that place, found to
+/// be another point, and sent as numbers.
+#[test]
+fn a_base_of_formulas_that_its_edge_moves_is_kept_when_edited() {
+    let mut h = Harness::new();
+    h.app.run("parameters.add", json!({"name": "bx", "expression": "15 mm"})).unwrap();
+    h.app.run("solid.box", json!({"length": 50, "width": 40, "height": 10, "body_name": "Top"})).unwrap();
+    let front = json!([{"edge": [25, 0, 10], "distance": 9}]);
+    h.app
+        .run("solid.cylinder", json!({"base": [15, 15, 10], "axis": [0, 0, 1], "radius": 2, "height": 5, "operation": "join", "references": front}))
+        .unwrap();
+    let id = h.app.session.doc.features.last().unwrap().id;
+    h.app.run("timeline.edit", json!({"feature": id, "set": {"base": ["bx", 15, 10]}})).unwrap();
+    h.settle();
+    assert!(solid_at(&h, Vec3::new(15.0, 9.0, 12.5)), "the edge places it");
+    h.step(&json!({"call": "ui.editFeature", "params": {"feature": id}})).unwrap();
+    h.frames(4);
+    h.step(&json!({"widget": "OK"})).unwrap();
+    assert!(h.app.dialog.is_none(), "OK closed the dialog: {:?}", h.app.dialog.as_ref().map(|d| &d.error));
+    h.app.run("parameters.change", json!({"name": "bx", "expression": "30 mm"})).unwrap();
+    h.settle();
+    assert!(solid_at(&h, Vec3::new(30.0, 9.0, 12.5)) && !solid_at(&h, Vec3::new(15.0, 9.0, 12.5)), "it follows bx along the edge");
+}
+
 /// #34880 review: a reference edge whose saved name is lost is found by its point where the part
 /// is shown. A cylinder, or a hole, stands 5 mm in from the right edge (x = 50) of a plate whose
 /// component is moved 100 mm along +x. With its edge's name gone, Edit Feature picks the edge at

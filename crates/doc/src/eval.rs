@@ -32285,7 +32285,10 @@ fn pattern_total_extent(
             let measured = |e: DocError| {
                 DocError::Invalid(format!("total length cannot measure the replayed geometry of feature `{}`: {e}; use Quantity and Pitch", src.name))
             };
-            let placed = referenced_source_as_drawn(doc, vals, st, src, component, *copier).map_err(measured)?;
+            let mut placed = referenced_source_as_drawn(doc, vals, st, src, component, *copier).map_err(measured)?;
+            if let Some((drawn, carry)) = &mut placed {
+                hole_where_moved(drawn, carry, references_kept_in(doc, st, src, component).as_ref());
+            }
             let tools = feature_tools_with_constructor(
                 doc,
                 vals,
@@ -33241,6 +33244,24 @@ fn referenced_source_as_drawn(
         references.clear();
     }
     Ok(Some((drawn, carry)))
+}
+
+/// A hole `drawn` by [`referenced_source_as_drawn`] put where `carry` takes it, with no carry left:
+/// its tool is built against the model as it is now, whose faces the Moves have already taken along,
+/// so at the drawn spot a hole moved down found its own face below it, started there, and was moved
+/// down once more (#34880 review). `kept` is the frame the source is kept in ([`references_kept_in`]).
+/// Any other source is built without looking at the model, and stays as drawn.
+/// Pinned by `a_total_length_moves_a_hole_measured_from_edges_once`.
+fn hole_where_moved(drawn: &mut Feature, carry: &mut Mat, kept: Option<&Mat>) {
+    let FeatureKind::Hole { position, direction, .. } = &mut drawn.kind else { return };
+    let moved = match kept {
+        Some(at) => moved_in(carry, at).ok(),
+        None => Some(*carry),
+    };
+    let (Some(moved), Some(dir)) = (moved, crate::literal_dir(direction)) else { return };
+    position.0 = crate::apply_point(&moved, position.0);
+    *direction = crate::dir_expr(crate::apply_vector(&moved, dir));
+    *carry = crate::IDENTITY;
 }
 
 fn pattern_hole_side(st: &ModelState, src: &Feature) -> Option<(Vec3, bool)> {

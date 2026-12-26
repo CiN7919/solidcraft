@@ -880,6 +880,46 @@ fn a_total_length_measures_holes_on_a_sketch_point_where_their_references_put_th
     assert_eq!(bored, [10.0, 20.0, 30.0, 40.0], "the holes along the plate");
 }
 
+/// #34880 review: a hole measured from an edge of a plate that a Move took 20 mm down counts once in a
+/// Total Length along a direction that runs down with the drill as well. The copies are marked where
+/// they are with the plate made 20 mm lower and no Move. The hole was built at its drawn spot against
+/// the moved plate, so it started on the lowered face, and the Move was then added again. In a part
+/// placed 100 mm along x too.
+#[test]
+fn a_total_length_moves_a_hole_measured_from_edges_once() {
+    for in_a_part in [false, true] {
+        let marked = |moved: bool| {
+            let mut s = Session::default();
+            if in_a_part {
+                run(&mut s, "component.create", json!({"name": "Part", "grounded": false}));
+            }
+            for (name, x, z) in [("A", 0.0, 0.0), ("B", 40.0, if moved { 0.0 } else { -20.0 })] {
+                run(&mut s, "solid.box", json!({"length": 30, "width": 40, "height": 10, "corner": [x, 0, z], "body_name": format!("Plate {name}")}));
+                let top = z + 10.0;
+                let edge = json!([{"edge": [x + 30.0, 20, top], "distance": 15}]);
+                run(
+                    &mut s,
+                    "solid.hole",
+                    json!({"position": [x + 15.0, 20, top], "direction": [0, 0, -1], "diameter": 4, "depth": 6, "references": edge, "name": name}),
+                );
+            }
+            if moved {
+                run(&mut s, "solid.move", json!({"bodies": ["Plate B"], "translate": [0, 0, -20]}));
+            }
+            if in_a_part {
+                let occurrence = s.doc.occurrences[0].id;
+                run(&mut s, "occurrence.move", json!({"occurrence": occurrence, "translate": [100, 0, 0]}));
+                run(&mut s, "component.activate", json!({"component": 0}));
+            }
+            let pattern = json!({"features": ["A", "B"], "dir1": [0.6, 0, -0.8], "count1": 2, "distance1": "count_total", "extent1": 200});
+            format!("{:.6?}", s.pattern_markers("solid.pattern.rectangular", &pattern))
+        };
+        let expected = marked(false);
+        assert!(expected.contains('.'), "the copies are marked: {expected}");
+        assert_eq!(marked(true), expected, "in a part: {in_a_part}");
+    }
+}
+
 /// #34880 review: a boss or a hole placed by references on a plate in a component, which is then
 /// placed 100 mm along x and turned on its side, and the plate turned a quarter by a Move there. A
 /// pattern made in the root puts the copy on the plate, 8 mm along it from the boss, and so its

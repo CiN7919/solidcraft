@@ -13637,8 +13637,14 @@ fn feature_commands(app: &SolveApp, d: &Dialog, preview: bool) -> Result<Vec<(St
                         let written = d
                             .extra
                             .get("base")
-                            .filter(|_| crate::hole_refs::params(d).is_empty() || crate::hole_refs::keeps_saved_edges(d))
-                            .filter(|b| saved_base_is(s, b, point, &frame))
+                            .filter(|b| {
+                                // Those edges place it, so the base itself need not lie at the point.
+                                if crate::hole_refs::params(d).is_empty() {
+                                    saved_base_is(s, b, point, &frame)
+                                } else {
+                                    crate::hole_refs::keeps_saved_edges(d)
+                                }
+                            })
                             .cloned();
                         p.insert("base".into(), written.unwrap_or_else(|| pt(point)));
                         if let Some(n) = normal.filter(|_| *cmd != "solid.coil" || !d.extra.contains_key("axis")) {

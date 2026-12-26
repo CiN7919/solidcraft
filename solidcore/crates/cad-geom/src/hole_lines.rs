@@ -95,6 +95,22 @@ pub fn axis_on_plane(
     })
 }
 
+/// Which of `points` is nearest to `at`, of those closer than `reach`; the first of equals.
+#[must_use]
+pub fn nearest_within(
+    points: impl IntoIterator<Item = [f64; 3]>,
+    at: [f64; 3],
+    reach: f64,
+) -> Option<usize> {
+    points
+        .into_iter()
+        .map(|p| length(sub(p, at)))
+        .enumerate()
+        .filter(|(_, d)| *d < reach)
+        .min_by(|a, b| a.1.total_cmp(&b.1))
+        .map(|(i, _)| i)
+}
+
 /// The side of the line through `point`, square to `across`, that `at` lies on: `1.0` on the side
 /// `across` points to (and on the line), else `-1.0`.
 #[must_use]
@@ -167,6 +183,21 @@ mod tests {
     /// An edge or an axis square to the face gives no line, and the Z axis on a top face is one.
     /// A NaN or infinite point or direction makes no line: `unit` passes a NaN length, so both
     /// constructors returned a line of NaNs (#34880 review). Finite inputs still make one.
+    /// The nearest point within the reach is taken, not the first; one at the reach is not within.
+    #[test]
+    fn the_nearest_point_within_the_reach_is_found() {
+        let points = [
+            [5.0, 0.0, 0.0],
+            [0.0, 0.5, 0.0],
+            [0.0, 0.0, 0.25],
+            [0.0, 0.0, -0.25],
+        ];
+        assert_eq!(nearest_within(points, [0.0; 3], 1.0), Some(2));
+        assert_eq!(nearest_within(points, [0.0; 3], 0.25), None);
+        assert_eq!(nearest_within(points, [f64::NAN, 0.0, 0.0], 1.0), None);
+        assert_eq!(nearest_within([], [0.0; 3], 1.0), None);
+    }
+
     #[test]
     fn a_non_finite_input_makes_no_line() {
         let (o, n) = ([0.0; 3], [0.0, 0.0, 1.0]);

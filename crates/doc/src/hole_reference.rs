@@ -466,8 +466,9 @@ pub fn resent_reference_names(
     let mut out = reference_names(st, at, references, scope);
     // The nearest of them: two edges may be picked closer together than the reading of a number.
     let kept = |p: Vec3| {
-        let near = saved.iter().zip(names).filter(|(r, n)| r.datum.is_none() && !n.is_empty()).map(|(r, n)| (n.as_str(), r.edge.0.dist(p)));
-        near.filter(|(_, d)| *d < 1e-9).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(n, _)| n)
+        let named = || saved.iter().zip(names).filter(|(r, n)| r.datum.is_none() && !n.is_empty());
+        let nearest = cad_geom::hole_lines::nearest_within(named().map(|(r, _)| r.edge.0.into()), p.into(), 1e-9)?;
+        named().nth(nearest).map(|(_, n)| n.as_str())
     };
     let mut picks: Vec<Pick> = references.iter().filter(|r| r.datum.is_none()).map(|r| (r.edge.0, kept(r.edge.0))).collect();
     if picks.iter().all(|(_, name)| name.is_none()) {
