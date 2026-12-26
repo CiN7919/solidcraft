@@ -127,6 +127,7 @@ mod trace_reach;
 mod trim_at_creases;
 pub(in crate::blend) use trim_at_creases::straight_seam;
 mod two_offsets;
+pub(in crate::blend) use two_offsets::edge_section;
 
 /// (#10843) The comment of the crease trim's refusal of an overflow on the body's boundary away
 /// from its creases, sized by the rounds it comes from (`FilletErrorType::NoRoom`,
