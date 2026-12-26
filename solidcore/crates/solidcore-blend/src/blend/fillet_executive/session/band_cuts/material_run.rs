@@ -106,17 +106,9 @@ fn passes(surface: &Surface, a: Point3, b: Point3, tol: f64) -> bool {
             let (da, db) = ((a - origin).dot(n), (b - origin).dot(n));
             (da > tol && db > tol) || (da < -tol && db < -tol)
         }
-        SurfaceKind::Cone(cylinder) if cylinder.is_cylinder() => {
-            let position = &cylinder.rev().position;
-            let Some((_, axis)) = position.z_axis().length_and_unit() else {
-                return false;
-            };
-            let across = |p: Point3| {
-                let v = p - position.origin();
-                v - axis * v.dot(axis)
-            };
-            off_round(across(a), across(b), cylinder.radius(0.0), tol)
-        }
+        // the kernel's own bound: it takes the radius at the height of either end, as a taper
+        // under `is_cylinder`'s limit still widens, and allows for rounding far from the origin
+        SurfaceKind::Cone(cylinder) => cylinder.segment_misses_by(a, b, tol),
         SurfaceKind::Sphere(sphere) => {
             let centre = sphere.base().position.origin();
             off_round(a - centre, b - centre, sphere.radius(), tol)
@@ -125,8 +117,8 @@ fn passes(surface: &Surface, a: Point3, b: Point3, tol: f64) -> bool {
     }
 }
 
-/// Whether the straight way from `a` to `b`, measured from the centre of a circle or a ball of
-/// `radius`, stays more than `tol` outside it or more than `tol` inside.
+/// Whether the straight way from `a` to `b`, measured from the centre of a ball of `radius`,
+/// stays more than `tol` outside it or more than `tol` inside.
 fn off_round(a: Vec3, b: Vec3, radius: f64, tol: f64) -> bool {
     if a.length() < radius - tol && b.length() < radius - tol {
         return true;
@@ -217,6 +209,38 @@ mod tests {
             p(3.0, 2.0, 20.0 - 0.5 * TOL)
         ));
         assert!(!passes(lid, p(f64::NAN, 2.0, 19.0), p(3.0, 2.0, 19.0)));
+    }
+
+    /// (#36543 review) A cone tapering by less than `is_cylinder` tells from none is passed at the
+    /// radius it has where the way lies. One of radius 10 at its origin and 9e-13 degrees is
+    /// `1e9 tan(9e-13 deg)` = 1.57e-5 wider at a height of 1e9: a way 1.4e-5 off the first radius
+    /// is inside it there, within the tolerance, and was taken as clear by the radius at the
+    /// origin. At the origin's height ways on both sides are clear.
+    #[test]
+    fn a_way_past_a_faint_taper_is_measured_where_it_lies() {
+        let k = Kernel::default();
+        let cone = crate::surface::cone::Cone::new_unbounded(
+            &k,
+            Point3::ZERO,
+            Vec3::X,
+            Vec3::Y,
+            10.0,
+            9.0e-13,
+            false,
+            false,
+        )
+        .unwrap();
+        assert!(cone.is_cylinder());
+        let wider = cone.radius(1.0e9) - 10.0;
+        assert!((wider - 1.570_8e-5).abs() < 1.0e-9, "{wider:e}");
+        let wall = Surface::from(cone);
+        let way = |x: f64, z: f64| passes(&wall, p(x, 0.0, z), p(x, 0.0, z + 1.0), TOL);
+        assert!(
+            !way(10.0 + 1.4e-5, 1.0e9),
+            "within the tolerance of the wall"
+        );
+        assert!(way(10.001, 5.0), "outside, beside the origin");
+        assert!(way(9.999, 5.0), "inside, beside the origin");
     }
 
     /// A spline's box is that of its edges, and a bulge between them leaves it: here the edges lie
