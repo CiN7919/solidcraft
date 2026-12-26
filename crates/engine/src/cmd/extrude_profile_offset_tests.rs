@@ -4,6 +4,7 @@
 use std::collections::BTreeSet;
 use std::f64::consts::PI;
 
+use cad_geom::Region2Geom as _;
 use cad_geom::det::DetMath;
 use cad_values::Vec3;
 use serde_json::Value;
