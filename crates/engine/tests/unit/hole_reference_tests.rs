@@ -2181,6 +2181,31 @@ fn an_edit_of_a_hole_naming_no_body_keeps_its_reference_edge_names_on_the_bodies
     assert_eq!(f.edge_names, on_b, "after the edit the edge's name is B's, not A's {on_a:?}");
 }
 
+/// #40165's rule beside a datum (#34880): a reference edge sent again keeps the edge it was on, though
+/// an axis stands before it in the list. On a 100 x 80 x 20 box the hole is 30 mm from the Y axis and
+/// 10 mm from the back edge, picked at (50, 80, 20): at (30, 70). With the box then 70 x 130 it is at
+/// (30, 120), and the pick lies nearer the right edge, which is parallel to the axis: named by that
+/// point, the edit is refused. The axis has no name of its own.
+#[test]
+fn an_edge_sent_again_beside_an_axis_keeps_the_edge_it_was_on() {
+    let mut s = Session::default();
+    run(&mut s, "parameters.add", json!({"name": "W", "expression": "100"}));
+    run(&mut s, "parameters.add", json!({"name": "D", "expression": "80"}));
+    run(&mut s, "solid.box", json!({"length": "W", "width": "D", "height": 20}));
+    let references = json!([{"axis": "y", "distance": 30}, {"edge": [50, 80, 20], "distance": 10}]);
+    run(&mut s, "solid.hole", json!({"name": "H", "position": [60, 70, 20], "diameter": 5, "depth": 4, "references": references}));
+    bore_at(&s, 30.0, 70.0, 20.0);
+    run(&mut s, "parameters.change", json!({"name": "W", "expression": "70"}));
+    run(&mut s, "parameters.change", json!({"name": "D", "expression": "130"}));
+    bore_at(&s, 30.0, 120.0, 20.0);
+    let names = s.doc.find_feature("H").unwrap().edge_names.clone();
+    assert!(names.len() == 2 && names[0].is_empty() && !names[1].is_empty(), "{names:?}");
+    let sent = run(&mut s, "timeline.inspect", json!({"feature": "H"}))["definition"]["references"].clone();
+    run(&mut s, "timeline.edit", json!({"feature": "H", "set": {"references": sent}}));
+    assert_eq!(s.doc.find_feature("H").unwrap().edge_names, names);
+    bore_at(&s, 30.0, 120.0, 20.0);
+}
+
 /// #34880 review: a hole on a reference circle measures the circle on a body it names. Discs A
 /// (Ø40 × 10 at the origin, made first) and B (the same, 0.3 mm along +x) both have their top at
 /// (5, 0, 10), and both rims pass within reach of a pick on B's rim at (20.3, 0, 10). A hole that

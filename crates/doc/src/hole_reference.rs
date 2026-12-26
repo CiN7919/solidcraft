@@ -451,6 +451,54 @@ pub fn reference_names(st: &ModelState, at: Vec3, references: &[crate::HoleRefer
     references.iter().map(|r| if r.datum.is_some() { String::new() } else { found.next().unwrap_or_default() }).collect()
 }
 
+/// [`reference_names`] for references sent again (`timeline.edit`): an edge sent at the point it was
+/// saved at (one of `saved`, named in `names`) keeps its edge's name while that edge is still on
+/// the body, for another edge may lie at the point by now. The body is then found by that name
+/// too, as the placement finds it. Any other point names the edge it lies on.
+pub fn resent_reference_names(
+    st: &ModelState,
+    at: Vec3,
+    references: &[crate::HoleReference],
+    saved: &[crate::HoleReference],
+    names: &[String],
+    scope: &[String],
+) -> Vec<String> {
+    let mut out = reference_names(st, at, references, scope);
+    // The nearest of them: two edges may be picked closer together than the reading of a number.
+    let kept = |p: Vec3| {
+        let near = saved.iter().zip(names).filter(|(r, n)| r.datum.is_none() && !n.is_empty()).map(|(r, n)| (n.as_str(), r.edge.0.dist(p)));
+        near.filter(|(_, d)| *d < 1e-9).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(n, _)| n)
+    };
+    let mut picks: Vec<Pick> = references.iter().filter(|r| r.datum.is_none()).map(|r| (r.edge.0, kept(r.edge.0))).collect();
+    if picks.iter().all(|(_, name)| name.is_none()) {
+        return out;
+    }
+    let scope = crate::scope_bodies(st, scope);
+    let Ok(Some(mut b)) = body_of_edges(st, at, &picks, &scope) else { return out };
+    let has = |b: &ModelBody, (p, name): Pick| name.is_some_and(|n| crate::naming::locate_edge(b, n, p).is_ok());
+    // an edge that is gone is no longer looked for: the body is then the one its point is on
+    if picks.iter().any(|&(p, name)| name.is_some() && !has(b, (p, name))) {
+        for pick in &mut picks {
+            if !has(b, *pick) {
+                pick.1 = None;
+            }
+        }
+        let Ok(Some(found)) = body_of_edges(st, at, &picks, &scope) else { return out };
+        b = found;
+    }
+    // named on that one body, a new pick by the edge at its point
+    let there = crate::naming::edge_names_at(b, &picks.iter().map(|&(p, _)| p).collect::<Vec<_>>());
+    out.resize(references.len(), String::new());
+    let edges = out.iter_mut().zip(references).filter(|(_, r)| r.datum.is_none()).map(|(slot, _)| slot);
+    for (k, (slot, &pick)) in edges.zip(&picks).enumerate() {
+        *slot = match pick.1.filter(|_| has(b, pick)) {
+            Some(n) => n.to_string(),
+            None => there.get(k).cloned().unwrap_or_default(),
+        };
+    }
+    out
+}
+
 /// A hole's straight references as [`reference_frame_with`] takes them: an edge with its stored
 /// name (`names`, one per reference), or the axis a datum names (#33236), moved by `carry` when
 /// given (a seed resolved as the body was carried, [`datum_origin`]).
