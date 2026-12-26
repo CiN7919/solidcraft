@@ -125,10 +125,17 @@ def sketches(n):
     return steps
 
 
+# As many commands as a session keeps to undo (`MAX_UNDO`, crates/engine/src/lib.rs).
+KEPT = 200
+
+
 def undo_redo(n, back):
-    """Boxes and moves, then the moves undone one by one and done again."""
-    moves = [move(i, i, 5) for i in range(back)]
-    return [box(i, *place(i)) for i in range(n)] + moves + [step("edit.undo")] * back + [step("edit.redo")] * back
+    """Boxes and moves, then as many commands undone one by one and done again, in rounds of those kept."""
+    steps = [box(i, *place(i)) for i in range(n)] + [move(i, i, 5) for i in range(back)]
+    for start in range(0, back, KEPT):
+        count = min(KEPT, back - start)
+        steps += [step("edit.undo")] * count + [step("edit.redo")] * count
+    return steps
 
 
 KINDS = {
