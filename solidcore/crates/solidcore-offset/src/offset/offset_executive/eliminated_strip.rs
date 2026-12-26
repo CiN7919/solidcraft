@@ -902,6 +902,20 @@ pub(super) fn open_strip(
     let tolerance = b.tolerance();
     let parallel = det::sin(tan_tol_deg.to_radians());
     let uses = eu::loopuse_edgeuses(b, *lu)?;
+    // The openings beside `p`, looked up once: a cap has as many sides as a prism has walls, and
+    // most have none (#40837 review).
+    let mut openings = Vec::new();
+    for &ub in &uses {
+        if let Some((e2, f2)) = neighbour(b, p, ub)?.filter(|(_, f)| *f != p && unmoved.contains(f))
+        {
+            if let Some(n2) = plane(b, f2)? {
+                openings.push((e2, n2, f2, ub));
+            }
+        }
+    }
+    if openings.is_empty() {
+        return Ok(None);
+    }
     let mut found = None;
     for &ua in &uses {
         let Some((e1, f1)) = neighbour(b, p, ua)?.filter(|(_, f)| !unmoved.contains(f)) else {
@@ -910,15 +924,7 @@ pub(super) fn open_strip(
         let Some(n1) = plane(b, f1)? else {
             continue;
         };
-        for &ub in &uses {
-            let Some((e2, f2)) =
-                neighbour(b, p, ub)?.filter(|(_, f)| *f != p && unmoved.contains(f))
-            else {
-                continue;
-            };
-            let Some(n2) = plane(b, f2)? else {
-                continue;
-            };
+        for &(e2, n2, f2, ub) in &openings {
             let along = n1.normal.cross(n2.normal);
             if along.length() <= parallel || strip.normal.dot(along).abs() > gamma(64) {
                 continue;
