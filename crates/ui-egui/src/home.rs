@@ -260,7 +260,12 @@ fn cache_path(key: &str) -> Option<std::path::PathBuf> {
     let mut h = std::collections::hash_map::DefaultHasher::new();
     key.hash(&mut h);
     meta.len().hash(&mut h);
-    meta.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?.hash(&mut h);
+    // A file may carry a time before 1970 (an archive that kept none, a clock that was wrong): it is known by that as well,
+    // or its design would be built at every launch.
+    match meta.modified().ok()?.duration_since(std::time::UNIX_EPOCH) {
+        Ok(since) => since.hash(&mut h),
+        Err(before) => ("before 1970", before.duration()).hash(&mut h),
+    }
     #[cfg(unix)]
     {
         use std::os::unix::fs::MetadataExt;
@@ -276,7 +281,8 @@ const KEEP_PICTURES: std::time::Duration = std::time::Duration::from_secs(30 * 2
 /// How long one launch builds recent designs for their cards alone, all of them together. Opening
 /// or saving a design draws its picture anyway ([`remember_source`]), so a design without one is
 /// rare, and a card's placeholder costs nothing: an idle Start page must not keep every core busy
-/// for minutes (#24402, #28021).
+/// for minutes (#24402, #28021). The design being built when it ends is asked to stop, and does at the next step of its
+/// build: a file being read is read to its end first. No other design is started after it.
 #[cfg(not(target_arch = "wasm32"))]
 const COLD_PICTURES: std::time::Duration = std::time::Duration::from_secs(10);
 
@@ -338,6 +344,8 @@ const ELSEWHERE: std::time::Duration = std::time::Duration::from_millis(100);
 struct Mark {
     path: std::path::PathBuf,
     held: std::fs::File,
+    /// The builds it counted before this one.
+    before: u64,
     /// Reading the design has begun: only then can the mark answer for it.
     begun: bool,
     /// It says that the design has no picture, so it stays.
@@ -387,7 +395,7 @@ impl Mark {
                     return Err(NotBuilt::Done);
                 }
                 let _ = held.set_len(started + 1);
-                return Ok(Self { path, held, begun: false, answers: false });
+                return Ok(Self { path, held, before: started, begun: false, answers: false });
             }
             held = Self::open(&path).map_err(|_| NotBuilt::Elsewhere)?;
         }
@@ -400,7 +408,18 @@ impl Mark {
         self.answers = true;
     }
 
-    /// Nothing is to be said about the design. Emptied first: one that can't be deleted then counts no build.
+    /// This build says nothing about the design (it was never read, or the closing app cut it off): the mark counts what
+    /// it did before, as an earlier build may have ended the app.
+    fn take_back(self) {
+        if self.before == 0 {
+            self.delete();
+        } else {
+            let _ = self.held.set_len(self.before);
+        }
+    }
+
+    /// The design needs no mark: it has a picture, or no build of it counts. Emptied first: one that can't be deleted then
+    /// counts no build.
     fn delete(self) {
         let _ = self.held.set_len(0);
         let _ = std::fs::remove_file(&self.path);
@@ -470,13 +489,15 @@ impl ColdPictures {
         begins
     }
 
-    /// The design started last is done: with a `picture` it needs no mark, and neither does one never read, or one the
-    /// closing app cut off. Deleted under the lock, so [`Self::close`] is not done before it is.
+    /// The design started last is done: with a `picture` it needs no mark, and one never read, or that the closing app cut
+    /// off, leaves the mark as it was ([`Mark::take_back`]). Done under the lock, so [`Self::close`] is not done before it is.
     fn built(&self, picture: bool) {
         let mut cold = self.lock();
         let Some(mut mark) = cold.mark.take() else { return };
-        if picture || !mark.begun || self.closing() && !mark.answers {
+        if picture {
             mark.delete();
+        } else if !mark.begun || self.closing() && !mark.answers {
+            mark.take_back();
         } else {
             mark.no_picture();
         }
@@ -508,9 +529,9 @@ impl ColdPictures {
         cold.left = cold.left.saturating_sub(spent);
     }
 
-    /// The app is closing. That says nothing about a design cut off before its time was up, so its mark goes now: the
+    /// The app is closing. That says nothing about a design cut off before its time was up, so its mark is taken back now: the
     /// build may outlast the process (a file being read does not notice that it is stopped). On a thread of its own,
-    /// which the closing window waits for as long as it can spare: the channel closes once the mark is gone. A mark the
+    /// which the closing window waits for as long as it can spare: the channel closes once that is done. A mark the
     /// app leaves behind because its drive took longer than that counts as one build not finished ([`TRIES`]).
     fn close(self: &std::sync::Arc<Self>) -> std::sync::mpsc::Receiver<()> {
         self.closing.store(true, std::sync::atomic::Ordering::Release);
@@ -518,7 +539,7 @@ impl ColdPictures {
         let this = self.clone();
         let _ = std::thread::Builder::new().name("thumbnails mark".into()).spawn(move || {
             if let Some(mark) = this.lock().mark.take_if(|m| !m.answers) {
-                mark.delete();
+                mark.take_back();
             }
             drop(done);
         });
@@ -552,14 +573,19 @@ fn no_picture_mark(key: &str) -> Option<std::path::PathBuf> {
 #[cfg(not(target_arch = "wasm32"))]
 fn gave_no_picture(key: &str) -> bool {
     let Some(mark) = no_picture_mark(key) else { return false };
-    match std::fs::File::open(&mark) {
+    let held = match std::fs::File::options().read(true).write(true).open(&mark) {
         // None, or gone since the picture was looked for: another window may just have made it.
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return false,
-        Ok(f) if matches!(f.try_lock_shared(), Err(std::fs::TryLockError::WouldBlock)) => return false,
-        Ok(f) if f.metadata().is_ok_and(|m| m.is_file() && m.len() < TRIES) => return false,
-        _ => {}
+        Err(_) => std::fs::File::open(&mark),
+        held => held,
+    };
+    let Ok(held) = held else { return true };
+    // Locked until it is marked as in use: another window's sweep of old ones ([`clean_old_pictures`]) leaves a locked mark
+    // alone, and finds it new after.
+    if matches!(held.try_lock_shared(), Err(std::fs::TryLockError::WouldBlock)) || held.metadata().is_ok_and(|m| m.is_file() && m.len() < TRIES) {
+        return false;
     }
-    let _ = std::fs::File::options().write(true).open(&mark).and_then(|f| f.set_modified(std::time::SystemTime::now()));
+    let _ = held.set_modified(std::time::SystemTime::now());
     true
 }
 
@@ -2642,8 +2668,8 @@ mod tests {
         assert!(mark.exists());
         assert_eq!(left_to_build(&keys, &own), to_build, "one build that did not finish is no answer");
         assert_eq!(start().close().recv_timeout(std::time::Duration::from_secs(60)), Err(std::sync::mpsc::RecvTimeoutError::Disconnected));
-        assert!(!mark.exists(), "a close that deletes the mark forgets the builds before it");
-        drop(start());
+        assert_eq!(std::fs::metadata(&mark).unwrap().len(), 1, "a close says nothing of the design, and nothing of the build before it");
+        assert_eq!(left_to_build(&keys, &own), to_build);
         drop(start());
         assert_eq!(left_to_build(&keys, &own), answered, "the second one is");
         std::fs::remove_file(&mark).unwrap();
@@ -2652,6 +2678,59 @@ mod tests {
         std::fs::remove_file(&mark).unwrap();
         start().time_up(&solidcraft_engine::doc::progress::Progress::default());
         assert_eq!(left_to_build(&keys, &own), answered, "one that used the time up answers though the app ended then");
+        std::fs::remove_dir_all(&own).unwrap();
+        std::fs::remove_file(&keys[0]).unwrap();
+        TEST_PICTURES.with(|d| *d.borrow_mut() = None);
+    }
+
+    /// A design whose turn came too late to be read leaves its mark as it found it (#36829 review): the build before it did
+    /// not finish, and still counts. Before, the mark went, so a design that ends the app was built at more launches than
+    /// [`TRIES`] whenever one between them had no time left for it. One with no build before leaves no mark.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_design_never_read_keeps_the_builds_counted_before() {
+        let own = std::env::temp_dir().join(format!("solidcraft-never-read-{}", std::process::id()));
+        TEST_PICTURES.with(|d| *d.borrow_mut() = Some(own.clone()));
+        let keys = cold_recents("never-read", 1);
+        let mark = no_picture_mark(&keys[0]).unwrap();
+        let late = || {
+            let cold = ColdPictures::default();
+            assert_eq!(cold.start(Some(mark.clone())), Ok(()));
+            cold.spend(COLD_PICTURES);
+            assert!(!cold.begin(), "no time is left to read it");
+            cold.built(false);
+        };
+        late();
+        assert!(!mark.exists(), "no build counts");
+        drop(Mark::write(mark.clone()).unwrap()); // a build that ended the app
+        late();
+        assert_eq!(left_to_build(&keys, &own), (keys.clone(), 0), "one build may still be tried");
+        drop(Mark::write(mark.clone()).unwrap());
+        assert_eq!(left_to_build(&keys, &own), (Vec::new(), 1), "the second that did not finish is the answer");
+        std::fs::remove_dir_all(&own).unwrap();
+        std::fs::remove_file(&keys[0]).unwrap();
+        TEST_PICTURES.with(|d| *d.borrow_mut() = None);
+    }
+
+    /// A design file dated before 1970 has a mark too, and another one once its date changes (#36829 review). Before, it had
+    /// none, so one that gives no picture was built at every launch.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_design_dated_before_1970_that_gives_no_picture_is_not_built_again() {
+        let own = std::env::temp_dir().join(format!("solidcraft-before-1970-{}", std::process::id()));
+        TEST_PICTURES.with(|d| *d.borrow_mut() = Some(own.clone()));
+        let keys = cold_recents("before-1970", 1);
+        let date = |days: u64| {
+            let file = std::fs::File::options().write(true).open(&keys[0]).unwrap();
+            file.set_modified(std::time::UNIX_EPOCH - std::time::Duration::from_secs(days * 24 * 3600)).unwrap();
+        };
+        date(400);
+        let cold = ColdPictures::default();
+        assert!(cold.start(no_picture_mark(&keys[0])).is_ok() && cold.begin());
+        cold.built(false);
+        assert_eq!(left_to_build(&keys, &own), (Vec::new(), 1), "it gave no picture before");
+        date(399);
+        assert_eq!(left_to_build(&keys, &own), (keys.clone(), 0), "a file with another date is tried");
         std::fs::remove_dir_all(&own).unwrap();
         std::fs::remove_file(&keys[0]).unwrap();
         TEST_PICTURES.with(|d| *d.borrow_mut() = None);
