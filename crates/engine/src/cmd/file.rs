@@ -5696,8 +5696,9 @@ fn slicer_project(p: &Value, cmd: &str) -> Result<Option<solidcraft_io::SlicerPr
         Some(Value::String(x)) if usable_path(x) => x.as_str(),
         Some(_) => return Err(bad(cmd, "`preset` must be the path of a slicer project (.3mf)")),
     };
-    let bytes = solidcraft_io::vfs::read(path, solidcraft_io::MAX_3MF_BYTES).map_err(|e| bad(cmd, format!("preset {path}: {e}")))?;
-    solidcraft_io::SlicerProject::read(&bytes).map(Some).map_err(|e| bad(cmd, format!("preset {path}: {e}")))
+    let bytes = solidcraft_io::vfs::read(path, solidcraft_io::MAX_3MF_BYTES)
+        .map_err(|e| bad(cmd, format!("preset {}", solidcraft_io::vfs::named(path, &e))))?;
+    solidcraft_io::SlicerProject::read(&bytes).map(Some).map_err(|e| bad(cmd, format!("preset {}", solidcraft_io::vfs::named(path, &e))))
 }
 
 /// Write the bodies as a mesh file (STL or 3MF), each laid on its print face, a 3MF as `layout`
@@ -7719,6 +7720,21 @@ mod tests {
         std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).unwrap();
         assert!(twice.is_empty(), "{twice:#?}");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// #34951: a slicer project outside the agent's folders is refused with its path said once: the
+    /// refusal names the path itself, and `preset <path>: ` in front of it said it a second time.
+    #[test]
+    fn a_refused_slicer_project_names_its_file_once() {
+        let dir = std::env::temp_dir().join(format!("solidcraft-preset-denied-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("allowed")).unwrap();
+        let path = dir.join("project.3mf").to_string_lossy().to_string();
+        std::fs::write(&path, b"not read").unwrap();
+        let scope = solidcraft_io::vfs::PathScope::new([dir.join("allowed")]);
+        let e = solidcraft_io::vfs::scoped(Some(scope), || super::slicer_project(&json!({"preset": path}), "file.export_3mf"));
+        let _ = std::fs::remove_dir_all(&dir);
+        let e = e.err().expect("a file outside the folders is refused").to_string();
+        assert!(e.contains("preset ") && e.matches(&path).count() == 1, "{e}");
     }
 
     /// A path with no file extension says so, rather than naming the path (or the end of a folder's
