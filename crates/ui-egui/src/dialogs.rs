@@ -14719,11 +14719,6 @@ pub(crate) fn face_sel_shown_on(s: &Session, body: &str, p0: Vec3) -> Option<Sel
 
 /// [`face_sel`], searching only the body called `only` when given (a pick saved on that body).
 pub(crate) fn face_sel_on(s: &Session, only: Option<&str>, p0: Vec3) -> Option<Sel> {
-    face_sel_among(s, |b| only.is_none_or(|n| b.name == n), p0)
-}
-
-/// [`face_sel`], searching only the bodies `searched` takes.
-fn face_sel_among(s: &Session, searched: impl Fn(&solidcraft_engine::doc::ModelBody) -> bool, p0: Vec3) -> Option<Sel> {
     use solidcraft_engine::kernel::{self, FaceSurface};
 
     if !p0.is_finite() {
@@ -14732,7 +14727,7 @@ fn face_sel_among(s: &Session, searched: impl Fn(&solidcraft_engine::doc::ModelB
     let st = crate::open_meshing::session_world(s);
     let frames = stored_frames(s);
     let mut best: Option<(f64, &solidcraft_engine::doc::ModelBody, usize, Vec3)> = None;
-    let bodies: Vec<_> = st.bodies.iter().filter(|b| searched(b)).map(|b| (b, stored_on(&frames, &b.name, p0))).collect();
+    let bodies: Vec<_> = st.bodies.iter().filter(|b| only.is_none_or(|n| b.name == n)).map(|b| (b, stored_on(&frames, &b.name, p0))).collect();
     // No face further than the tolerance below is taken (at most a body's chord tolerance and
     // rounding): twice the widest one. A body whose box lies further holds no such face, so its
     // triangles are not measured. A point that is not finite in some body's frame scans them all.
@@ -15620,7 +15615,9 @@ fn stand_on_face(
     // `a_cylinder_is_edited_on_its_own_part_where_another_body_shares_the_face`.
     let own = {
         let _world = WorldRefill::start();
-        face_sel_among(s, |b| b.component == f.component, shown.0).filter(|face| stands(face, shown.1))
+        let world = crate::open_meshing::session_world(s);
+        let mut bodies = world.bodies.iter().filter(|b| b.component == f.component);
+        bodies.find_map(|b| face_sel_on(s, Some(&b.name), shown.0).filter(|face| stands(face, shown.1)))
     };
     let (face, (base, now)) = match own.or_else(|| face_sel_shown(s, shown.0)) {
         Some(face) => (Some(face), shown),
