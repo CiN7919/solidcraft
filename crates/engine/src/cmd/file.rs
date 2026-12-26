@@ -7733,7 +7733,7 @@ mod tests {
         let scope = solidcraft_io::vfs::PathScope::new([dir.join("allowed")]);
         let e = solidcraft_io::vfs::scoped(Some(scope), || super::slicer_project(&json!({"preset": path}), "file.export_3mf"));
         let _ = std::fs::remove_dir_all(&dir);
-        let e = e.err().expect("a file outside the folders is refused").to_string();
+        let e = e.expect_err("a file outside the folders is refused").to_string();
         assert!(e.contains("preset ") && e.matches(&path).count() == 1, "{e}");
     }
 
