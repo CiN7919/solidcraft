@@ -4269,10 +4269,13 @@ impl OffsetExecutive {
         let unmoved = self.shell_faces().to_vec();
         let mut found: Vec<(FaceId, [FaceId; 2])> = Vec::new();
         for face in bp1::faces(original, None)? {
-            if unmoved.contains(&face) {
-                continue;
-            }
-            if let Some(beside) = super::eliminated_strip::band(
+            // an opening that is such a band itself has a rule of its own (solidcraft#40836)
+            let closed = if unmoved.contains(&face) {
+                super::eliminated_strip::open_band
+            } else {
+                super::eliminated_strip::band
+            };
+            if let Some(beside) = closed(
                 kernel,
                 original,
                 face,
