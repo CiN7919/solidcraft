@@ -8,7 +8,9 @@
 use cad_refusals::{DatumRefusal, DomeRefusal};
 
 use crate::BackendError;
-use crate::fit::{BlendFit, largest_blend_fit, largest_fit_note, leading_fit, names_largest_fit, trimmed_mm};
+use crate::fit::{
+    BlendFit, largest_blend_fit, largest_fit_note, leading_fit, named_blend_fit, names_largest_fit, stays_on_its_faces_at, trimmed_mm, with_fit_note,
+};
 use crate::refusals::{CallError, HealFailure, LipRefusal, RepairRefusal};
 
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
@@ -269,10 +271,18 @@ impl From<BackendError> for KernelError {
         match e {
             BackendError::Invalid(m) => KernelError::Invalid(m),
             BackendError::TooLarge { why, largest } => {
-                let why = match largest {
-                    Some(size) if size.is_finite() && size > 0.0 && !names_largest_fit(&why) => {
-                        format!("{why}; {}", largest_fit_note("radius", size))
+                let why = match largest.filter(|size| size.is_finite() && *size > 0.0) {
+                    // The size at which the blend only stays on its faces is no largest: the one the
+                    // kernel gives beside it takes its place (#36093 review).
+                    Some(size) if stays_on_its_faces_at(&why).is_some() => {
+                        let named = match named_blend_fit(&why) {
+                            Some(BlendFit::Distance(_)) => "distance",
+                            Some(BlendFit::Chord(_)) => "chord width",
+                            _ => "radius",
+                        };
+                        with_fit_note(&why, named, size)
                     }
+                    Some(size) if !names_largest_fit(&why) => format!("{why}; {}", largest_fit_note("radius", size)),
                     _ => why,
                 };
                 KernelError::TooLarge(why)
@@ -363,6 +373,20 @@ mod tests {
         let sent = BackendError::from(stays.clone());
         assert!(matches!(&sent, BackendError::TooLarge { largest: None, .. }), "{sent:?}");
         assert_eq!(KernelError::from(sent), stays);
+    }
+
+    /// #36093 review: a largest size a kernel gives beside such a refusal is not lost to the size the
+    /// words name: it takes that size's place, as a radius or a distance as the words have it, and
+    /// goes back as the largest.
+    #[test]
+    fn a_largest_size_given_beside_one_that_stays_on_its_faces_is_kept() {
+        for size in ["radius", "distance"] {
+            let note = crate::fit::on_its_faces(crate::fit::built_fit_note(size, 0.29));
+            let sent = BackendError::TooLarge { why: format!("the blend runs past its faces; {note}"), largest: Some(3.5) };
+            let read = KernelError::from(sent);
+            assert_eq!(read, KernelError::TooLarge(format!("the blend runs past its faces; the largest {size} that fits is 3.5 mm")));
+            assert!(matches!(BackendError::from(read), BackendError::TooLarge { largest: Some(3.5), .. }));
+        }
     }
 
     /// The way to the interface's kinds and back keeps the words a user reads.

@@ -1768,6 +1768,17 @@ fn search_or_cancel(
     }
 }
 
+/// Whether a size a refusal names `builds`, as a build of it answered. One cut short by a cancel says
+/// neither that it builds nor that it does not, so the evaluation ends there: read as "does not
+/// build", the refusal would go on without the size it names (#36093 review). Pinned by
+/// `a_named_size_checked_during_a_cancel_is_the_cancel`.
+fn built_or_cancel(builds: bool) -> std::result::Result<bool, kernel::KernelError> {
+    if kernel::watch::cancelled() {
+        return Err(kernel::KernelError::Stopped("the chamfer's size: cancelled".into()));
+    }
+    Ok(builds)
+}
+
 /// A blend refused as too large whose search for a smaller size built nothing, the smallest size
 /// tried failing as an operation (`failure`): that failure after what was `tried`, not a refusal
 /// as too large, which would send users after smaller sizes that fail too (solidcore#3328).
@@ -15668,6 +15679,25 @@ mod largest_fit_tests {
         assert_eq!(failed, Ok(false));
         let (refused, failed) = kernel::watch::watching(std::sync::Arc::new(Stopped), both);
         assert_eq!((refused, failed), (stop(), Err(stop())));
+    }
+
+    /// #36093 review: the build that checks a size a refusal names can be cut short too, and then
+    /// says nothing about that size. The evaluation ends with the cancel, whichever way the build
+    /// answered; before, "does not build" went on to a refusal without the size.
+    #[test]
+    fn a_named_size_checked_during_a_cancel_is_the_cancel() {
+        struct Stopped;
+        impl kernel::watch::Watch for Stopped {
+            fn cancelled(&self) -> bool {
+                true
+            }
+            fn progress(&self, _: &'static str, _: usize, _: usize) {}
+        }
+        for builds in [true, false] {
+            assert_eq!(built_or_cancel(builds), Ok(builds));
+            let stopped = kernel::watch::watching(std::sync::Arc::new(Stopped), || built_or_cancel(builds));
+            assert!(matches!(stopped, Err(kernel::KernelError::Stopped(_))), "{stopped:?}");
+        }
     }
 
     /// #18545, #25053: a two-sided chamfer SMLib fails inside the blend (its status 1001) instead
@@ -38176,19 +38206,22 @@ fn chamfer_with(
                     }
                     (None, _) => false,
                 };
-                if builds(kernel::leading_fit(&refused)) {
+                if built_or_cancel(builds(kernel::leading_fit(&refused)))? {
                     return Err(kernel::KernelError::TooLarge(refused).into());
                 }
                 let why = kernel::without_fit_note(&refused);
-                let why = match search_or_cancel(kernel::chamfer_sides_max_why(b, edges, d, s, first))? {
+                let search = search_or_cancel(kernel::chamfer_sides_max_why(b, edges, d, s, first))?;
+                // The size at which the chamfer stays on its faces does not lead the search, which
+                // can end without having tried it (by an angle, without a size it proved): the
+                // refusal that names it stands where it builds (#36093 review).
+                let searched = matches!(search, Some(kernel::FitSearch { found: Some(_), .. }));
+                let stays = !searched && built_or_cancel(builds(kernel::stays_on_its_faces_at(&refused)))?;
+                let why = match search {
                     Some(kernel::FitSearch { found: Some((scale, _)), .. }) => match s {
                         kernel::ChamferSide::Distance(_) => format!("{why}; {}", kernel::scale_fit_note(scale)),
                         kernel::ChamferSide::Angle(_) => format!("{why}; {}", kernel::largest_fit_note("distance", d * scale)),
                     },
-                    // The size at which the chamfer stays on its faces does not lead the search, which
-                    // can end without having tried it (by an angle, without a size it proved): the
-                    // refusal that names it stands where it builds (#36093 review).
-                    _ if builds(kernel::stays_on_its_faces_at(&refused)) => refused,
+                    _ if stays => refused,
                     Some(kernel::FitSearch {
                         found: None,
                         smallest_refused: Some((at, e @ (kernel::KernelError::Failed(_) | kernel::KernelError::Wrapper { .. }))),
