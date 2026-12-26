@@ -1267,6 +1267,30 @@ fn a_note_does_not_stay_for_the_next_window() {
     assert!(!sealed_once_settled(&mut h), "the pocket opens on the top face");
 }
 
+/// #35111: the same where the preview runs the cut itself. A Combine that seals a cavity in is open for
+/// editing, and one that opens on the top face is opened after it: at no frame does its window say
+/// what was found for the first.
+#[test]
+fn a_note_of_a_combine_does_not_stay_for_the_next_window() {
+    let mut h = magnet_block();
+    for (name, tool, x, z) in [("Take", "Magnet", 45, 8), ("Open", "Plug", 15, 16)] {
+        h.app.run("solid.cylinder", json!({"radius": 4, "height": 4, "base": [x, 15, z], "body_name": tool})).unwrap();
+        h.app.run("solid.combine", json!({"name": name, "target": "Block", "tools": [tool], "operation": "cut"})).unwrap();
+    }
+    h.app.run("select.clear", json!({})).unwrap();
+    h.step(&json!({"call": "ui.editFeature", "params": {"feature": "Take"}})).unwrap();
+    assert!(sealed_once_settled(&mut h), "a hole inside the block");
+    assert_eq!(h.app.preview.sealed, ["Block"]);
+    let first = h.app.dialog.as_ref().map(|d| d.opened);
+    h.app.dialog = None;
+    h.step(&json!({"call": "ui.editFeature", "params": {"feature": "Open"}})).unwrap();
+    assert_ne!(h.app.dialog.as_ref().map(|d| d.opened), first, "another window");
+    assert!(!says_sealed(), "the first window's note");
+    h.frames(1);
+    assert!(!says_sealed(), "the first window's note, a frame later");
+    assert!(!sealed_once_settled(&mut h), "the hole opens on the top face");
+}
+
 /// #35111: every window that can leave a closed cavity says so when its feature is edited, and none
 /// says it of a cut that opens on a face: an Extrude, a sphere and a Revolve, whose previews draw
 /// their tool alone, and a Combine, a Pattern and a Mirror, whose previews run the cut. More of the

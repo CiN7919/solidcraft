@@ -564,6 +564,8 @@ fn cut_ahead(app: &mut SolveApp, d: &Dialog) {
     if app.cut_check.cut_of != of {
         app.cut_check.abandon();
         app.cut_check.cut_of = of;
+        // (what a preview that runs its cut found goes the same way)
+        app.preview.sealed.clear();
     }
     let shows = !cfg!(target_arch = "wasm32") && set_to_cut(&d.kind) && d.previews() && d.preview_enabled;
     let cut = shows.then(|| crate::dialogs::apply_commands(app, d).ok()).flatten().filter(|cmds| crate::preview::cuts_with_a_tool(cmds));

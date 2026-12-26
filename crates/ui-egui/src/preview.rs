@@ -455,7 +455,8 @@ pub struct PreviewState {
     pub warning: Option<String>,
     /// The bodies the previewed feature leaves a closed cavity in, where the preview runs its cut
     /// (#35111): a tool feature's preview shows its tool alone, and [`crate::op_auto`] runs its Cut.
-    /// They stay while the preview of newer inputs is worked out, as that check's do.
+    /// They stay while the preview of newer inputs is worked out, as that check's do, and go with their
+    /// window and design as its do too.
     pub sealed: Vec<String>,
     /// What the previewed hole says of its depth (see [`Built::hole_past_body`]).
     pub hole_past_body: Option<String>,
