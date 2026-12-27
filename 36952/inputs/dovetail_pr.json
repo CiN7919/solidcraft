@@ -1,0 +1,270 @@
+[
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 70,
+   "width": 22,
+   "height": 60,
+   "corner": [
+    -35,
+    -12,
+    0
+   ],
+   "operation": "new",
+   "body_name": "Base"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "name": "Rail"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     -15,
+     -2
+    ],
+    [
+     15,
+     -2
+    ],
+    [
+     9,
+     10.3
+    ],
+    [
+     -9,
+     10.3
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "Rail",
+   "profiles": [
+    {
+     "point": [
+      0,
+      3
+     ]
+    }
+   ],
+   "distance": 60,
+   "operation": "cut",
+   "targets": [
+    "Base"
+   ],
+   "name": "Slot",
+   "profile_offset": 0.3
+  }
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "Rail",
+   "profiles": [
+    {
+     "point": [
+      0,
+      3
+     ]
+    }
+   ],
+   "distance": 60,
+   "operation": "new",
+   "name": "Carriage",
+   "body_name": "Carriage"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 44,
+   "width": 8,
+   "height": 60,
+   "corner": [
+    -22,
+    10.3,
+    0
+   ],
+   "operation": "new",
+   "body_name": "Table"
+  }
+ },
+ {
+  "command": "solid.combine",
+  "params": {
+   "target": "Carriage",
+   "tools": [
+    "Table"
+   ],
+   "operation": "join"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4,
+   "height": 12,
+   "base": [
+    -17,
+    8,
+    10
+   ],
+   "axis": "Y",
+   "operation": "cut",
+   "targets": [
+    "Carriage"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4,
+   "height": 12,
+   "base": [
+    -17,
+    8,
+    30
+   ],
+   "axis": "Y",
+   "operation": "cut",
+   "targets": [
+    "Carriage"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4,
+   "height": 12,
+   "base": [
+    -17,
+    8,
+    50
+   ],
+   "axis": "Y",
+   "operation": "cut",
+   "targets": [
+    "Carriage"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4,
+   "height": 12,
+   "base": [
+    17,
+    8,
+    10
+   ],
+   "axis": "Y",
+   "operation": "cut",
+   "targets": [
+    "Carriage"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4,
+   "height": 12,
+   "base": [
+    17,
+    8,
+    30
+   ],
+   "axis": "Y",
+   "operation": "cut",
+   "targets": [
+    "Carriage"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4,
+   "height": 12,
+   "base": [
+    17,
+    8,
+    50
+   ],
+   "axis": "Y",
+   "operation": "cut",
+   "targets": [
+    "Carriage"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 5,
+   "height": 60,
+   "base": [
+    -27,
+    -4,
+    0
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Base"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 5,
+   "height": 60,
+   "base": [
+    27,
+    -4,
+    0
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Base"
+   ]
+  }
+ },
+ {
+  "command": "appearance.assign",
+  "params": {
+   "bodies": [
+    "Base"
+   ],
+   "color": "#4a6fa5"
+  }
+ },
+ {
+  "command": "appearance.assign",
+  "params": {
+   "bodies": [
+    "Carriage"
+   ],
+   "color": "#e08e45"
+  }
+ }
+]
