@@ -1,0 +1,81 @@
+[
+ {
+  "name": "dovetail",
+  "script": "C:/Users/asus/work/c36512/ex/dovetail_pr.json",
+  "camera": {
+   "target": [
+    0,
+    4,
+    60
+   ],
+   "distance": 75,
+   "yaw": 0.0,
+   "pitch": 1.25
+  },
+  "after": []
+ },
+ {
+  "name": "gear",
+  "script": "C:/Users/asus/work/c36512/ex/gear_pr.json",
+  "camera": {
+   "target": [
+    0,
+    1,
+    16
+   ],
+   "distance": 55,
+   "yaw": 0.2,
+   "pitch": 1.15
+  },
+  "after": []
+ },
+ {
+  "name": "box",
+  "script": "C:/Users/asus/work/c36512/ex/box_pr.json",
+  "camera": {
+   "target": [
+    2,
+    0,
+    14
+   ],
+   "distance": 95,
+   "yaw": 0.3,
+   "pitch": 0.35
+  },
+  "after": [
+   {
+    "command": "solid.box",
+    "params": {
+     "length": 140,
+     "width": 60,
+     "height": 80,
+     "corner": [
+      -70,
+      -60,
+      -10
+     ],
+     "operation": "cut",
+     "targets": [
+      "Box",
+      "Lid"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "sign",
+  "script": "C:/Users/asus/work/c36512/ex/sign_pr.json",
+  "camera": {
+   "target": [
+    24,
+    8,
+    0
+   ],
+   "distance": 62,
+   "yaw": 0.08,
+   "pitch": 1.2
+  },
+  "after": []
+ }
+]
