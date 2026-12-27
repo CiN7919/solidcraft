@@ -1,0 +1,118 @@
+[
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "radius": 45,
+   "height": 12,
+   "base": [
+    0,
+    0,
+    0
+   ],
+   "body_name": "Coaster"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "radius": 38,
+   "height": 2.5,
+   "base": [
+    0,
+    0,
+    9.5
+   ],
+   "name": "Recess",
+   "operation": "cut"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "offset": 2,
+   "name": "MagnetSketch"
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    30,
+    0
+   ],
+   "radius": 4.1
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "name": "MagnetPocket",
+   "sketch": "MagnetSketch",
+   "operation": "cut",
+   "distance": 3.2
+  }
+ },
+ {
+  "command": "solid.pattern.circular",
+  "params": {
+   "name": "Magnets",
+   "features": [
+    "MagnetPocket"
+   ],
+   "axis": {
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "dir": [
+     0,
+     0,
+     1
+    ]
+   },
+   "count": 8
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "radius": 5,
+   "height": 1.2,
+   "base": [
+    14,
+    0,
+    0
+   ],
+   "name": "Foot",
+   "operation": "cut"
+  }
+ },
+ {
+  "command": "solid.pattern.circular",
+  "params": {
+   "name": "Feet",
+   "features": [
+    "Foot"
+   ],
+   "axis": {
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "dir": [
+     0,
+     0,
+     1
+    ]
+   },
+   "count": 3
+  }
+ }
+]
