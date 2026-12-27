@@ -1,0 +1,121 @@
+[
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "radius": 40,
+   "height": 16,
+   "base": [
+    0,
+    0,
+    0
+   ],
+   "body_name": "Wheel"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "radius": 5,
+   "height": 16,
+   "base": [
+    0,
+    0,
+    0
+   ],
+   "name": "Bore",
+   "operation": "cut"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "radius": 5.5,
+   "height": 16,
+   "base": [
+    16,
+    0,
+    0
+   ],
+   "name": "Hole",
+   "operation": "cut"
+  }
+ },
+ {
+  "command": "solid.pattern.circular",
+  "params": {
+   "name": "Holes",
+   "features": [
+    "Hole"
+   ],
+   "axis": {
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "dir": [
+     0,
+     0,
+     1
+    ]
+   },
+   "count": 6
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XZ",
+   "name": "RingSketch"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     27,
+     -4
+    ],
+    [
+     35,
+     -4
+    ],
+    [
+     35,
+     -12
+    ],
+    [
+     27,
+     -12
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.revolve",
+  "params": {
+   "name": "Ballast",
+   "sketch": "RingSketch",
+   "axis": {
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "dir": [
+     0,
+     0,
+     1
+    ]
+   },
+   "angle": 360,
+   "operation": "cut"
+  }
+ }
+]
