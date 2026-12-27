@@ -1,0 +1,145 @@
+[
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "name": "Outline"
+  }
+ },
+ {
+  "command": "sketch.spline.fit_point",
+  "params": {
+   "points": [
+    [
+     -30,
+     0
+    ],
+    [
+     -16,
+     22
+    ],
+    [
+     8,
+     17
+    ],
+    [
+     32,
+     20
+    ],
+    [
+     30,
+     -9
+    ],
+    [
+     2,
+     -15
+    ],
+    [
+     -19,
+     -22
+    ]
+   ],
+   "periodic": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "Outline",
+   "distance": 24,
+   "operation": "new",
+   "name": "Box",
+   "body_name": "Box"
+  }
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "Outline",
+   "from": [
+    0,
+    0,
+    2.4
+   ],
+   "distance": 30,
+   "operation": "cut",
+   "targets": [
+    "Box"
+   ],
+   "name": "Cavity",
+   "profile_offset": -2.4
+  }
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "Outline",
+   "from": [
+    0,
+    0,
+    24
+   ],
+   "distance": 3,
+   "operation": "new",
+   "name": "Lid",
+   "body_name": "Lid"
+  }
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "Outline",
+   "from": [
+    0,
+    0,
+    18
+   ],
+   "distance": 6,
+   "operation": "join",
+   "targets": [
+    "Lid"
+   ],
+   "name": "Lip",
+   "profile_offset": -2.65
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 12,
+   "height": 8,
+   "base": [
+    0,
+    0,
+    21
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Lid"
+   ]
+  }
+ },
+ {
+  "command": "appearance.assign",
+  "params": {
+   "bodies": [
+    "Box"
+   ],
+   "color": "#4a6fa5"
+  }
+ },
+ {
+  "command": "appearance.assign",
+  "params": {
+   "bodies": [
+    "Lid"
+   ],
+   "color": "#e08e45"
+  }
+ }
+]
