@@ -1,0 +1,116 @@
+[
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 110,
+   "width": 34,
+   "height": 6,
+   "corner": [
+    -6,
+    -9,
+    -6
+   ],
+   "operation": "new",
+   "body_name": "Plate"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "name": "Words"
+  }
+ },
+ {
+  "command": "sketch.text",
+  "params": {
+   "text": "B8 & go",
+   "at": [
+    0,
+    0
+   ],
+   "height": 16
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "Words",
+   "distance": -2.5,
+   "operation": "cut",
+   "targets": [
+    "Plate"
+   ],
+   "name": "Pockets"
+  }
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "Words",
+   "distance": -2.5,
+   "direction": "positive",
+   "operation": "new",
+   "name": "Letters",
+   "body_name": "Letters"
+  }
+ },
+ {
+  "command": "appearance.assign",
+  "params": {
+   "bodies": [
+    "Plate"
+   ],
+   "color": "#2f4858"
+  }
+ },
+ {
+  "command": "appearance.assign",
+  "params": {
+   "bodies": [
+    "Letters"
+   ],
+   "color": "#f2c14e"
+  }
+ },
+ {
+  "command": "appearance.assign",
+  "params": {
+   "bodies": [
+    "Letters (2)"
+   ],
+   "color": "#f2c14e"
+  }
+ },
+ {
+  "command": "appearance.assign",
+  "params": {
+   "bodies": [
+    "Letters (3)"
+   ],
+   "color": "#f2c14e"
+  }
+ },
+ {
+  "command": "appearance.assign",
+  "params": {
+   "bodies": [
+    "Letters (4)"
+   ],
+   "color": "#f2c14e"
+  }
+ },
+ {
+  "command": "appearance.assign",
+  "params": {
+   "bodies": [
+    "Letters (5)"
+   ],
+   "color": "#f2c14e"
+  }
+ }
+]
