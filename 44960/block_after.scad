@@ -225,8 +225,8 @@ module Block_Pocket() {
 module Block_Cone() {
   difference() {
     Block_Pocket();
-    translate([d68, d69, 0])
-      cylinder(h = thickness, r1 = d67 / 2 + thickness * tan(-8), r2 = d67 / 2);
+    translate([d68, d69, -0.01])
+      cylinder(h = thickness + 0.02, r1 = d67 / 2 + thickness * tan(-8) + 0.01 * tan(-8), r2 = d67 / 2 - (0.01 * tan(-8)));
   }
 }
 
