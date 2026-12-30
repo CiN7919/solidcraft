@@ -1,0 +1,140 @@
+{
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gap",
+    "expression": "30 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "bore",
+    "expression": "6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "up",
+    "expression": "20 mm"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -50,
+     -50,
+     0
+    ],
+    "length": 100,
+    "width": 100,
+    "height": 10
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     20,
+     20
+    ],
+    "diameter": 6
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     -10,
+     20
+    ],
+    "diameter": 6
+   }
+  },
+  {
+   "command": "sketch.constraint.equal",
+   "params": {
+    "a": "c1",
+    "b": "c2"
+   }
+  },
+  {
+   "command": "sketch.dimension",
+   "params": {
+    "entities": [
+     "c1"
+    ],
+    "value": "bore"
+   }
+  },
+  {
+   "command": "sketch.dimension",
+   "params": {
+    "entities": [
+     "c1.center",
+     "c2.center"
+    ],
+    "type": "horizontal",
+    "value": "gap"
+   }
+  },
+  {
+   "command": "sketch.dimension",
+   "params": {
+    "entities": [
+     "c1.center",
+     "origin"
+    ],
+    "type": "horizontal",
+    "value": 20
+   }
+  },
+  {
+   "command": "sketch.dimension",
+   "params": {
+    "entities": [
+     "c1.center",
+     "origin"
+    ],
+    "type": "vertical",
+    "value": "up"
+   }
+  },
+  {
+   "command": "sketch.dimension",
+   "params": {
+    "entities": [
+     "c2.center",
+     "origin"
+    ],
+    "type": "vertical",
+    "value": "up"
+   }
+  },
+  {
+   "command": "sketch.solve",
+   "params": {}
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "Sketch1",
+    "distance": 10,
+    "operation": "cut"
+   }
+  }
+ ]
+}
