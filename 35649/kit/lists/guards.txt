@@ -18,16 +18,16 @@ loft_3.5 cases/loft_3.5.json build 56114.1
 loft_3.8 cases/loft_3.8.json build 60392.2
 loft_30 cases/loft_30.json refuse
 loft_4 cases/loft_4.json build 63199.2
-loft_4.5 cases/loft_4.5.json build 70062.2
-loft_5 cases/loft_5.json build 76702.0
+loft_4.5 cases/loft_4.5.json build 70060.2
+loft_5 cases/loft_5.json build 76700.1
 tk_2 cases/tk_2.json build 33485.6
 tk_2.5 cases/tk_2.5.json build 41260.3
 tk_3 cases/tk_3.json build 48802.1
-tk_3.5 cases/tk_3.5.json build 56126.7
+tk_3.5 cases/tk_3.5.json build 56114.1
 tk_4 cases/tk_4.json build 63199.2
 ex_file_2_tube cases/ex_file_2_tube_pr.json build 14540.4 --in inputs/testkoerper.step
-dome_end_inside_0.25 cases/dome_end_inside_0.25.json build 10504.745590251217 --in inputs/dome_25995.sc
-dome_end_inside_0.5 cases/dome_end_inside_0.5.json build 20904.844788125265 --in inputs/dome_25995.sc
+dome_end_inside_0.25 cases/dome_end_inside_0.25.json build 10504.7 --in inputs/dome_25995.sc
+dome_end_inside_0.5 cases/dome_end_inside_0.5.json build 20904.8 --in inputs/dome_25995.sc
 dome_end_inside_0.75 cases/dome_end_inside_0.75.json build 31200.570595254823 --in inputs/dome_25995.sc
 dome_end_inside_1 cases/dome_end_inside_1.json build 41392.19435949481 --in inputs/dome_25995.sc
 dome_end_inside_1.25 cases/dome_end_inside_1.25.json build 51479.99037760106 --in inputs/dome_25995.sc
@@ -37,9 +37,9 @@ dome_end_inside_2 cases/dome_end_inside_2.json build 81123.14018414864 --in inpu
 dome_end_inside_2.25 cases/dome_end_inside_2.25.json build 90798.35339872171 --in inputs/dome_25995.sc
 dome_end_inside_2.5 cases/dome_end_inside_2.5.json build 100371.1029490053 --in inputs/dome_25995.sc
 dome_end_inside_2.75 cases/dome_end_inside_2.75.json build 109841.6620638438 --in inputs/dome_25995.sc
-dome_side_inside_0.25 cases/dome_side_inside_0.25.json build 7223.373695917411 --in inputs/dome_25995.sc
+dome_side_inside_0.25 cases/dome_side_inside_0.25.json build 7223.4 --in inputs/dome_25995.sc
 dome_side_inside_0.5 cases/dome_side_inside_0.5.json build 14382.30439086321 --in inputs/dome_25995.sc
-dome_side_inside_0.75 cases/dome_side_inside_0.75.json build 21477.059276107477 --in inputs/dome_25995.sc
+dome_side_inside_0.75 cases/dome_side_inside_0.75.json build 21477.1 --in inputs/dome_25995.sc
 dome_side_inside_1 cases/dome_side_inside_1.json build 28507.904081605273 --in inputs/dome_25995.sc
 dome_side_inside_1.25 cases/dome_side_inside_1.25.json build 35475.10572202566 --in inputs/dome_25995.sc
 dome_side_inside_1.5 cases/dome_side_inside_1.5.json build 42378.93012307639 --in inputs/dome_25995.sc
@@ -50,7 +50,7 @@ dome_side_inside_2.5 cases/dome_side_inside_2.5.json build 69365.74134968646 --i
 dome_side_inside_2.75 cases/dome_side_inside_2.75.json build 75956.64286871604 --in inputs/dome_25995.sc
 dome_side_inside_3 cases/dome_side_inside_3.json build 82485.74919376847 --in inputs/dome_25995.sc
 dome_start_inside_0.25 cases/dome_start_inside_0.25.json build 10686.79986147362 --in inputs/dome_25995.sc
-dome_start_inside_0.5 cases/dome_start_inside_0.5.json build 21262.566838798262 --in inputs/dome_25995.sc
+dome_start_inside_0.5 cases/dome_start_inside_0.5.json build 21262.6 --in inputs/dome_25995.sc
 dome_start_inside_0.75 cases/dome_start_inside_0.75.json build 31727.597081383657 --in inputs/dome_25995.sc
 dome_start_inside_1 cases/dome_start_inside_1.json build 42082.18436520887 --in inputs/dome_25995.sc
 dome_start_inside_1.25 cases/dome_start_inside_1.25.json build 52326.62396042867 --in inputs/dome_25995.sc
@@ -60,15 +60,15 @@ dome_start_inside_2 cases/dome_start_inside_2.json build 82401.99101387947 --in 
 dome_start_inside_2.25 cases/dome_start_inside_2.25.json build 92208.77061319382 --in inputs/dome_25995.sc
 dome_start_inside_2.5 cases/dome_start_inside_2.5.json build 101906.8647749243 --in inputs/dome_25995.sc
 dome_start_inside_2.75 cases/dome_start_inside_2.75.json build 111496.56487866244 --in inputs/dome_25995.sc
-loft_both_inside_0.25 cases/loft_both_inside_0.25.json build 3749.10830958938
-loft_both_inside_0.5 cases/loft_both_inside_0.5.json build 7465.638849470576
+loft_both_inside_0.25 cases/loft_both_inside_0.25.json build 3749.1
+loft_both_inside_0.5 cases/loft_both_inside_0.5.json build 7465.6
 loft_both_inside_0.75 cases/loft_both_inside_0.75.json build 11149.5925505336
-loft_both_inside_1 cases/loft_both_inside_1.json build 14800.969977780158
-loft_both_inside_1.25 cases/loft_both_inside_1.25.json build 18419.771752402186
+loft_both_inside_1 cases/loft_both_inside_1.json build 14801.0
+loft_both_inside_1.25 cases/loft_both_inside_1.25.json build 18419.8
 loft_both_inside_1.5 cases/loft_both_inside_1.5.json build 22005.998469607228
-loft_both_inside_1.75 cases/loft_both_inside_1.75.json build 25559.65066983095
+loft_both_inside_1.75 cases/loft_both_inside_1.75.json build 25559.7
 loft_both_inside_2 cases/loft_both_inside_2.json build 29080.728768753568
-loft_both_inside_2.25 cases/loft_both_inside_2.25.json build 32569.232847810195
+loft_both_inside_2.25 cases/loft_both_inside_2.25.json build 32569.2
 loft_both_inside_2.5 cases/loft_both_inside_2.5.json build 36025.164455848164
 loft_both_inside_2.75 cases/loft_both_inside_2.75.json build 39448.523988237015
 loft_both_inside_3 cases/loft_both_inside_3.json build 42839.31193822161
@@ -78,15 +78,15 @@ loft_both_inside_4 cases/loft_both_inside_4.json build 56076.76184952509
 loft_both_inside_4.25 cases/loft_both_inside_4.25.json build 59304.70350556386
 loft_both_inside_4.5 cases/loft_both_inside_4.5.json build 62500.06479810071
 loft_both_inside_4.75 cases/loft_both_inside_4.75.json build 65662.86701921244
-loft_both_inside_5 cases/loft_both_inside_5.json build 68795.00300267823
-loft_rect_inside_0.25 cases/loft_rect_inside_0.25.json build 4230.378558026104
-loft_rect_inside_0.5 cases/loft_rect_inside_0.5.json build 8409.161440763859
-loft_rect_inside_0.75 cases/loft_rect_inside_0.75.json build 12536.633376673242
+loft_both_inside_5 cases/loft_both_inside_5.json build 68793.1
+loft_rect_inside_0.25 cases/loft_rect_inside_0.25.json build 4230.4
+loft_rect_inside_0.5 cases/loft_rect_inside_0.5.json build 8409.2
+loft_rect_inside_0.75 cases/loft_rect_inside_0.75.json build 12536.6
 loft_rect_inside_1.25 cases/loft_rect_inside_1.25.json build 20638.78105772024
-loft_rect_inside_1.5 cases/loft_rect_inside_1.5.json build 24614.024862411057
+loft_rect_inside_1.5 cases/loft_rect_inside_1.5.json build 24614.0
 loft_rect_inside_1.75 cases/loft_rect_inside_1.75.json build 28539.09339677092
 loft_rect_inside_2 cases/loft_rect_inside_2.json build 32414.27024334612
-loft_rect_inside_2.25 cases/loft_rect_inside_2.25.json build 36239.83856107739
+loft_rect_inside_2.25 cases/loft_rect_inside_2.25.json build 36239.8
 loft_rect_inside_2.5 cases/loft_rect_inside_2.5.json build 40016.0816492536
 loft_rect_inside_2.75 cases/loft_rect_inside_2.75.json build 43743.28280104261
 loft_rect_inside_3 cases/loft_rect_inside_3.json build 47421.72460940766
@@ -98,34 +98,34 @@ loft_rect_inside_4.5 cases/loft_rect_inside_4.5.json build 68484.24655302575
 loft_rect_inside_4.75 cases/loft_rect_inside_4.75.json build 71829.27794063996
 loft_rect_inside_5 cases/loft_rect_inside_5.json build 75127.80532429909
 loft_round_inside_0.25 cases/loft_round_inside_0.25.json build 4398.396681116417
-loft_round_inside_0.5 cases/loft_round_inside_0.5.json build 8735.28686402229
-loft_round_inside_0.75 cases/loft_round_inside_0.75.json build 13011.03830285881
-loft_round_inside_1 cases/loft_round_inside_1.json build 17226.018440032793
+loft_round_inside_0.5 cases/loft_round_inside_0.5.json build 8735.3
+loft_round_inside_0.75 cases/loft_round_inside_0.75.json build 13011.0
+loft_round_inside_1 cases/loft_round_inside_1.json build 17226.0
 loft_round_inside_1.25 cases/loft_round_inside_1.25.json build 21380.594580952053
-loft_round_inside_1.5 cases/loft_round_inside_1.5.json build 25475.133230839452
+loft_round_inside_1.5 cases/loft_round_inside_1.5.json build 25475.1
 loft_round_inside_1.75 cases/loft_round_inside_1.75.json build 29510.001860657747
 loft_round_inside_2 cases/loft_round_inside_2.json build 33485.567021537856
 loft_round_inside_2.25 cases/loft_round_inside_2.25.json build 37402.195956613505
-loft_round_inside_2.5 cases/loft_round_inside_2.5.json build 41260.255297915675
+loft_round_inside_2.5 cases/loft_round_inside_2.5.json build 41260.3
 loft_round_inside_2.75 cases/loft_round_inside_2.75.json build 45060.11206141412
 loft_round_inside_3 cases/loft_round_inside_3.json build 48802.139898463065
 loft_round_inside_3.25 cases/loft_round_inside_3.25.json build 52486.68214112811
 loft_round_inside_3.5 cases/loft_round_inside_3.5.json build 56114.12966247096
-loft_round_inside_3.75 cases/loft_round_inside_3.75.json build 59722.51592349665
+loft_round_inside_3.75 cases/loft_round_inside_3.75.json build 59684.838445
 loft_round_inside_4 cases/loft_round_inside_4.json build 63199.17600475657
-loft_round_inside_4.25 cases/loft_round_inside_4.25.json build 66659.60231424916
-loft_round_inside_4.5 cases/loft_round_inside_4.5.json build 70062.23857662993
+loft_round_inside_4.25 cases/loft_round_inside_4.25.json build 66657.5
+loft_round_inside_4.5 cases/loft_round_inside_4.5.json build 70060.2
 loft_round_inside_4.75 cases/loft_round_inside_4.75.json build 73407.62063767556
-loft_round_inside_5 cases/loft_round_inside_5.json build 76702.02567105676
-tk_both_inside_0.25 cases/tk_both_inside_0.25.json build 3749.1083095712
-tk_both_inside_0.5 cases/tk_both_inside_0.5.json build 7465.638849473279
+loft_round_inside_5 cases/loft_round_inside_5.json build 76700.1
+tk_both_inside_0.25 cases/tk_both_inside_0.25.json build 3749.1
+tk_both_inside_0.5 cases/tk_both_inside_0.5.json build 7465.6
 tk_both_inside_0.75 cases/tk_both_inside_0.75.json build 11149.592550508181
-tk_both_inside_1 cases/tk_both_inside_1.json build 14800.969977757899
-tk_both_inside_1.25 cases/tk_both_inside_1.25.json build 18419.77175236579
+tk_both_inside_1 cases/tk_both_inside_1.json build 14801.0
+tk_both_inside_1.25 cases/tk_both_inside_1.25.json build 18419.8
 tk_both_inside_1.5 cases/tk_both_inside_1.5.json build 22005.998469553873
-tk_both_inside_1.75 cases/tk_both_inside_1.75.json build 25559.65066975742
+tk_both_inside_1.75 cases/tk_both_inside_1.75.json build 25559.7
 tk_both_inside_2 cases/tk_both_inside_2.json build 29080.728768656416
-tk_both_inside_2.25 cases/tk_both_inside_2.25.json build 32569.232847684776
+tk_both_inside_2.25 cases/tk_both_inside_2.25.json build 32569.2
 tk_both_inside_2.5 cases/tk_both_inside_2.5.json build 36025.164455692044
 tk_both_inside_2.75 cases/tk_both_inside_2.75.json build 39448.523988046574
 tk_both_inside_3 cases/tk_both_inside_3.json build 42839.3119379918
@@ -133,14 +133,14 @@ tk_both_inside_3.25 cases/tk_both_inside_3.25.json build 46197.54563809374
 tk_both_inside_4 cases/tk_both_inside_4.json build 56076.765847456336
 tk_both_inside_4.5 cases/tk_both_inside_4.5.json build 62500.0647978706
 tk_both_inside_4.75 cases/tk_both_inside_4.75.json build 65662.86693009382
-tk_rect_inside_0.25 cases/tk_rect_inside_0.25.json build 4230.3785580081785
-tk_rect_inside_0.5 cases/tk_rect_inside_0.5.json build 8409.161440766524
-tk_rect_inside_0.75 cases/tk_rect_inside_0.75.json build 12536.633376649052
+tk_rect_inside_0.25 cases/tk_rect_inside_0.25.json build 4230.4
+tk_rect_inside_0.5 cases/tk_rect_inside_0.5.json build 8409.2
+tk_rect_inside_0.75 cases/tk_rect_inside_0.75.json build 12536.6
 tk_rect_inside_1.25 cases/tk_rect_inside_1.25.json build 20638.78105768716
-tk_rect_inside_1.5 cases/tk_rect_inside_1.5.json build 24614.024862362072
+tk_rect_inside_1.5 cases/tk_rect_inside_1.5.json build 24614.0
 tk_rect_inside_1.75 cases/tk_rect_inside_1.75.json build 28539.093396704826
 tk_rect_inside_2 cases/tk_rect_inside_2.json build 32414.27024325928
-tk_rect_inside_2.25 cases/tk_rect_inside_2.25.json build 36239.83856096769
+tk_rect_inside_2.25 cases/tk_rect_inside_2.25.json build 36239.8
 tk_rect_inside_2.5 cases/tk_rect_inside_2.5.json build 40016.081649118794
 tk_rect_inside_2.75 cases/tk_rect_inside_2.75.json build 43743.28280087878
 tk_rect_inside_3 cases/tk_rect_inside_3.json build 47421.72460921341
@@ -152,22 +152,78 @@ tk_rect_inside_4.5 cases/tk_rect_inside_4.5.json build 68484.24655259305
 tk_rect_inside_4.75 cases/tk_rect_inside_4.75.json build 71829.27794015857
 tk_rect_inside_5 cases/tk_rect_inside_5.json build 75127.80532376624
 tk_round_inside_0.25 cases/tk_round_inside_0.25.json build 4398.396681098552
-tk_round_inside_0.5 cases/tk_round_inside_0.5.json build 8735.286864024727
-tk_round_inside_0.75 cases/tk_round_inside_0.75.json build 13011.038302833913
-tk_round_inside_1 cases/tk_round_inside_1.json build 17226.018440011627
+tk_round_inside_0.5 cases/tk_round_inside_0.5.json build 8735.3
+tk_round_inside_0.75 cases/tk_round_inside_0.75.json build 13011.0
+tk_round_inside_1 cases/tk_round_inside_1.json build 17226.0
 tk_round_inside_1.25 cases/tk_round_inside_1.25.json build 21380.59458091849
-tk_round_inside_1.5 cases/tk_round_inside_1.5.json build 25475.13323079012
+tk_round_inside_1.5 cases/tk_round_inside_1.5.json build 25475.1
 tk_round_inside_1.75 cases/tk_round_inside_1.75.json build 29510.001860590717
 tk_round_inside_2 cases/tk_round_inside_2.json build 33485.567021449984
 tk_round_inside_2.25 cases/tk_round_inside_2.25.json build 37402.20404755538
-tk_round_inside_2.5 cases/tk_round_inside_2.5.json build 41260.25542110888
+tk_round_inside_2.5 cases/tk_round_inside_2.5.json build 41260.3
 tk_round_inside_2.75 cases/tk_round_inside_2.75.json build 45060.11206141451
 tk_round_inside_3 cases/tk_round_inside_3.json build 48802.139898463545
 tk_round_inside_3.25 cases/tk_round_inside_3.25.json build 52486.682141128
-tk_round_inside_3.5 cases/tk_round_inside_3.5.json build 56126.6770695893
-tk_round_inside_3.75 cases/tk_round_inside_3.75.json build 59697.397604529266
+tk_round_inside_3.5 cases/tk_round_inside_3.5.json build 56114.1
+tk_round_inside_3.75 cases/tk_round_inside_3.75.json build 59684.838445
 tk_round_inside_4 cases/tk_round_inside_4.json build 63199.1760051276
 tk_round_inside_4.25 cases/tk_round_inside_4.25.json build 66657.50827518241
-tk_round_inside_4.5 cases/tk_round_inside_4.5.json build 70062.23462148829
+tk_round_inside_4.5 cases/tk_round_inside_4.5.json build 70060.2
 tk_round_inside_4.75 cases/tk_round_inside_4.75.json build 73407.62063728372
-tk_round_inside_5 cases/tk_round_inside_5.json build 76703.91911027794
+tk_round_inside_5 cases/tk_round_inside_5.json build 76700.1
+# round 18: lofts whose trims or edges are healed at the final gate; volumes integrated by hand from the walls' control points (r18/vol/allvol.py)
+flat_bottom_both_2.5 cases/flat_bottom_both_2.5.json build 10291.933
+flat_bottom_outside_2.5 cases/flat_bottom_outside_2.5.json build 12253.466
+flat_closed_both_2.5 cases/flat_closed_both_2.5.json build 19372.073
+flat_closed_outside_1 cases/flat_closed_outside_1.json build 8738.170
+flat_closed_outside_2.5 cases/flat_closed_outside_2.5.json build 26293.229
+flat_top_both_2.5 cases/flat_top_both_2.5.json build 17336.541
+flat_top_outside_1 cases/flat_top_outside_1.json build 7796.591
+flat_top_outside_2.5 cases/flat_top_outside_2.5.json build 23361.642
+four_bottom_outside_2.5 cases/four_bottom_outside_2.5.json build 34709.232
+four_top_outside_2.5 cases/four_top_outside_2.5.json build 45172.254
+square_top_both_1 cases/square_top_both_1.json build 6441.590
+square_top_both_2.5 cases/square_top_both_2.5.json build 16127.088
+waist_bottom_both_2 cases/waist_bottom_both_2.json build 15348.487
+waist_bottom_both_3 cases/waist_bottom_both_3.json build 23102.051
+waist_bottom_outside_1 cases/waist_bottom_outside_1.json build 8238.295
+waist_closed_both_2 cases/waist_closed_both_2.json build 20088.938
+waist_closed_outside_1 cases/waist_closed_outside_1.json build 11023.355
+waist_closed_outside_2 cases/waist_closed_outside_2.json build 24252.536
+waist_top_both_1 cases/waist_top_both_1.json build 8100.105
+waist_top_both_2 cases/waist_top_both_2.json build 16243.869
+waist_top_both_3 cases/waist_top_both_3.json build 24473.137
+waist_top_outside_1 cases/waist_top_outside_1.json build 8783.507
+waist_top_outside_2 cases/waist_top_outside_2.json build 19044.119
+waist_top_outside_3 cases/waist_top_outside_3.json build 30925.798
+# round 18: lofts between two rounded rectangles, volumes integrated by hand (r19/rr/step_vol.py); inside ones built before
+rrplain_closed_outside_2 cases/rrplain_closed_outside_2.json build 17123.5647
+rrplain_top_outside_2 cases/rrplain_top_outside_2.json build 14362.2965
+rrplain_closed_both_2 cases/rrplain_closed_both_2.json build 15352.1241
+rrplain_top_both_2 cases/rrplain_top_both_2.json build 13057.1084
+rrsame_closed_outside_2 cases/rrsame_closed_outside_2.json build 15968.8949
+rrsame_top_outside_2 cases/rrsame_top_outside_2.json build 13234.5246
+rrsame_closed_both_2 cases/rrsame_closed_both_2.json build 14168.2154
+rrsame_top_both_2 cases/rrsame_top_both_2.json build 11894.2924
+rroff_closed_outside_2 cases/rroff_closed_outside_2.json build 17283.133
+rroff_top_outside_2 cases/rroff_top_outside_2.json build 14513.0475
+rroff_closed_both_2 cases/rroff_closed_both_2.json build 15479.619
+rroff_top_both_2 cases/rroff_top_both_2.json build 13184.4341
+rrwide_closed_outside_2 cases/rrwide_closed_outside_2.json build 27741.7964
+rrwide_top_outside_2 cases/rrwide_top_outside_2.json build 16918.9695
+rrwide_closed_both_2 cases/rrwide_closed_both_2.json build 25186.7689
+rrwide_top_both_2 cases/rrwide_top_both_2.json build 15908.5774
+rrplain_closed_inside_2 cases/rrplain_closed_inside_2.json build 13670.928
+rrplain_top_inside_2 cases/rrplain_top_inside_2.json build 11812.814
+rrsame_closed_inside_2 cases/rrsame_closed_inside_2.json build 12467.049
+rrsame_top_inside_2 cases/rrsame_top_inside_2.json build 10624.513
+rroff_closed_inside_2 cases/rroff_closed_inside_2.json build 13768.866
+rroff_top_inside_2 cases/rroff_top_inside_2.json build 11918.215
+rrwide_closed_inside_2 cases/rrwide_closed_inside_2.json build 22749.617
+rrwide_top_inside_2 cases/rrwide_top_inside_2.json build 14927.937
+# opened on the upright face of a step (sadgit, #35649): 836 x 34 - 600 x 30 and 714 x 32 - 494 x 28 mm3 by hand; main d917cbe37f gives 10124 and 8736
+step_inside_corner_outside cases/step_inside_corner_outside.json build 10424
+step_inside_corner_both cases/step_inside_corner_both.json build 9016
+# donmahallem, #34749: that loft shelled outward by 2 mm
+donma_outside_30 cases/donma_outside_30.json build 21945.59
+donma_outside_40 cases/donma_outside_40.json build 23383.90
